@@ -426,7 +426,7 @@
 
   /* ---------- Host ---------- */
   function hostScreen(s) {
-    const joinUrl = `${location.origin}/#/live/join/${s.code}`;
+    const joinUrl = `${location.origin}/index.html#/live/join/${s.code}`;
     const head = `<div class="flex flex-wrap items-center justify-between gap-3">
       <div><p class="text-xs font-bold uppercase tracking-wide text-indigo-600">Phòng ${esc(s.code)}${s.subject ? ` · ${esc(s.subject)}` : ""}</p><h1 class="text-xl font-extrabold text-slate-900 sm:text-2xl">${esc(s.title)}</h1></div>
       ${s.phase !== "finished" ? `<button type="button" data-live="end-ask" class="btn btn-ghost btn-sm text-rose-600"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>Kết thúc trận</button>` : ""}
