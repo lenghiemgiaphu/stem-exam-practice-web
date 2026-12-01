@@ -46,6 +46,17 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="shell.css" />
+  <!-- live.css chỉ cần ở #/live: nạp không chặn hiển thị; vào thẳng #/live thì chuyển sang chặn để không bị nháy chưa có kiểu. -->
+  <link id="live-css" rel="stylesheet" href="live.css" media="print" onload="this.media='all'" />
+  <!-- fx.css (P5A: luyện tập, làm đề, kết quả, thành tích, toast lên cấp): cũng nạp không chặn, chặn chỉ khi vào thẳng các route cần nó. -->
+  <link id="fx-css" rel="stylesheet" href="fx.css" media="print" onload="this.media='all'" />
+  <script>
+    (function () {
+      var h = location.hash;
+      if (h.indexOf("#/live") === 0) document.getElementById("live-css").media = "all";
+      if (/^#\/(practice|take|result|profile|history|review|ai-quiz)/.test(h)) document.getElementById("fx-css").media = "all";
+    })();
+  </script>
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased" data-view="home">
   <a href="#view" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Bỏ qua điều hướng</a>
@@ -163,5 +174,7 @@
   <script src="about.js"></script>
   <script src="theme.js"></script>
   <script src="shell.js"></script>
+  <!-- P4: hiệu ứng dùng chung (confetti, đếm số, âm thanh, chia sẻ). defer + luôn gọi qua window.LabFx?. nên không ảnh hưởng thứ tự nạp. -->
+  <script defer src="fx.js"></script>
 </body>
 </html>

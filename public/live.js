@@ -1,17 +1,19 @@
-/* Live quiz battle (#/live): host a room, join with a code, realtime leaderboard. Loaded after app.js. */
+/* Live quiz Arena (#/live): host a room, join with a code, realtime leaderboard. Loaded after app.js.
+ * P4: giao diện "Arena". Phần dữ liệu/polling/api giữ nguyên; kiểu dáng ở live.css, hiệu ứng ở fx.js, mã QR ở qr.js (nạp lười). */
 (() => {
   const App = window.LabApp;
   if (!App) return;
   const { $, view, esc, toast, openModal, closeModal } = App;
 
   const OPT = {
-    A: { bg: "bg-rose-500", ring: "ring-rose-300", bar: "bg-rose-500", icon: "fa-play", rotate: "-rotate-90" },
-    B: { bg: "bg-sky-500", ring: "ring-sky-300", bar: "bg-sky-500", icon: "fa-diamond", rotate: "" },
-    C: { bg: "bg-amber-500", ring: "ring-amber-300", bar: "bg-amber-500", icon: "fa-circle", rotate: "" },
-    D: { bg: "bg-emerald-600", ring: "ring-emerald-300", bar: "bg-emerald-600", icon: "fa-square", rotate: "" },
+    A: { bg: "bg-rose-500", ring: "ring-rose-300", bar: "bg-rose-500", icon: "fa-play", rotate: "-rotate-90", shape: "▲" },
+    B: { bg: "bg-sky-500", ring: "ring-sky-300", bar: "bg-sky-500", icon: "fa-diamond", rotate: "", shape: "◆" },
+    C: { bg: "bg-amber-500", ring: "ring-amber-300", bar: "bg-amber-500", icon: "fa-circle", rotate: "", shape: "●" },
+    D: { bg: "bg-emerald-600", ring: "ring-emerald-300", bar: "bg-emerald-600", icon: "fa-square", rotate: "", shape: "■" },
   };
   const LETTERS = ["A", "B", "C", "D"];
   const fmt = (n) => Number(n).toLocaleString("vi-VN");
+  const MAX_PLAYERS = 200; // trùng MAX_PLAYERS ở lib/live/engine.ts
 
   const read = (key) => {
     try {
@@ -47,6 +49,9 @@
 
   const L = { run: 0, timer: null, tick: null, sig: "", offset: 0, mode: "", code: "", pid: "", host: "", state: null, localChoice: null, localQ: -1, rewarded: false, reward: null, bestStreak: 0, fails: 0 };
 
+  // Trạng thái chỉ dành cho giao diện Arena (tách khỏi L để không đụng cấu trúc state của vòng poll).
+  const A = { names: new Set(), board: null, ranks: {}, tickSec: -1, key: "", done: {}, timers: [], step: 1, picked: [], pickSig: "", allFlips: false, proj: false, busy: false, offline: false, wasBad: false, stopConfetti: null };
+
   async function api(method, body, query) {
     const res = await fetch(method === "GET" ? `/api/live?${new URLSearchParams(query)}` : "/api/live", {
       method,
@@ -64,15 +69,82 @@
     clearTimeout(L.timer);
     clearInterval(L.tick);
     L.timer = L.tick = null;
+    arenaOff();
   }
 
-  const shell = (inner, width = "max-w-5xl") => `<section class="mx-auto ${width} px-4 pb-16 pt-8">${inner}</section>`;
+  /* =================================================================
+   * Tiện ích giao diện Arena
+   * ================================================================= */
+  const fx = () => window.LabFx;
+  const reduced = () => (fx() ? fx().reduced() : !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches));
+  /** Ghi chữ vào text node sẵn có (không sinh childList → không làm MutationObserver của shell/theme chạy lại mỗi 200ms). */
+  const setText = (el, v) => {
+    if (!el) return;
+    const s = String(v);
+    const n = el.firstChild;
+    if (n && n.nodeType === 3) {
+      if (n.nodeValue !== s) n.nodeValue = s;
+    } else el.textContent = s;
+  };
+  const trunc = (t, n) => {
+    const s = String(t ?? "").replace(/\s+/g, " ").trim();
+    return s.length > n ? `${s.slice(0, n - 1)}…` : s;
+  };
+  const fmtDur = (sec) => {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return m ? `${m} phút${s ? ` ${s} giây` : ""}` : `${s} giây`;
+  };
+
+  const S = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const F = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="currentColor">${d}</svg>`;
+  const ICON = {
+    check: S('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    cross: S('<path d="M6 6l12 12M18 6L6 18"/>'),
+    clock: S('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+    copy: S('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/>'),
+    volOn: S('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>'),
+    volOff: S('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'),
+    expand: S('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+    compress: S('<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>'),
+    users: S('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>'),
+    lock: S('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    warn: S('<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/>'),
+    flag: S('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+    enter: S('<path d="M14 4h5a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-5M10 8l-4 4 4 4M6 12h11"/>'),
+    screen: S('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    timer: S('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/>'),
+    bolt: F('<path d="M13 2L4 14h6l-1 8 9-12h-6z"/>'),
+    flame: F('<path d="M12 2c1 4 5 5.5 5 10.5A5 5 0 0 1 7 13c0-2 1-3 2-4 .3 1.2 1 2 2 2 0-3-1-6 1-9z"/>'),
+    crown: F('<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z"/>'),
+    up: F('<path d="M12 5l7 9H5z"/>'),
+    down: F('<path d="M12 19l-7-9h14z"/>'),
+    hourglass: S('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),
+  };
+  const SHAPE = {
+    A: '<path d="M12 3L22 20H2z"/>',
+    B: '<path d="M12 2l10 10-10 10L2 12z"/>',
+    C: '<circle cx="12" cy="12" r="10"/>',
+    D: '<rect x="3" y="3" width="18" height="18" rx="2"/>',
+  };
+  // Mỗi đáp án luôn có cả HÌNH (▲◆●■) và CHỮ cái — không chỉ dựa vào màu.
+  const mark = (k) => `<span class="ar-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false">${SHAPE[k]}</svg><b>${k}</b></span>`;
+
+  let offIo = null;
+  function watchOffscreen() {
+    if (!("IntersectionObserver" in window)) return;
+    if (offIo) offIo.disconnect();
+    offIo = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting)));
+    view.querySelectorAll(".ar-anim").forEach((el) => offIo.observe(el));
+  }
+
   const errorPanel = (message) => {
-    view.innerHTML = shell(`<div class="card mx-auto max-w-lg p-8 text-center">
-      <span class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-rose-100 text-2xl text-rose-600"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
-      <h1 class="mt-4 text-xl font-extrabold text-slate-900">Không vào được phòng</h1>
-      <p class="mt-2 text-slate-600">${esc(message)}</p>
-      <a href="#/live" class="btn btn-primary mt-6">Quay lại đấu trực tiếp</a></div>`, "max-w-2xl");
+    arenaOff();
+    view.innerHTML = `<section class="ar-wrap ar-narrow ar-page"><div class="ar-card" style="text-align:center">
+      <span class="ar-ico" style="background:rgba(244,63,94,.14);color:#E11D48">${ICON.warn}</span>
+      <h1 class="ar-h2" style="margin-top:1rem">Không vào được phòng</h1>
+      <p class="ar-lead" style="margin:.5rem auto 0">${esc(message)}</p>
+      <a href="#/live" class="btn btn-primary" style="margin-top:1.5rem">Quay lại đấu trực tiếp</a></div></section>`;
   };
 
   /* =================================================================
@@ -81,50 +153,83 @@
   function renderLanding(prefillCode = "") {
     stopPolling();
     const name = read("labluyen_live_name") || "";
+    const digits = prefillCode.split("");
+    const boxes = Array.from({ length: 6 }, (_, i) => `<input class="ar-otp-i${digits[i] ? " is-filled" : ""}" data-otp="${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Chữ số ${i + 1} trong 6 chữ số của mã phòng" value="${esc(digits[i] || "")}">`).join("");
+    const bubble = (i, bg, ch, left) => `<span class="ar-scene-pl" style="--i:${i};left:${left}%;background:${bg}" aria-hidden="true">${ch}</span>`;
     view.innerHTML = `
-    <section class="hero-bg">
-      <div class="mx-auto max-w-6xl px-4 pb-14 pt-12">
-        <span class="inline-flex items-center gap-2 rounded-full bg-rose-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-rose-700"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-500 opacity-75"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-rose-500"></span></span>Trực tiếp</span>
-        <h1 class="mt-4 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">Đấu trắc nghiệm thời gian thực ngay tại lớp học</h1>
-        <p class="mt-4 max-w-2xl text-lg leading-relaxed text-slate-600">Giáo viên mở phòng, học sinh nhập mã bằng điện thoại. Mỗi câu hỏi có đồng hồ đếm ngược, trả lời càng nhanh càng nhiều điểm và bảng xếp hạng cập nhật liên tục.</p>
-
-        <div class="mt-9 grid gap-5 lg:grid-cols-2">
-          <form id="live-join-form" class="card p-6 sm:p-8" novalidate>
-            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-100 text-xl text-indigo-700"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i></span>
-            <h2 class="mt-4 text-xl font-extrabold text-slate-900">Tham gia bằng mã phòng</h2>
-            <p class="mt-1 text-sm text-slate-500">Nhập mã 6 số do giáo viên hoặc bạn bè chia sẻ.</p>
-            <label for="join-code" class="mt-5 block text-sm font-semibold text-slate-700">Mã phòng</label>
-            <input id="join-code" name="code" inputmode="numeric" autocomplete="off" maxlength="6" class="field mt-1.5 text-center text-2xl font-extrabold tracking-[0.4em]" placeholder="000000" value="${esc(prefillCode)}" ${prefillCode ? "" : "autofocus"}>
-            <label for="join-name" class="mt-4 block text-sm font-semibold text-slate-700">Tên hiển thị</label>
-            <input id="join-name" name="name" maxlength="20" autocomplete="nickname" class="field mt-1.5" placeholder="Ví dụ: Minh Anh 11A2" value="${esc(name)}" ${prefillCode ? "autofocus" : ""}>
-            <p id="join-error" class="mt-3 hidden text-sm font-semibold text-rose-600" role="alert"></p>
-            <button type="submit" class="btn btn-primary btn-lg mt-5 w-full">Vào phòng<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+    <section class="hero-bg ar-hero">
+      <div class="ar-wrap">
+        <span class="ar-pill"><span class="ar-dot"></span>Trực tiếp</span>
+        <h1 class="ar-h1">Đấu trắc nghiệm thời gian thực ngay tại lớp học</h1>
+        <p class="ar-lead">Giáo viên mở phòng, học sinh nhập mã bằng điện thoại. Mỗi câu hỏi có đồng hồ đếm ngược, trả lời càng nhanh càng nhiều điểm và bảng xếp hạng cập nhật liên tục.</p>
+        <div class="ar-cols">
+          <form id="live-join-form" class="ar-card" novalidate>
+            <span class="ar-ico">${ICON.enter}</span>
+            <h2 class="ar-h2" style="margin-top:1rem">Tham gia bằng mã phòng</h2>
+            <p class="ar-hint">Nhập mã 6 số do giáo viên hoặc bạn bè chia sẻ. Có thể dán cả mã vào ô đầu tiên.</p>
+            <fieldset class="ar-otp-set"><legend>Mã phòng</legend><div class="ar-otp" role="group" aria-label="Mã phòng 6 chữ số">${boxes}</div></fieldset>
+            <input type="hidden" id="join-code" name="code" value="${esc(prefillCode)}">
+            <label for="join-name" class="ar-label">Tên hiển thị</label>
+            <input id="join-name" name="name" maxlength="20" autocomplete="nickname" class="ar-input" placeholder="Ví dụ: Minh Anh 11A2" value="${esc(name)}">
+            <p id="join-error" class="ar-err" role="alert" hidden></p>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:1.25rem">Vào phòng</button>
           </form>
 
-          <div class="card flex flex-col p-6 sm:p-8">
-            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-100 text-xl text-amber-700"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
-            <h2 class="mt-4 text-xl font-extrabold text-slate-900">Tổ chức trận đấu</h2>
-            <p class="mt-1 text-sm text-slate-500">Dành cho giáo viên hoặc nhóm học tập muốn kiểm tra nhanh tại lớp.</p>
-            <ol class="mt-5 grid gap-3 text-sm text-slate-700">
-              <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold text-white">1</span>Chọn môn, chuyên đề, số câu và thời gian mỗi câu.</li>
-              <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold text-white">2</span>Chiếu mã phòng lên màn hình để học sinh tham gia.</li>
-              <li class="flex gap-3"><span class="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-slate-900 text-xs font-extrabold text-white">3</span>Điều khiển từng câu, xem tỉ lệ chọn đáp án và bảng xếp hạng.</li>
+          <div class="ar-card ar-host-card">
+            <span class="ar-ico" style="background:rgba(245,158,11,.16);color:#B45309">${ICON.screen}</span>
+            <h2 class="ar-h2" style="margin-top:1rem">Tổ chức trận đấu</h2>
+            <p class="ar-hint">Dành cho giáo viên hoặc nhóm học tập muốn kiểm tra nhanh tại lớp.</p>
+            <div class="ar-scene ar-anim" role="img" aria-label="Minh họa: mã phòng hiện trên màn hình, người chơi lần lượt vào phòng">
+              <span class="ar-scene-tag">Minh họa</span>
+              <div class="ar-scene-screen">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join("")}</div>
+              ${bubble(0, "#E11D48", "▲", 14)}${bubble(1, "#0284C7", "◆", 32)}${bubble(2, "#F59E0B", "●", 50)}${bubble(3, "#047857", "■", 68)}
+            </div>
+            <ol class="ar-ol">
+              <li><b>1</b>Chọn môn, chuyên đề, số câu và thời gian mỗi câu.</li>
+              <li><b>2</b>Chiếu mã phòng lên màn hình để học sinh tham gia.</li>
+              <li><b>3</b>Điều khiển từng câu, xem tỉ lệ chọn đáp án và bảng xếp hạng.</li>
             </ol>
-            <div class="mt-auto pt-6"><a href="#/live/host" class="btn btn-secondary btn-lg w-full"><i class="fa-solid fa-plus" aria-hidden="true"></i>Tạo phòng mới</a></div>
+            <a href="#/live/host" class="btn btn-secondary btn-lg" style="width:100%">Tạo phòng mới</a>
           </div>
         </div>
       </div>
     </section>
-    <section class="mx-auto max-w-6xl px-4 pt-12">
-      <h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Cách tính điểm</h2>
-      <div class="mt-5 grid gap-4 sm:grid-cols-3">
-        ${[
-          ["fa-stopwatch", "bg-sky-100 text-sky-700", "Nhanh được thưởng", "Trả lời đúng nhận từ 500 đến 1000 điểm, càng sớm càng cao."],
-          ["fa-fire", "bg-orange-100 text-orange-600", "Chuỗi đúng liên tiếp", "Mỗi câu đúng liên tiếp cộng thêm 50 điểm, tối đa 250 điểm."],
-          ["fa-bolt", "bg-indigo-100 text-indigo-700", "Nhận XP khi kết thúc", "Tham gia và xếp hạng cao giúp bạn lên cấp và mở khóa huy hiệu."],
-        ].map(([icon, tone, t, d]) => `<article class="card p-5"><span class="flex h-11 w-11 items-center justify-center rounded-xl text-lg ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span><h3 class="mt-3 font-bold text-slate-900">${t}</h3><p class="mt-1 text-sm leading-relaxed text-slate-600">${d}</p></article>`).join("")}
+    <section class="ar-wrap ar-score">
+      <h2 class="ar-h2" style="font-size:1.6rem">Cách tính điểm</h2>
+      <div class="ar-score-grid">
+        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><div class="ar-clock"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" cx="50" cy="50" r="40"/></svg></div><span class="ar-pts"></span></div>
+          <h3 class="ar-h2" style="font-size:1.05rem">Nhanh được thưởng</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Trả lời đúng nhận từ 500 đến 1000 điểm, càng sớm càng cao.</p></article>
+        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><div class="ar-flames">${[0, 1, 2, 3, 4].map((i) => ICON.flame.replace("<svg ", `<svg style="--i:${i};width:${1.1 + i * 0.3}rem;height:${1.1 + i * 0.3}rem" `)).join("")}</div></div>
+          <h3 class="ar-h2" style="font-size:1.05rem">Chuỗi đúng liên tiếp</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Mỗi câu đúng liên tiếp cộng thêm 50 điểm, tối đa 250 điểm.</p></article>
+        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><span class="ar-lv">Lv</span><div class="ar-xp-bar"><i></i></div></div>
+          <h3 class="ar-h2" style="font-size:1.05rem">Nhận XP khi kết thúc</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Tham gia và xếp hạng cao giúp bạn lên cấp và mở khóa huy hiệu.</p></article>
       </div>
     </section>`;
+    watchOffscreen();
+    const target = prefillCode.length === 6 ? $("#join-name") : view.querySelector(".ar-otp-i");
+    if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
+  }
+
+  /* --- Ô nhập mã kiểu OTP --- */
+  const otpBoxes = (el) => [...el.closest(".ar-otp").querySelectorAll(".ar-otp-i")];
+  function otpSync(form) {
+    const boxes = [...form.querySelectorAll(".ar-otp-i")];
+    form.elements.code.value = boxes.map((b) => b.value).join("");
+    boxes.forEach((b) => b.classList.toggle("is-filled", !!b.value));
+    form.querySelector(".ar-otp").classList.remove("is-bad");
+  }
+  function otpFill(box, digits) {
+    const boxes = otpBoxes(box);
+    let i = digits.length >= 6 ? 0 : boxes.indexOf(box);
+    for (const d of digits) {
+      if (i > 5) break;
+      boxes[i++].value = d;
+    }
+    otpSync(box.closest("form"));
+    if (boxes.every((b) => b.value)) {
+      const nameEl = $("#join-name");
+      (nameEl && !nameEl.value ? nameEl : boxes[5]).focus();
+    } else boxes[Math.min(i, 5)].focus();
   }
 
   async function submitJoin(form) {
@@ -133,9 +238,15 @@
     const errorEl = $("#join-error");
     const fail = (msg) => {
       errorEl.textContent = msg;
-      errorEl.classList.remove("hidden");
+      errorEl.hidden = false;
     };
-    if (code.length !== 6) return fail("Mã phòng gồm 6 chữ số.");
+    if (code.length !== 6) {
+      const otp = form.querySelector(".ar-otp");
+      otp.classList.remove("is-bad");
+      void otp.offsetWidth;
+      otp.classList.add("is-bad");
+      return fail("Mã phòng gồm 6 chữ số.");
+    }
     if (!name) return fail("Hãy nhập tên hiển thị.");
     const button = form.querySelector("button[type=submit]");
     button.disabled = true;
@@ -151,7 +262,7 @@
   }
 
   /* =================================================================
-   * Host setup
+   * Host setup — 3 bước: Nguồn câu hỏi → Cấu hình → Xem lại
    * ================================================================= */
   const savedAiQuizzes = () => {
     try {
@@ -177,61 +288,148 @@
     return t.length > LIVE_LIMIT.explanation ? `${t.slice(0, LIVE_LIMIT.explanation - 1)}…` : t;
   };
 
+  const SETUP_KEY = "labluyen_live_setup"; // cấu hình gần nhất (không gồm tên trận)
+  const COUNTS = [5, 10, 15, 20, 30, 40];
+  const TIMES = [8, 10, 15, 20, 30, 45, 60, 90];
+  const BUFFER_SEC = 6; // thời gian đệm giữa các câu dùng để ước tính thời lượng
   const setup = { source: "bank", subject: "Physics", grade: "all", topic: "all", count: 10, time: 20, title: "", aiId: "" };
+  (function loadSetup() {
+    try {
+      const s = JSON.parse(read(SETUP_KEY) || "null");
+      if (!s || typeof s !== "object") return;
+      if (SUBJECTS[s.subject]) setup.subject = s.subject;
+      if (s.grade === "all" || GRADES.map(String).includes(String(s.grade))) setup.grade = String(s.grade);
+      if (typeof s.topic === "string") setup.topic = s.topic;
+      if (COUNTS.includes(s.count)) setup.count = s.count;
+      if (TIMES.includes(s.time)) setup.time = s.time;
+      if (s.source === "bank" || s.source === "ai") setup.source = s.source;
+      if (typeof s.aiId === "string") setup.aiId = s.aiId;
+    } catch {
+      /* ignore */
+    }
+  })();
+  const saveSetup = () => {
+    const { source, subject, grade, topic, count, time, aiId } = setup;
+    write(SETUP_KEY, JSON.stringify({ source, subject, grade, topic, count, time, aiId }));
+  };
 
   function setupPool() {
     if (setup.source === "ai") return (savedAiQuizzes().find((q) => q.id === setup.aiId)?.questions || []).filter(isMc);
     return questionBank.filter((q) => isMc(q) && q.subject === setup.subject && (setup.grade === "all" || String(q.grade) === setup.grade) && (setup.topic === "all" || q.topic === setup.topic));
   }
 
+  const topicList = () => [...new Set(questionBank.filter((q) => isMc(q) && q.subject === setup.subject && (setup.grade === "all" || String(q.grade) === setup.grade)).map((q) => q.topic))];
   function topicOptions() {
-    const topics = [...new Set(questionBank.filter((q) => isMc(q) && q.subject === setup.subject && (setup.grade === "all" || String(q.grade) === setup.grade)).map((q) => q.topic))];
-    return `<option value="all">Tất cả chuyên đề</option>${topics.map((t) => `<option value="${esc(t)}" ${t === setup.topic ? "selected" : ""}>${esc(t)}</option>`).join("")}`;
+    return `<option value="all">Tất cả chuyên đề</option>${topicList().map((t) => `<option value="${esc(t)}" ${t === setup.topic ? "selected" : ""}>${esc(t)}</option>`).join("")}`;
+  }
+
+  function shuffle(list) {
+    const a = [...list];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+  // Bộ câu hỏi xem trước = đúng bộ câu sẽ dùng khi tạo phòng (chỉ xáo lại khi đổi lựa chọn hoặc bấm "Xáo lại").
+  const setupSig = () => [setup.source, setup.subject, setup.grade, setup.topic, setup.aiId, setup.count].join("|");
+  function ensurePicked(force) {
+    if (force || A.pickSig !== setupSig()) {
+      A.picked = shuffle(setupPool()).slice(0, setup.count);
+      A.pickSig = setupSig();
+    }
+    return A.picked;
+  }
+  const estimateSec = (n) => n * (setup.time + BUFFER_SEC);
+
+  const STEP_NAMES = ["Nguồn câu hỏi", "Cấu hình", "Xem lại"];
+  const flipCard = (q, i) => `<button type="button" class="ar-flip" data-live="flip" aria-pressed="false">
+      <span class="ar-flip-in"><span class="ar-face"><b>Câu ${i + 1} · bấm để lật</b>${esc(trunc(q.questionText, 150))}</span>
+      <span class="ar-face back"><b>Đáp án ${esc(q.correctAnswer)}</b>${esc(trunc(q.options[q.correctAnswer], 130))}</span></span></button>`;
+
+  function reviewPanel() {
+    const picked = ensurePicked();
+    const n = picked.length;
+    const shown = A.allFlips ? picked : picked.slice(0, 6);
+    const srcLabel = setup.source === "bank" ? `${SUBJECTS[setup.subject].label}${setup.topic !== "all" ? ` · ${setup.topic}` : ""}` : "Quiz AI đã lưu";
+    return `<p class="ar-hint">Kiểm tra lại trước khi mở phòng. Bấm vào thẻ để lật xem đáp án.</p>
+      <div class="ar-sumline"><span class="ar-chip">${esc(srcLabel)}</span><span class="ar-chip">${n} câu</span><span class="ar-chip">${setup.time} giây/câu</span><span class="ar-chip">Khoảng ${fmtDur(estimateSec(n))}</span></div>
+      ${n === 0 ? `<div class="ar-note is-warn" role="alert">${ICON.warn}<span>Chưa có câu hỏi trắc nghiệm phù hợp với lựa chọn này. Hãy quay lại để đổi môn, lớp hoặc chuyên đề.</span></div>`
+        : n < 5 ? `<div class="ar-note is-warn" role="alert">${ICON.warn}<span>Chỉ có ${n} câu nên trận đấu sẽ rất ngắn. Nên có từ 5 câu trở lên — hãy chọn thêm chuyên đề hoặc lớp.</span></div>` : ""}
+      <div class="ar-flips">${shown.map(flipCard).join("")}</div>
+      <div class="ar-sumline" style="margin-top:.9rem">${n > shown.length ? `<button type="button" class="btn btn-ghost btn-sm" data-live="flip-all">Xem tất cả ${n} câu</button>` : ""}${n > 0 ? `<button type="button" class="btn btn-ghost btn-sm" data-live="reshuffle">Xáo lại bộ câu hỏi</button>` : ""}</div>`;
   }
 
   function renderHostSetup() {
     stopPolling();
     const ai = savedAiQuizzes().filter((q) => q.questions.some(isMc));
-    if (setup.source === "ai" && !setup.aiId) setup.aiId = ai[0]?.id || "";
-    const selectCls = "field mt-1.5";
-    view.innerHTML = shell(`
-      <a href="#/live" class="text-sm font-semibold text-slate-500 hover:text-indigo-600"><i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>Đấu trực tiếp</a>
-      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Tạo phòng đấu trắc nghiệm</h1>
-      <p class="mt-1 text-slate-600">Chỉ dùng câu trắc nghiệm 4 phương án để học sinh trả lời nhanh trên điện thoại.</p>
-      <form id="live-setup" class="card mt-6 grid gap-5 p-6 sm:p-8" novalidate>
-        <div><label class="text-sm font-semibold text-slate-700" for="s-title">Tên trận đấu</label>
-          <input id="s-title" class="field mt-1.5" maxlength="80" placeholder="Ví dụ: Kiểm tra 15 phút Động lực học" value="${esc(setup.title)}"></div>
-        <fieldset><legend class="text-sm font-semibold text-slate-700">Nguồn câu hỏi</legend>
-          <div class="mt-1.5 grid grid-cols-2 gap-2">
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold ${setup.source === "bank" ? "border-indigo-500 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-700"}"><input type="radio" name="source" value="bank" class="sr-only" ${setup.source === "bank" ? "checked" : ""}><i class="fa-solid fa-book-open" aria-hidden="true"></i>Ngân hàng câu hỏi</label>
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm font-semibold ${setup.source === "ai" ? "border-indigo-500 bg-indigo-50 text-indigo-700" : "border-slate-200 text-slate-700"} ${ai.length ? "" : "opacity-50"}"><input type="radio" name="source" value="ai" class="sr-only" ${setup.source === "ai" ? "checked" : ""} ${ai.length ? "" : "disabled"}><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Quiz AI đã lưu${ai.length ? "" : " (chưa có)"}</label>
-          </div></fieldset>
-        ${setup.source === "bank"
-          ? `<div class="grid gap-4 sm:grid-cols-3">
-              <div><label class="text-sm font-semibold text-slate-700" for="s-subject">Môn học</label><select id="s-subject" name="subject" class="${selectCls}">${Object.entries(SUBJECTS).map(([k, s]) => `<option value="${k}" ${k === setup.subject ? "selected" : ""}>${s.label}</option>`).join("")}</select></div>
-              <div><label class="text-sm font-semibold text-slate-700" for="s-grade">Lớp</label><select id="s-grade" name="grade" class="${selectCls}"><option value="all">Tất cả</option>${GRADES.map((g) => `<option value="${g}" ${String(g) === setup.grade ? "selected" : ""}>Lớp ${g}</option>`).join("")}</select></div>
-              <div><label class="text-sm font-semibold text-slate-700" for="s-topic">Chuyên đề</label><select id="s-topic" name="topic" class="${selectCls}">${topicOptions()}</select></div>
-            </div>`
-          : `<div><label class="text-sm font-semibold text-slate-700" for="s-ai">Bộ quiz</label><select id="s-ai" name="aiId" class="${selectCls}">${ai.map((q) => `<option value="${esc(q.id)}" ${q.id === setup.aiId ? "selected" : ""}>${esc(q.title || "Quiz AI")}</option>`).join("")}</select></div>`}
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div><label class="text-sm font-semibold text-slate-700" for="s-count">Số câu hỏi</label><select id="s-count" name="count" class="${selectCls}">${[5, 10, 15, 20, 30, 40].map((n) => `<option value="${n}" ${n === setup.count ? "selected" : ""}>${n} câu</option>`).join("")}</select></div>
-          <div><label class="text-sm font-semibold text-slate-700" for="s-time">Thời gian mỗi câu</label><select id="s-time" name="time" class="${selectCls}">${[8, 10, 15, 20, 30, 45, 60, 90].map((n) => `<option value="${n}" ${n === setup.time ? "selected" : ""}>${n} giây</option>`).join("")}</select></div>
+    if (setup.source === "ai" && !ai.length) setup.source = "bank";
+    if (setup.source === "ai" && !ai.some((q) => q.id === setup.aiId)) setup.aiId = ai[0]?.id || "";
+    if (setup.topic !== "all" && !topicList().includes(setup.topic)) setup.topic = "all";
+    const step = A.step;
+    const sel = "ar-input";
+    const radio = (value, icon, label, off) => `<label class="ar-choice ${off ? "is-off" : ""}"><input type="radio" name="source" value="${value}" class="ar-sr" ${setup.source === value ? "checked" : ""} ${off ? "disabled" : ""}>${icon}${label}</label>`;
+    view.innerHTML = `<section class="ar-wrap ar-narrow ar-page">
+      <a href="#/live" class="ar-back">← Đấu trực tiếp</a>
+      <h1 class="ar-h1" style="font-size:clamp(1.7rem,5vw,2.4rem);margin-top:.5rem">Tạo phòng đấu trắc nghiệm</h1>
+      <p class="ar-lead" style="margin-top:.5rem">Chỉ dùng câu trắc nghiệm 4 phương án để học sinh trả lời nhanh trên điện thoại.</p>
+      <ol class="ar-stepper" aria-label="Các bước tạo phòng">${STEP_NAMES.map((t, i) => `<li class="${i + 1 < step ? "is-done" : ""}" ${i + 1 === step ? 'aria-current="step"' : ""}><b>${i + 1 < step ? ICON.check.replace("<svg ", '<svg width="14" height="14" ') : i + 1}</b><span>${t}</span></li>`).join("")}</ol>
+      <div class="ar-stepbar" role="progressbar" aria-label="Tiến độ tạo phòng" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step}" aria-valuetext="Bước ${step}/3: ${STEP_NAMES[step - 1]}"><span style="width:${(step / 3) * 100}%"></span></div>
+      <form id="live-setup" class="ar-card" novalidate>
+        <div data-step="1" ${step !== 1 ? "hidden" : ""}>
+          <h2 class="ar-h2" id="ar-step-h" tabindex="-1">Bước 1 · Nguồn câu hỏi</h2>
+          <fieldset style="border:0;padding:0;margin:.9rem 0 0;min-width:0"><legend class="ar-label" style="margin-top:0">Lấy câu hỏi từ</legend>
+            <div class="ar-choices">${radio("bank", ICON.flag, "Ngân hàng câu hỏi", false)}${radio("ai", ICON.bolt, `Quiz AI đã lưu${ai.length ? "" : " (chưa có)"}`, !ai.length)}</div></fieldset>
+          ${setup.source === "bank"
+            ? `<div class="ar-grid3">
+                <div><label class="ar-label" for="s-subject">Môn học</label><select id="s-subject" name="subject" class="${sel}">${Object.entries(SUBJECTS).map(([k, s]) => `<option value="${k}" ${k === setup.subject ? "selected" : ""}>${s.label}</option>`).join("")}</select></div>
+                <div><label class="ar-label" for="s-grade">Lớp</label><select id="s-grade" name="grade" class="${sel}"><option value="all">Tất cả</option>${GRADES.map((g) => `<option value="${g}" ${String(g) === setup.grade ? "selected" : ""}>Lớp ${g}</option>`).join("")}</select></div>
+                <div><label class="ar-label" for="s-topic">Chuyên đề</label><select id="s-topic" name="topic" class="${sel}">${topicOptions()}</select></div></div>`
+            : `<div><label class="ar-label" for="s-ai">Bộ quiz</label><select id="s-ai" name="aiId" class="${sel}">${ai.map((q) => `<option value="${esc(q.id)}" ${q.id === setup.aiId ? "selected" : ""}>${esc(q.title || "Quiz AI")}</option>`).join("")}</select></div>`}
+          <p id="s-summary" class="ar-note" aria-live="polite"></p>
         </div>
-        <p id="s-summary" class="rounded-xl bg-slate-50 px-4 py-3 text-sm text-slate-600" aria-live="polite"></p>
-        <p id="s-error" class="hidden text-sm font-semibold text-rose-600" role="alert"></p>
-        <button type="submit" class="btn btn-primary btn-lg"><i class="fa-solid fa-door-open" aria-hidden="true"></i>Tạo phòng</button>
-      </form>`, "max-w-3xl");
+        <div data-step="2" ${step !== 2 ? "hidden" : ""}>
+          <h2 class="ar-h2" id="ar-step-h2" tabindex="-1">Bước 2 · Cấu hình</h2>
+          <label class="ar-label" for="s-title">Tên trận đấu</label>
+          <input id="s-title" class="ar-input" maxlength="80" placeholder="Ví dụ: Kiểm tra 15 phút Động lực học" value="${esc(setup.title)}">
+          <div class="ar-grid2">
+            <div><label class="ar-label" for="s-count">Số câu hỏi</label><select id="s-count" name="count" class="${sel}">${COUNTS.map((n) => `<option value="${n}" ${n === setup.count ? "selected" : ""}>${n} câu</option>`).join("")}</select></div>
+            <div><label class="ar-label" for="s-time">Thời gian mỗi câu</label><select id="s-time" name="time" class="${sel}">${TIMES.map((n) => `<option value="${n}" ${n === setup.time ? "selected" : ""}>${n} giây</option>`).join("")}</select></div>
+          </div>
+          <p id="s-est" class="ar-note" aria-live="polite"></p>
+        </div>
+        <div data-step="3" ${step !== 3 ? "hidden" : ""}>
+          <h2 class="ar-h2" id="ar-step-h3" tabindex="-1">Bước 3 · Xem lại</h2>
+          ${step === 3 ? reviewPanel() : ""}
+        </div>
+        <p id="s-error" class="ar-err" role="alert" hidden></p>
+        <div class="ar-actions">
+          ${step > 1 ? `<button type="button" class="btn btn-secondary btn-lg" data-live="step-prev">Quay lại</button>` : `<span></span>`}
+          ${step < 3 ? `<button type="button" class="btn btn-primary btn-lg" data-live="step-next">Tiếp tục</button>` : `<button type="submit" class="btn btn-primary btn-lg" ${ensurePicked().length ? "" : "disabled"}>Tạo phòng</button>`}
+        </div>
+      </form>
+    </section>`;
     updateSetupSummary();
+    const h = $(step === 1 ? "#ar-step-h" : step === 2 ? "#ar-step-h2" : "#ar-step-h3");
+    if (h && A.focusStep) h.focus({ preventScroll: true });
+    A.focusStep = false;
   }
 
   function updateSetupSummary() {
     const el = $("#s-summary");
     if (!el) return;
     const n = setupPool().length;
-    const use = Math.min(n, setup.count);
     el.textContent = n
-      ? `Có ${n} câu phù hợp. Trận đấu sẽ dùng ${use} câu, khoảng ${Math.ceil((use * (setup.time + 8)) / 60)} phút.`
-      : "Chưa có câu trắc nghiệm nào phù hợp với lựa chọn này. Hãy đổi môn, lớp hoặc chuyên đề.";
+      ? `Có ${n} câu trắc nghiệm phù hợp với lựa chọn này.`
+      : "Chưa có câu hỏi trắc nghiệm phù hợp với lựa chọn này. Hãy đổi môn, lớp hoặc chuyên đề.";
+    el.classList.toggle("is-warn", n < 5);
+    const est = $("#s-est");
+    if (est) {
+      const use = Math.min(n, setup.count);
+      est.textContent = use ? `Trận đấu dùng ${use} câu × (${setup.time} giây + ${BUFFER_SEC} giây chuyển câu) ≈ ${fmtDur(estimateSec(use))}.` : "Chưa có câu hỏi để ước tính thời lượng.";
+    }
+    const next = $("[data-live=step-next]");
+    if (next && A.step === 1) next.disabled = n < 1;
   }
 
   /**
@@ -253,26 +451,25 @@
     if (el("time")) setup.time = Number(val("time"));
   }
 
-  function shuffle(list) {
-    const a = [...list];
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [a[i], a[j]] = [a[j], a[i]];
-    }
-    return a;
+  function goStep(n) {
+    A.step = Math.max(1, Math.min(3, n));
+    A.focusStep = true;
+    renderHostSetup();
+    window.scrollTo(0, 0);
   }
 
   async function createRoom(form) {
     readSetup(form);
+    saveSetup();
     const errorEl = $("#s-error");
     const pool = setupPool();
     if (!pool.length) {
       errorEl.textContent = "Chưa có câu hỏi phù hợp để tạo phòng.";
-      errorEl.classList.remove("hidden");
+      errorEl.hidden = false;
       return;
     }
     const title = setup.title.trim() || (setup.source === "bank" ? `${SUBJECTS[setup.subject].label}${setup.topic !== "all" ? `: ${setup.topic}` : ""}` : "Quiz AI");
-    const questions = shuffle(pool).slice(0, setup.count).map((q) => ({
+    const questions = ensurePicked().map((q) => ({
       text: q.questionText,
       options: { A: q.options.A, B: q.options.B, C: q.options.C, D: q.options.D },
       correct: q.correctAnswer,
@@ -283,13 +480,417 @@
     try {
       const res = await api("POST", { action: "create", title, subject: setup.source === "bank" ? SUBJECTS[setup.subject].label : "", timeSec: setup.time, questions });
       writeHost(res.code, res.hostToken);
+      A.step = 1;
       location.hash = `#/live/room/${res.code}`;
     } catch (e) {
       errorEl.textContent = e.message;
-      errorEl.classList.remove("hidden");
+      errorEl.hidden = false;
       button.disabled = false;
     }
   }
+
+  /* =================================================================
+   * Sân khấu phòng chơi (host & player)
+   * ================================================================= */
+  const joinUrl = (s) => `${location.origin}/index.html#/live/join/${s.code}`;
+  const soundOn = () => read("labluyen_live_sound") === "1";
+  const play = (name) => {
+    if (soundOn()) fx()?.sound.play(name);
+  };
+  const BGSHAPES = `<div class="ar-bg" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<span style="--x:${(i * 37) % 94}%;--y:${(i * 53) % 88}%;--s:${2 + (i % 4) * 1.2}rem;--t:${14 + (i % 5) * 4}s;--dx:${(i % 2 ? -1 : 1) * (30 + i * 4)}px;--dy:${(i % 3 - 1) * (40 + i * 3)}px;--r:${(i % 2 ? -1 : 1) * (40 + i * 9)}deg">${["▲", "◆", "●", "■"][i % 4]}</span>`).join("")}</div>`;
+
+  const soundBtn = () => `<button type="button" class="ar-ibtn" data-live="sound" aria-pressed="${soundOn()}" aria-label="Âm thanh trò chơi">${soundOn() ? ICON.volOn : ICON.volOff}</button>`;
+
+  function stage(s, role, phase, inner) {
+    const host = role === "host";
+    return `<div class="ar ar--${host ? "host" : "play"} ar--${phase}" data-ar>${BGSHAPES}
+      <header class="ar-bar">
+        <div class="grow"><p class="ar-room-id">Phòng ${esc(s.code)}${s.subject ? ` · ${esc(s.subject)}` : ""}</p><p class="ar-room-title">${esc(s.title)}</p></div>
+        ${soundBtn()}
+        ${host ? `<button type="button" class="ar-ibtn" data-live="proj" aria-pressed="${A.proj}" aria-keyshortcuts="F">${A.proj ? ICON.compress : ICON.expand}<span class="ar-aux-t">Chế độ máy chiếu</span></button>` : ""}
+        ${host && phase !== "finished" ? `<button type="button" data-live="end-ask" class="ar-ibtn is-danger ar-aux">${ICON.flag}Kết thúc trận</button>` : ""}
+        ${!host && phase !== "finished" ? `<a href="#/live" class="ar-ibtn ar-aux">Thoát</a>` : ""}
+      </header>
+      <div class="ar-body">${inner}</div></div>`;
+  }
+
+  const answeredHtml = () => `<span id="live-answered"><b id="ar-an">0</b>/<span id="ar-at">0</span></span>`;
+  const RING_C = 276.46; // 2π × 44
+  const ringHtml = (s) => `<div class="ar-ring" id="ar-ring" data-tone="ok" role="timer" aria-label="Thời gian còn lại"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="ar-ring-fg" cx="50" cy="50" r="44" stroke-dasharray="${RING_C}" stroke-dashoffset="0"/></svg><span class="ar-ring-n" id="live-time">${s.timeSec}</span></div>`;
+  const qHead = (s) => `<div class="ar-top">${ringHtml(s)}<div class="grow"><p class="ar-qn">Câu ${s.qIndex + 1}<small>/${s.total}</small></p>
+      <div class="ar-prog" role="progressbar" aria-label="Tiến độ câu hỏi" aria-valuemin="1" aria-valuemax="${s.total}" aria-valuenow="${s.qIndex + 1}"><span style="width:${((s.qIndex + 1) / s.total) * 100}%"></span></div></div></div>`;
+
+  const tileSize = (t) => (t.length > 90 ? "is-s" : t.length > 35 ? "is-m" : "");
+  function tile(s, k, { interactive = false, picked = null, reveal = false } = {}) {
+    const q = s.question;
+    const text = String(q.options[k]);
+    const right = reveal && q.correct === k;
+    const dim = reveal ? !right : !!picked && picked !== k;
+    const cls = `ar-tile ${tileSize(text)} ${dim ? "is-dim" : ""} ${right ? "is-right" : ""} ${picked === k ? "is-picked" : ""}`;
+    const tag = interactive ? "button" : "div";
+    const attrs = interactive ? `type="button" data-live="answer" data-choice="${k}" aria-keyshortcuts="${LETTERS.indexOf(k) + 1} ${k}" ${picked ? "disabled" : ""}` : "";
+    return `<${tag} class="${cls}" data-k="${k}" ${attrs}>${mark(k)}<span class="ar-tile-t"><span class="ar-sr">Đáp án ${k}${right ? " (đúng)" : ""}: </span>${esc(text)}</span><span class="ar-tick" aria-hidden="true">${ICON.check}</span></${tag}>`;
+  }
+  const tiles = (s, opts) => `<div class="ar-tiles" role="group" aria-label="Các đáp án">${LETTERS.map((k) => tile(s, k, opts)).join("")}</div>`;
+
+  /* ---------- Bảng xếp hạng ---------- */
+  const rankCell = (r) => `<span class="ar-rk ${r.rank <= 3 ? `r${r.rank}` : ""}">${r.rank === 1 ? ICON.crown : r.rank}<span class="ar-sr">${r.rank === 1 ? "Hạng 1" : ""}</span></span>`;
+  const boardRow = (r, gain) => `<li class="ar-row${r.me ? " is-me" : ""}" data-name="${esc(r.name)}" ${r.me ? 'aria-current="true"' : ""}>${rankCell(r)}
+      <span class="ar-nm">${esc(r.name)}${r.me ? " <small>(Bạn)</small>" : ""}</span>
+      ${r.streak >= 2 ? `<span class="ar-fire" title="Chuỗi ${r.streak} câu">${ICON.flame}${r.streak}<span class="ar-sr"> câu đúng liên tiếp</span></span>` : ""}
+      ${gain && r.gained ? `<span class="ar-gain-s">+${fmt(r.gained)}</span>` : ""}
+      <span class="ar-sc" data-score="${r.score}">${fmt(r.score)}</span></li>`;
+  function board(rows, { gain = false, me = null } = {}) {
+    // Hàng của bản thân luôn thấy được: nằm trong danh sách thì dính mép (sticky), nằm ngoài thì ghim ở đáy.
+    const inList = rows.some((r) => r.me);
+    const pin = me && !inList ? `<div class="ar-pin"><ol class="ar-board">${boardRow({ rank: me.rank, name: me.name, score: me.score, streak: me.streak, gained: 0, me: true }, false)}</ol></div>` : "";
+    return `<div class="ar-boardwrap"><ol class="ar-board" data-board ${rows.length > 6 ? "data-long" : ""}>${rows.map((r) => boardRow(r, gain)).join("")}</ol>${pin}</div>`;
+  }
+  /** Đổi chỗ mượt (FLIP) + điểm đếm số, so với bảng của lần hiển thị trước. */
+  function animateBoard() {
+    const ul = view.querySelector("[data-board]");
+    const s = L.state;
+    if (!ul || !s) return;
+    const key = `${s.phase}|${s.qIndex}`;
+    const rows = [...ul.children];
+    const cur = new Map(rows.map((li, i) => [li.dataset.name, { i, score: Number(li.querySelector(".ar-sc").dataset.score) }]));
+    const prev = A.board;
+    A.board = { key, map: cur };
+    if (prev && prev.key === key) return; // cùng một màn hình vẽ lại: hiện thẳng trạng thái cuối
+    const pitch = rows.length > 1 ? rows[1].offsetTop - rows[0].offsetTop : 0;
+    rows.forEach((li, i) => {
+      const sc = li.querySelector(".ar-sc");
+      const to = Number(sc.dataset.score);
+      const before = prev ? prev.map.get(li.dataset.name) : null;
+      if (before) {
+        if (before.i !== i && pitch && !reduced()) {
+          li.style.transition = "none";
+          li.style.transform = `translateY(${(before.i - i) * pitch}px)`;
+          li.style.zIndex = before.i > i ? 3 : 1;
+        }
+        fx()?.countUp(sc, to, { from: before.score, dur: 800 });
+      } else {
+        li.classList.add("is-enter");
+        li.style.animationDelay = `${Math.min(i, 10) * 60}ms`;
+        fx()?.countUp(sc, to, { from: 0, dur: 800 });
+      }
+    });
+    void ul.offsetHeight;
+    rows.forEach((li) => {
+      if (li.style.transform) {
+        li.style.transition = "transform 700ms var(--ease)";
+        li.style.transform = "";
+      }
+    });
+  }
+
+  /* ---------- Podium ---------- */
+  function podiumHtml(lb) {
+    const col = (p, cls, n) => (p
+      ? `<div class="ar-pod ${cls}"><div class="ar-pod-who">${n === 1 ? ICON.crown.replace("<svg ", '<svg class="ar-crown" ') : ""}<strong>${esc(p.name)}</strong><span>${fmt(p.score)}</span></div><div class="ar-pod-col">${n}</div></div>`
+      : `<div class="ar-pod ${cls} ghost"></div>`);
+    const [first, second, third] = lb;
+    return `<div class="ar-podium" aria-hidden="true">${col(second, "p2", 2)}${col(first, "p1", 1)}${col(third, "p3", 3)}</div>
+      <ol class="ar-sr">${lb.slice(0, 3).map((p) => `<li>Hạng ${p.rank}: ${esc(p.name)}, ${fmt(p.score)} điểm</li>`).join("")}</ol>`;
+  }
+
+  /* ---------- Host ---------- */
+  function hostScreen(s) {
+    if (s.phase === "lobby") {
+      return stage(s, "host", "lobby", `<div class="ar-lobby">
+        <div class="ar-panel ar-join"><p style="font-weight:700;color:var(--muted)">Truy cập <strong>${esc(location.host)}</strong>, chọn Đấu trực tiếp và nhập mã</p>
+          <h1 class="ar-code" id="ar-focus" tabindex="-1" aria-label="Mã phòng ${s.code.split("").join(" ")}">${esc(s.code)}</h1>
+          <div class="ar-join-btns ar-aux">
+            <button type="button" data-live="copy" data-what="mã phòng" data-text="${esc(s.code)}" class="btn btn-secondary btn-sm">${ICON.copy.replace("<svg ", '<svg width="16" height="16" ')}Sao chép mã</button>
+            <button type="button" data-live="copy" data-what="liên kết" data-text="${esc(joinUrl(s))}" class="btn btn-secondary btn-sm">${ICON.copy.replace("<svg ", '<svg width="16" height="16" ')}Sao chép liên kết tham gia</button>
+          </div></div>
+        <div class="ar-panel ar-qr"><div class="ar-qr-box" id="ar-qr">Đang tạo mã QR…</div><p style="margin:0;font-weight:800">Quét để vào phòng</p></div>
+        <div class="ar-roster">
+          <div class="ar-roster-head"><p class="ar-count">${ICON.users.replace("<svg ", '<svg width="22" height="22" style="vertical-align:-4px;margin-right:.4rem" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
+            <button type="button" id="live-start" data-live="start" class="btn btn-primary btn-lg" ${s.playerCount < 1 ? "disabled" : ""}>Bắt đầu (${s.total} câu) <kbd class="ar-kbd ar-aux">Space</kbd></button></div>
+          <ul id="live-names" class="ar-bubbles" aria-live="polite" aria-label="Người chơi trong phòng"></ul></div></div>`);
+    }
+
+    if (s.phase === "question") {
+      return stage(s, "host", "question", `${qHead(s)}
+        <div class="ar-q ar-panel"><div class="ar-q-meta"><span>Câu ${s.qIndex + 1}/${s.total}</span><span class="ar-answered">${answeredHtml()} đã trả lời</span></div>
+          <h1 class="ar-q-t" id="ar-focus" tabindex="-1">${esc(s.question.text)}</h1></div>
+        ${tiles(s, {})}
+        <div class="ar-host-foot"><span class="ar-aux" style="opacity:.85;font-size:.9rem">Nhấn <kbd class="ar-kbd">Space</kbd> để hiện đáp án sớm</span><button type="button" data-live="next" class="btn btn-secondary btn-lg">Hiện đáp án ngay</button></div>`);
+    }
+
+    if (s.phase === "reveal") {
+      const q = s.question;
+      const last = s.qIndex + 1 >= s.total;
+      const total = Math.max(1, Object.values(q.counts).reduce((a, b) => a + b, 0));
+      const chart = LETTERS.map((k, i) => {
+        const n = q.counts[k];
+        const pct = Math.round((n / total) * 100);
+        return `<div class="ar-col ${q.correct === k ? "is-right" : ""}" data-k="${k}" style="--i:${i};--p:${(n / total).toFixed(3)}"><span class="ar-col-v">${pct}%<span class="ar-sr"> — ${n} người chọn ${k}</span></span><div class="ar-col-bar"></div>${mark(k)}</div>`;
+      }).join("");
+      return stage(s, "host", "reveal", `<div class="ar-reveal">
+        <div>
+          <div class="ar-panel"><div class="ar-q-meta"><span>Câu ${s.qIndex + 1}/${s.total}</span><span>${s.answeredCount}/${s.playerCount} đã trả lời</span></div><h1 class="ar-q-t" id="ar-focus" tabindex="-1" style="font-size:clamp(1.2rem,2.6vw,2rem)">${esc(q.text)}</h1></div>
+          ${tiles(s, { reveal: true })}
+          <div class="ar-panel"><h2 class="ar-title-s">Phân bố đáp án</h2><div class="ar-chart">${chart}</div></div>
+          ${q.explanation ? `<div class="ar-expl"><b>Giải thích</b>${esc(q.explanation)}</div>` : ""}
+        </div>
+        <div><div class="ar-panel"><h2 class="ar-title-s">Bảng xếp hạng</h2>${board(s.leaderboard, { gain: true })}</div>
+          <button type="button" data-live="next" class="btn btn-primary btn-lg" style="width:100%">${last ? "Xem kết quả cuối" : "Câu tiếp theo"} <kbd class="ar-kbd ar-aux">Space</kbd></button></div></div>`);
+    }
+
+    return stage(s, "host", "finished", `<h1 class="ar-fin-title" id="ar-focus" tabindex="-1">Kết quả cuối cùng</h1>${podiumHtml(s.leaderboard)}
+      <div class="ar-panel" style="margin-top:1.25rem"><h2 class="ar-title-s">Toàn bộ bảng xếp hạng</h2>${board(s.leaderboard)}</div>
+      <div class="ar-fin-actions"><a href="#/live/host" class="btn btn-primary btn-lg">Chơi lại (tạo trận mới)</a><a href="#/" class="btn btn-secondary btn-lg">Về trang chủ</a><a href="#/live" class="btn btn-secondary btn-lg">Trang đấu trực tiếp</a></div>`);
+  }
+
+  /* ---------- Player ---------- */
+  /** "Còn X điểm nữa vượt <tên>" — tính từ leaderboard có sẵn trong state. */
+  function chaseLine(s) {
+    const me = s.me;
+    const lb = s.leaderboard;
+    const i = lb.findIndex((r) => r.me);
+    if (me.rank === 1) return lb[1] ? `Bạn đang dẫn đầu, hơn ${esc(lb[1].name)} ${fmt(me.score - lb[1].score)} điểm.` : "Bạn đang dẫn đầu!";
+    if (i > 0) return `Còn ${fmt(lb[i - 1].score - me.score + 1)} điểm nữa vượt ${esc(lb[i - 1].name)}.`;
+    if (i === -1 && lb.length) return `Còn ${fmt(Math.max(1, lb[lb.length - 1].score - me.score + 1))} điểm nữa để vào top ${lb.length}.`;
+    return "";
+  }
+
+  function playerScreen(s) {
+    const me = s.me;
+    if (s.phase === "lobby") {
+      return stage(s, "play", "lobby", `<div class="ar-wait"><span class="ar-ico ar-breathe" style="width:4.5rem;height:4.5rem;background:rgba(255,255,255,.16);color:#fff">${ICON.hourglass}</span>
+        <h1 id="ar-focus" tabindex="-1">Bạn đã vào phòng ${esc(s.code)}</h1>
+        <p style="margin:0;opacity:.9">${esc(s.title)} · ${s.total} câu · ${s.timeSec} giây mỗi câu</p>
+        <p class="ar-breathe" style="margin:0;font-weight:800">Đang chờ người tổ chức bắt đầu…</p>
+        <p class="ar-count">${ICON.users.replace("<svg ", '<svg width="20" height="20" style="vertical-align:-3px;margin-right:.4rem" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
+        <ul id="live-names" class="ar-bubbles" style="justify-content:center" aria-live="polite" aria-label="Người chơi trong phòng"></ul></div>`);
+    }
+
+    if (s.phase === "question") {
+      const picked = me.choice || L.localChoice;
+      return stage(s, "play", "question", `${qHead(s)}
+        <div class="ar-q ar-panel"><h1 class="ar-q-t" id="ar-focus" tabindex="-1">${esc(s.question.text)}</h1></div>
+        ${picked ? `<p class="ar-lock" role="status">${ICON.lock}<span>Đã khóa — chờ mọi người<span class="ar-sr"> (bạn chọn ${esc(picked)})</span> · ${answeredHtml()} đã trả lời</span></p>` : ""}
+        ${tiles(s, { interactive: true, picked })}`);
+    }
+
+    if (s.phase === "reveal") {
+      const q = s.question;
+      const ok = me.answered && me.wasCorrect;
+      const kind = ok ? "ok" : me.answered ? "bad" : "late";
+      const prevRank = A.ranks[s.qIndex - 1];
+      const delta = prevRank ? prevRank - me.rank : 0;
+      const chase = chaseLine(s);
+      return stage(s, "play", "reveal", `<div class="ar-result is-${kind}">
+          <span class="ar-result-ico">${ok ? ICON.check : me.answered ? ICON.cross : ICON.clock}</span>
+          <h1 id="ar-focus" tabindex="-1">${ok ? "Chính xác!" : me.answered ? "Chưa đúng" : "Hết giờ"}</h1>
+          ${ok ? `<p class="ar-gain"><span id="ar-gain">+${fmt(me.gained)}</span> điểm</p>` : `<p class="ar-ans">Đáp án đúng: ${esc(q.correct)}. ${esc(q.options[q.correct])}</p>`}
+          ${ok && me.streak >= 2 ? `<span class="ar-streak">🔥 Chuỗi ×${me.streak}</span>` : ""}
+          <div class="ar-rankbox">
+            <div class="ar-stat"><small>Hạng hiện tại</small><strong>${me.rank}<span style="opacity:.7;font-size:.6em">/${s.playerCount}</span>${delta ? `<span class="ar-delta">${delta > 0 ? ICON.up : ICON.down}${Math.abs(delta)}<span class="ar-sr"> ${delta > 0 ? "hạng lên" : "hạng xuống"} so với câu trước</span></span>` : ""}</strong></div>
+            <div class="ar-stat"><small>Tổng điểm</small><strong id="ar-total">${fmt(me.score)}</strong></div></div>
+          ${chase ? `<p class="ar-chase">${chase}</p>` : ""}
+          <p class="ar-lock">${s.qIndex + 1 >= s.total ? "Chờ kết quả cuối cùng…" : "Chờ câu tiếp theo…"}</p>
+        </div>
+        <div class="ar-more">
+          ${q.explanation ? `<div class="ar-panel"><h2 class="ar-title-s">Giải thích</h2><p style="margin:0;line-height:1.55">${esc(q.explanation)}</p></div>` : ""}
+          <div class="ar-panel"><h2 class="ar-title-s">Bảng xếp hạng</h2>${board(s.leaderboard, { gain: true, me })}</div></div>`);
+    }
+
+    const top3 = me.rank <= 3 && s.playerCount > 2;
+    return stage(s, "play", "finished", `<h1 class="ar-fin-title" id="ar-focus" tabindex="-1">Kết quả cuối cùng</h1>${podiumHtml(s.leaderboard)}
+      <section class="ar-panel ar-me-card" aria-label="Kết quả của bạn"><h2>${top3 ? "🏆 " : ""}Hạng ${me.rank}/${s.playerCount}</h2><p class="ar-hint" style="margin-top:.25rem">${esc(s.title)}</p>
+        <dl class="ar-stats"><div><dt>Điểm</dt><dd>${fmt(me.score)}</dd></div><div><dt>Câu đúng</dt><dd>${me.correct}/${s.total}</dd></div><div><dt>Chuỗi dài nhất</dt><dd>${L.bestStreak}</dd></div></dl>
+        <div class="ar-share"><label><input type="checkbox" id="ar-share-name"> Hiện tên của tôi trên thẻ</label><button type="button" class="btn btn-secondary" data-live="share">Chia sẻ thẻ kết quả</button></div></section>
+      <div class="ar-reward" style="margin-top:1rem">${window.LabGame?.rewardHtml(L.reward) || ""}</div>
+      <div class="ar-panel" style="margin-top:1rem"><h2 class="ar-title-s">Bảng xếp hạng</h2>${board(s.leaderboard, { me })}</div>
+      <div class="ar-fin-actions"><a href="#/live" class="btn btn-primary btn-lg">Chơi lại</a><a href="#/" class="btn btn-secondary btn-lg">Về trang chủ</a><a href="#/profile" class="btn btn-secondary btn-lg">Xem thành tích</a></div>`);
+  }
+
+  /* ---------- Thẻ kết quả (canvas → PNG) ---------- */
+  async function shareResult() {
+    const s = L.state;
+    const me = s && s.me;
+    if (!me) return;
+    try {
+      await document.fonts?.load?.('800 64px "Plus Jakarta Sans"');
+    } catch {
+      /* dùng font hệ thống */
+    }
+    const W = 1080, H = 1350;
+    const c = document.createElement("canvas");
+    c.width = W;
+    c.height = H;
+    const g = c.getContext("2d");
+    const font = (w, px, mono) => `${w} ${px}px ${mono ? '"JetBrains Mono", ui-monospace, monospace' : '"Plus Jakarta Sans", system-ui, sans-serif'}`;
+    const bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, "#312E81");
+    bg.addColorStop(1, "#5B21B6");
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+    g.globalAlpha = 0.1;
+    g.fillStyle = "#fff";
+    g.font = font(800, 220);
+    [["▲", 60, 240], ["◆", 820, 330], ["●", 130, 1230], ["■", 800, 1200]].forEach(([ch, x, y]) => g.fillText(ch, x, y));
+    g.globalAlpha = 1;
+    g.textAlign = "center";
+    g.fillStyle = "#fff";
+    g.font = font(800, 54);
+    g.fillText("LabLuyen · Đấu trực tiếp", W / 2, 150);
+    g.font = font(600, 40);
+    g.globalAlpha = 0.85;
+    g.fillText(trunc(s.title, 44), W / 2, 230);
+    g.globalAlpha = 1;
+    const card = (x, yy, w, h) => { g.fillStyle = "rgba(255,255,255,.14)"; g.beginPath(); g.roundRect(x, yy, w, h, 36); g.fill(); };
+    card(110, 380, 860, 330);
+    g.fillStyle = "#FDE68A";
+    g.font = font(800, 56);
+    g.fillText("HẠNG", W / 2, 470);
+    g.fillStyle = "#fff";
+    g.font = font(800, 210, true);
+    g.fillText(`${me.rank}`, W / 2, 640);
+    g.font = font(700, 48);
+    g.fillText(`trên ${s.playerCount} người chơi`, W / 2, 690);
+    const stats = [["Điểm", fmt(me.score)], ["Câu đúng", `${me.correct}/${s.total}`], ["Chuỗi dài nhất", String(L.bestStreak)]];
+    stats.forEach(([label, val], i) => {
+      const x = 110 + i * 295;
+      card(x, 760, 270, 220);
+      g.fillStyle = "#fff";
+      g.font = font(800, 64, true);
+      g.fillText(val, x + 135, 880);
+      g.font = font(600, 30);
+      g.globalAlpha = 0.85;
+      g.fillText(label, x + 135, 935);
+      g.globalAlpha = 1;
+    });
+    if ($("#ar-share-name")?.checked) {
+      g.font = font(800, 54);
+      g.fillText(trunc(me.name, 22), W / 2, 1100);
+    }
+    g.font = font(600, 34);
+    g.globalAlpha = 0.8;
+    g.fillText(`${location.host} — Luyện thi THPT`, W / 2, 1270);
+    const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+    if (!blob) return toast("Không tạo được ảnh kết quả", "error");
+    if (!fx()) return toast("Chưa tải xong tính năng chia sẻ. Hãy thử lại sau giây lát.", "error");
+    const res = await fx().share(blob, `labluyen-arena-hang-${me.rank}.png`, { title: "LabLuyen – Đấu trực tiếp", text: `Mình xếp hạng ${me.rank}/${s.playerCount} trong trận đấu trên LabLuyen!` });
+    if (res === "downloaded") toast("Đã tải ảnh kết quả về máy", "success");
+  }
+
+  /* =================================================================
+   * Vòng đời giao diện Arena
+   * ================================================================= */
+  function arenaOn() {
+    document.body.classList.add("ar-room");
+    Object.assign(A, { names: new Set(), board: null, ranks: {}, tickSec: -1, key: "", done: {}, busy: false, wasBad: false });
+    if (!$("#ar-live")) {
+      const d = document.createElement("div");
+      d.id = "ar-live";
+      d.className = "ar-sr";
+      d.setAttribute("role", "status");
+      d.setAttribute("aria-live", "polite");
+      document.body.appendChild(d);
+    }
+  }
+  function arenaOff() {
+    if (!document.body.classList.contains("ar-room") && !A.proj) return;
+    document.body.classList.remove("ar-room");
+    setProjector(false);
+    A.timers.forEach(clearTimeout);
+    A.timers = [];
+    if (A.stopConfetti) A.stopConfetti();
+    A.stopConfetti = null;
+    $("#ar-live")?.remove();
+    $("#ar-net")?.remove();
+  }
+
+  /** Chế độ máy chiếu: Fullscreen API + chữ lớn + ẩn điều khiển phụ. iPhone không có Fullscreen API nên vẫn có phần chữ lớn. */
+  function setProjector(on) {
+    A.proj = on;
+    document.documentElement.classList.toggle("ar-proj", on);
+    document.querySelectorAll('[data-live="proj"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = `${on ? ICON.compress : ICON.expand}<span class="ar-aux-t">Chế độ máy chiếu</span>`;
+    });
+    try {
+      if (on && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: "hide" })?.catch(() => {});
+      else if (!on && document.fullscreenElement) document.exitFullscreen?.()?.catch(() => {});
+    } catch {
+      /* ignore */
+    }
+  }
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement && A.proj) setProjector(false); // người dùng bấm Esc
+  });
+
+  function announce(text) {
+    const el = $("#ar-live");
+    if (!el) return;
+    el.textContent = "";
+    setTimeout(() => {
+      if (el.isConnected) el.textContent = text;
+    }, 60);
+  }
+
+  let qrLoading = null;
+  function paintQr(s) {
+    const box = $("#ar-qr");
+    if (!box) return;
+    qrLoading =
+      window.LabQR ? Promise.resolve() : qrLoading ||
+      new Promise((res, rej) => {
+        const el = document.createElement("script");
+        el.src = "qr.js";
+        el.async = true;
+        el.onload = res;
+        el.onerror = () => { qrLoading = null; rej(new Error("qr")); };
+        document.head.appendChild(el);
+      });
+    qrLoading
+      .then(() => {
+        const svg = window.LabQR.svg(joinUrl(s));
+        const target = $("#ar-qr");
+        if (!target) return;
+        if (svg) target.innerHTML = svg;
+        else target.textContent = "Không tạo được mã QR. Hãy dùng mã phòng.";
+      })
+      .catch(() => {
+        const target = $("#ar-qr");
+        if (target) target.textContent = "Không tải được mã QR. Hãy dùng mã phòng.";
+      });
+  }
+
+  /** Banner mạng yếu dựa trên L.fails (do vòng poll cập nhật). Chạy mỗi 200ms theo L.tick. */
+  function syncNet() {
+    if (!document.body.classList.contains("ar-room")) return;
+    const bad = L.fails >= 2 || A.offline;
+    let el = $("#ar-net");
+    if (bad) {
+      A.wasBad = true;
+      clearTimeout(A.netTimer);
+      if (!el) {
+        el = document.createElement("div");
+        el.id = "ar-net";
+        el.className = "ar-net";
+        el.setAttribute("role", "status");
+        el.innerHTML = '<i aria-hidden="true"></i><span>Mất kết nối, đang thử lại…</span>';
+        document.body.appendChild(el);
+      } else if (el.classList.contains("is-ok")) {
+        el.classList.remove("is-ok");
+        el.querySelector("span").textContent = "Mất kết nối, đang thử lại…";
+      }
+    } else if (A.wasBad) {
+      A.wasBad = false;
+      if (el) {
+        el.classList.add("is-ok");
+        el.querySelector("span").textContent = "Đã kết nối lại";
+        A.netTimer = setTimeout(() => el.remove(), 1800);
+      }
+    }
+  }
+  window.addEventListener("offline", () => { A.offline = true; });
+  window.addEventListener("online", () => { A.offline = false; });
 
   /* =================================================================
    * Polling + rendering
@@ -304,7 +905,8 @@
       location.hash = `#/live/join/${code}`;
       return;
     }
-    view.innerHTML = shell(`<p class="py-24 text-center font-semibold text-slate-500"><i class="fa-solid fa-circle-notch fa-spin mr-2" aria-hidden="true"></i>Đang vào phòng ${esc(code)}…</p>`);
+    arenaOn();
+    view.innerHTML = `<div class="ar ar--wait ar--${mode === "host" ? "host" : "play"}">${BGSHAPES}<div class="ar-body"><p class="ar-wait ar-breathe" style="font-weight:800;margin-top:30vh">Đang vào phòng ${esc(code)}…</p></div></div>`;
 
     poll(L.run);
     L.tick = setInterval(updateTimer, 200);
@@ -354,179 +956,102 @@
     // Sang câu mới / về sảnh / kết thúc thì phải xóa, nếu không học sinh sẽ kẹt ở "Đã gửi đáp án" và không trả lời được nữa.
     if (L.localChoice && (state.qIndex !== L.localQ || state.phase === "lobby" || state.phase === "finished")) L.localChoice = null;
     const sig = `${state.phase}|${state.qIndex}|${state.me?.answered ? 1 : 0}|${L.localChoice || ""}|${L.reward ? 1 : 0}`;
+    let fresh = false;
     if (sig !== L.sig) {
       L.sig = sig;
       view.innerHTML = L.mode === "host" ? hostScreen(state) : playerScreen(state);
+      fresh = true;
       if (state.phase === "finished") window.scrollTo(0, 0);
     }
     patch(state);
     updateTimer();
+    if (fresh) afterRender(state);
+  }
+
+  /** Việc cần làm sau mỗi lần vẽ lại màn hình: tiêu điểm, thông báo cho trình đọc màn hình, âm thanh, hiệu ứng. */
+  function afterRender(s) {
+    const key = `${s.phase}|${s.qIndex}`;
+    const changed = key !== A.key;
+    A.key = key;
+    if (changed) {
+      let t = "";
+      if (s.phase === "lobby") t = L.mode === "host" ? `Sảnh phòng ${s.code}. Chia sẻ mã để mọi người vào.` : `Bạn đã vào phòng ${s.code}. Đang chờ bắt đầu.`;
+      else if (s.phase === "question") t = `Câu ${s.qIndex + 1} trên ${s.total}. ${s.question.text}${L.mode === "play" ? ". Chọn đáp án bằng nút, phím 1 đến 4 hoặc A đến D." : ""}`;
+      else if (s.phase === "reveal") {
+        t = `Đáp án đúng là ${s.question.correct}.`;
+        if (s.me) t += `${s.me.answered && s.me.wasCorrect ? ` Bạn trả lời đúng, được cộng ${s.me.gained} điểm.` : s.me.answered ? " Bạn trả lời chưa đúng." : " Bạn chưa trả lời."} Hạng ${s.me.rank} trên ${s.playerCount}.`;
+      } else t = `Trận đấu kết thúc.${s.me ? ` Bạn xếp hạng ${s.me.rank} trên ${s.playerCount}.` : ""}`;
+      announce(t);
+      view.querySelector("#ar-focus")?.focus({ preventScroll: true });
+    }
+    if (s.phase === "lobby" && L.mode === "host") paintQr(s);
+    if (s.phase === "reveal" && L.mode === "play" && s.me) {
+      const ok = s.me.answered && s.me.wasCorrect;
+      if (!A.done[`r${s.qIndex}`]) {
+        A.done[`r${s.qIndex}`] = 1;
+        play(ok ? "ding" : "buzz");
+        if (ok) fx()?.countUp($("#ar-gain"), s.me.gained, { from: 0, prefix: "+", dur: 900 });
+        fx()?.countUp($("#ar-total"), s.me.score, { from: Math.max(0, s.me.score - (s.me.gained || 0)), dur: 900 });
+      }
+      A.ranks[s.qIndex] = s.me.rank;
+    }
+    animateBoard();
+    if (s.phase === "finished" && !A.done.fin) {
+      A.done.fin = 1;
+      A.timers.push(setTimeout(() => {
+        A.stopConfetti = fx()?.confetti() || null;
+        play("fanfare");
+      }, reduced() ? 0 : 3300));
+    }
   }
 
   function patch(state) {
-    const names = $("#live-names");
-    if (names) names.innerHTML = state.names?.length ? state.names.map((n) => `<li class="rounded-full bg-white px-3.5 py-1.5 text-sm font-bold text-slate-800 shadow-sm ring-1 ring-slate-200">${esc(n)}</li>`).join("") : `<li class="text-sm text-slate-500">Chưa có ai tham gia. Chia sẻ mã phòng để bắt đầu.</li>`;
-    const count = $("#live-players");
-    if (count) count.textContent = state.playerCount;
-    const answered = $("#live-answered");
-    if (answered) answered.textContent = `${state.answeredCount}/${state.playerCount}`;
+    const ul = $("#live-names");
+    if (ul && state.names) {
+      const have = new Set([...ul.querySelectorAll(".ar-bubble")].map((li) => li.textContent));
+      const mine = state.me?.name;
+      state.names.forEach((n) => {
+        if (have.has(n)) return;
+        ul.querySelector(".ar-empty")?.remove();
+        const li = document.createElement("li");
+        li.className = `ar-bubble${A.names.has(n) || reduced() ? "" : " is-new"}${n === mine ? " is-me" : ""}`;
+        li.textContent = n;
+        ul.appendChild(li);
+      });
+      state.names.forEach((n) => A.names.add(n));
+      if (!ul.children.length) ul.innerHTML = `<li class="ar-empty">Chưa có ai tham gia. Chia sẻ mã phòng để bắt đầu.</li>`;
+    }
+    setText($("#live-players"), state.playerCount);
+    const an = $("#ar-an");
+    if (an) {
+      if (Number(an.textContent) !== state.answeredCount) (fx() ? fx().countUp(an, state.answeredCount, { dur: 450 }) : setText(an, state.answeredCount));
+      setText($("#ar-at"), state.playerCount);
+    }
     const start = $("#live-start");
     if (start) start.disabled = state.playerCount < 1;
   }
 
   function updateTimer() {
+    syncNet();
     const s = L.state;
     if (!s || s.phase !== "question") return;
+    const total = s.timeSec * 1000;
     const remaining = Math.max(0, s.deadline - (Date.now() + L.offset));
-    const label = $("#live-time");
-    if (label) label.textContent = Math.ceil(remaining / 1000);
-    const bar = $("#live-bar");
-    if (bar) {
-      bar.style.width = `${(remaining / (s.timeSec * 1000)) * 100}%`;
-      bar.classList.toggle("bg-rose-500", remaining < 5000);
-      bar.classList.toggle("bg-indigo-600", remaining >= 5000);
+    const sec = Math.ceil(remaining / 1000);
+    const frac = remaining / total;
+    setText($("#live-time"), sec);
+    const fg = $("#ar-ring-fg");
+    if (fg) fg.style.strokeDashoffset = (RING_C * (1 - frac)).toFixed(1);
+    const ring = $("#ar-ring");
+    if (ring) {
+      const tone = sec <= 5 || frac < 0.2 ? "bad" : frac < 0.5 ? "warn" : "ok";
+      if (ring.dataset.tone !== tone) ring.dataset.tone = tone;
+      ring.classList.toggle("is-beat", sec <= 5 && sec > 0);
     }
-  }
-
-  const timerBlock = (s) => `<div class="flex items-center gap-4">
-      <span class="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-slate-900 text-2xl font-extrabold text-white" aria-label="Thời gian còn lại"><span id="live-time">${s.timeSec}</span></span>
-      <div class="h-3 flex-1 overflow-hidden rounded-full bg-slate-200"><div id="live-bar" class="h-full rounded-full bg-indigo-600" style="width:100%;transition:width .25s linear"></div></div>
-    </div>`;
-
-  const rankBadge = (rank) => {
-    const tone = rank === 1 ? "bg-amber-400 text-amber-950" : rank === 2 ? "bg-slate-300 text-slate-800" : rank === 3 ? "bg-orange-300 text-orange-950" : "bg-slate-100 text-slate-600";
-    return `<span class="flex h-8 w-8 flex-none items-center justify-center rounded-full text-sm font-extrabold ${tone}">${rank}</span>`;
-  };
-
-  const leaderboardList = (rows, withGain) =>
-    `<ol class="grid gap-2">${rows
-      .map((r) => `<li class="flex items-center gap-3 rounded-xl px-3.5 py-2.5 ring-1 ${r.me ? "bg-indigo-50 ring-indigo-300" : "bg-white ring-slate-200"}">${rankBadge(r.rank)}
-        <span class="min-w-0 flex-1 truncate font-bold text-slate-900">${esc(r.name)}${r.me ? ' <span class="text-xs font-semibold text-indigo-600">(Bạn)</span>' : ""}</span>
-        ${r.streak >= 2 ? `<span class="flex items-center gap-1 text-xs font-bold text-orange-500"><i class="fa-solid fa-fire" aria-hidden="true"></i>${r.streak}</span>` : ""}
-        ${withGain && r.gained ? `<span class="text-xs font-bold text-emerald-600">+${fmt(r.gained)}</span>` : ""}
-        <span class="w-16 text-right font-extrabold tabular-nums text-slate-900">${fmt(r.score)}</span></li>`)
-      .join("")}</ol>`;
-
-  const optionGrid = (s, { interactive, picked }) => {
-    const q = s.question;
-    const revealed = q.correct !== undefined;
-    const total = revealed ? Math.max(1, Object.values(q.counts).reduce((a, b) => a + b, 0)) : 1;
-    return `<div class="grid gap-3 sm:grid-cols-2">${LETTERS.map((k) => {
-      const o = OPT[k];
-      const isRight = revealed && q.correct === k;
-      const dim = revealed && !isRight;
-      const tag = interactive ? "button" : "div";
-      return `<${tag} ${interactive ? `type="button" data-live="answer" data-choice="${k}"` : ""} class="relative flex min-h-[4.5rem] items-center gap-3 overflow-hidden rounded-2xl px-4 py-3 text-left text-white ${o.bg} ${dim ? "opacity-40" : ""} ${isRight ? "ring-4 ring-offset-2 " + o.ring : ""} ${picked === k ? "ring-4 ring-offset-2 ring-slate-900" : ""} ${interactive ? "transition active:scale-[.98] hover:brightness-110" : ""}">
-        <span class="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-black/20 text-sm"><i class="fa-solid ${o.icon} ${o.rotate}" aria-hidden="true"></i></span>
-        <span class="min-w-0 flex-1 text-base font-bold leading-snug sm:text-lg"><span class="sr-only">Đáp án ${k}: </span>${esc(q.options[k])}</span>
-        ${revealed ? `<span class="flex flex-none items-center gap-2 text-sm font-extrabold">${isRight ? '<i class="fa-solid fa-circle-check text-xl" aria-hidden="true"></i>' : ""}${q.counts[k]}</span><span class="absolute inset-x-0 bottom-0 h-1.5 bg-black/20"><span class="block h-full bg-white/70" style="width:${Math.round((q.counts[k] / total) * 100)}%"></span></span>` : ""}
-      </${tag}>`;
-    }).join("")}</div>`;
-  };
-
-  /* ---------- Host ---------- */
-  function hostScreen(s) {
-    const joinUrl = `${location.origin}/index.html#/live/join/${s.code}`;
-    const head = `<div class="flex flex-wrap items-center justify-between gap-3">
-      <div><p class="text-xs font-bold uppercase tracking-wide text-indigo-600">Phòng ${esc(s.code)}${s.subject ? ` · ${esc(s.subject)}` : ""}</p><h1 class="text-xl font-extrabold text-slate-900 sm:text-2xl">${esc(s.title)}</h1></div>
-      ${s.phase !== "finished" ? `<button type="button" data-live="end-ask" class="btn btn-ghost btn-sm text-rose-600"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>Kết thúc trận</button>` : ""}
-    </div>`;
-
-    if (s.phase === "lobby")
-      return shell(`${head}
-        <div class="card mt-6 p-6 text-center sm:p-10">
-          <p class="text-sm font-semibold text-slate-500">Truy cập <strong class="text-slate-900">${esc(location.host)}</strong>, chọn Đấu trực tiếp và nhập mã</p>
-          <p class="mt-2 text-6xl font-extrabold tracking-[0.25em] text-slate-900 sm:text-8xl" aria-label="Mã phòng ${s.code.split("").join(" ")}">${esc(s.code)}</p>
-          <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
-            <button type="button" data-live="copy" data-text="${esc(joinUrl)}" class="btn btn-secondary btn-sm"><i class="fa-regular fa-copy" aria-hidden="true"></i>Sao chép liên kết tham gia</button>
-          </div>
-        </div>
-        <div class="mt-6 flex items-center justify-between"><h2 class="text-lg font-extrabold text-slate-900"><i class="fa-solid fa-users mr-2 text-indigo-600" aria-hidden="true"></i><span id="live-players">${s.playerCount}</span> người chơi</h2>
-          <button type="button" id="live-start" data-live="start" class="btn btn-primary btn-lg" ${s.playerCount < 1 ? "disabled" : ""}><i class="fa-solid fa-play" aria-hidden="true"></i>Bắt đầu (${s.total} câu)</button></div>
-        <ul id="live-names" class="mt-4 flex flex-wrap gap-2" aria-live="polite"></ul>`);
-
-    if (s.phase === "question")
-      return shell(`${head}
-        <div class="mt-6 grid gap-5">
-          ${timerBlock(s)}
-          <div class="card p-6 sm:p-8"><div class="flex items-center justify-between text-sm font-bold text-slate-500"><span>Câu ${s.qIndex + 1}/${s.total}</span><span><i class="fa-solid fa-user-check mr-1.5" aria-hidden="true"></i><span id="live-answered">0/0</span> đã trả lời</span></div>
-            <p class="mt-3 text-xl font-extrabold leading-snug text-slate-900 sm:text-3xl">${esc(s.question.text)}</p></div>
-          ${optionGrid(s, { interactive: false })}
-          <div class="flex justify-end"><button type="button" data-live="next" class="btn btn-secondary">Hiện đáp án ngay<i class="fa-solid fa-eye" aria-hidden="true"></i></button></div>
-        </div>`);
-
-    if (s.phase === "reveal") {
-      const last = s.qIndex + 1 >= s.total;
-      return shell(`${head}
-        <div class="mt-6 grid gap-5 lg:grid-cols-[1.4fr_1fr]">
-          <div class="grid gap-4">
-            <div class="card p-6"><p class="text-sm font-bold text-slate-500">Câu ${s.qIndex + 1}/${s.total} · ${s.answeredCount}/${s.playerCount} đã trả lời</p><p class="mt-2 text-lg font-extrabold leading-snug text-slate-900 sm:text-2xl">${esc(s.question.text)}</p></div>
-            ${optionGrid(s, { interactive: false })}
-            ${s.question.explanation ? `<div class="rounded-2xl bg-emerald-50 p-4 text-sm leading-relaxed text-emerald-900 ring-1 ring-emerald-200"><p class="font-bold">Giải thích</p><p class="mt-1">${esc(s.question.explanation)}</p></div>` : ""}
-          </div>
-          <div><h2 class="mb-3 text-lg font-extrabold text-slate-900">Bảng xếp hạng</h2>${leaderboardList(s.leaderboard, true)}
-            <button type="button" data-live="next" class="btn btn-primary btn-lg mt-5 w-full">${last ? "Xem kết quả cuối" : "Câu tiếp theo"}<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div>
-        </div>`);
+    if (sec <= 5 && sec > 0 && A.tickSec !== sec) {
+      A.tickSec = sec;
+      play("tick");
     }
-
-    const [first, second, third] = s.leaderboard;
-    const podium = [[second, "h-28", "bg-slate-300"], [first, "h-40", "bg-amber-400"], [third, "h-20", "bg-orange-300"]]
-      .map(([p, h, tone], i) => (p ? `<div class="flex w-1/3 max-w-[11rem] flex-col items-center"><p class="max-w-full truncate text-sm font-extrabold text-slate-900 sm:text-base">${esc(p.name)}</p><p class="text-sm font-bold text-slate-500">${fmt(p.score)}</p><div class="mt-2 flex w-full items-start justify-center rounded-t-xl pt-3 text-2xl font-extrabold text-slate-900 ${h} ${tone}">${[2, 1, 3][i]}</div></div>` : `<div class="w-1/3 max-w-[11rem]"></div>`))
-      .join("");
-    return shell(`${head}
-      <div class="card mt-6 p-6 sm:p-10"><h2 class="text-center text-2xl font-extrabold text-slate-900">Kết quả cuối cùng</h2>
-        <div class="mt-8 flex items-end justify-center gap-3">${podium}</div></div>
-      <div class="mt-6"><h2 class="mb-3 text-lg font-extrabold text-slate-900">Toàn bộ bảng xếp hạng</h2>${leaderboardList(s.leaderboard, false)}</div>
-      <div class="mt-6 flex flex-wrap gap-3"><a href="#/live/host" class="btn btn-primary"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Tạo trận mới</a><a href="#/live" class="btn btn-secondary">Về trang đấu trực tiếp</a></div>`);
-  }
-
-  /* ---------- Player ---------- */
-  function playerScreen(s) {
-    const me = s.me;
-    const head = `<div class="flex items-center justify-between gap-3 text-sm"><span class="min-w-0 truncate font-bold text-slate-900"><i class="fa-solid fa-user mr-1.5 text-indigo-600" aria-hidden="true"></i>${esc(me.name)}</span><span class="flex-none font-extrabold text-slate-900">${fmt(me.score)} điểm</span></div>`;
-
-    if (s.phase === "lobby")
-      return shell(`${head}<div class="card mt-6 p-8 text-center">
-        <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-indigo-100 text-2xl text-indigo-600"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></span>
-        <h1 class="mt-4 text-2xl font-extrabold text-slate-900">Bạn đã vào phòng ${esc(s.code)}</h1>
-        <p class="mt-2 text-slate-600">${esc(s.title)} · ${s.total} câu · ${s.timeSec} giây mỗi câu</p>
-        <p class="mt-1 text-slate-500">Đang chờ người tổ chức bắt đầu…</p>
-        <p class="mt-5 text-sm font-semibold text-slate-500"><span id="live-players">${s.playerCount}</span> người chơi trong phòng</p>
-        <ul id="live-names" class="mt-4 flex flex-wrap justify-center gap-2" aria-live="polite"></ul></div>`, "max-w-2xl");
-
-    if (s.phase === "question") {
-      if (me.answered || L.localChoice)
-        return shell(`${head}<div class="card mt-6 p-8 text-center"><span class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-100 text-2xl text-emerald-600"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
-          <h1 class="mt-4 text-2xl font-extrabold text-slate-900">Đã gửi đáp án ${esc(me.choice || L.localChoice)}</h1><p class="mt-2 text-slate-600">Chờ các bạn khác hoặc hết giờ để xem kết quả.</p>
-          <p class="mt-4 text-sm font-semibold text-slate-500"><span id="live-answered">0/0</span> đã trả lời</p></div>`, "max-w-2xl");
-      return shell(`${head}<div class="mt-5 grid gap-4">${timerBlock(s)}
-        <div class="card p-5"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Câu ${s.qIndex + 1}/${s.total}</p><p class="mt-1.5 text-lg font-extrabold leading-snug text-slate-900">${esc(s.question.text)}</p></div>
-        <div class="grid gap-3">${LETTERS.map((k) => `<button type="button" data-live="answer" data-choice="${k}" class="flex min-h-[4rem] items-center gap-3 rounded-2xl px-4 py-3 text-left text-white transition active:scale-[.98] ${OPT[k].bg}"><span class="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-black/20"><i class="fa-solid ${OPT[k].icon} ${OPT[k].rotate}" aria-hidden="true"></i></span><span class="flex-1 font-bold leading-snug"><span class="sr-only">Đáp án ${k}: </span>${esc(s.question.options[k])}</span></button>`).join("")}</div></div>`, "max-w-2xl");
-    }
-
-    if (s.phase === "reveal") {
-      const ok = me.answered && me.wasCorrect;
-      const q = s.question;
-      return shell(`${head}<div class="mt-5 grid gap-4">
-        <div class="rounded-3xl p-8 text-center text-white ${ok ? "bg-emerald-600" : "bg-rose-600"}">
-          <i class="fa-solid ${ok ? "fa-circle-check" : me.answered ? "fa-circle-xmark" : "fa-clock"} text-5xl" aria-hidden="true"></i>
-          <h1 class="mt-3 text-3xl font-extrabold">${ok ? "Chính xác!" : me.answered ? "Chưa đúng" : "Hết giờ"}</h1>
-          ${ok ? `<p class="mt-1 text-lg font-bold">+${fmt(me.gained)} điểm${me.streak >= 2 ? ` · chuỗi ${me.streak} câu` : ""}</p>` : `<p class="mt-1 font-semibold text-white/90">Đáp án đúng: ${q.correct}. ${esc(q.options[q.correct])}</p>`}
-        </div>
-        <div class="grid grid-cols-2 gap-3 text-center"><div class="card p-4"><p class="text-xs font-semibold text-slate-500">Hạng hiện tại</p><p class="text-3xl font-extrabold text-slate-900">${me.rank}<span class="text-base text-slate-400">/${s.playerCount}</span></p></div><div class="card p-4"><p class="text-xs font-semibold text-slate-500">Tổng điểm</p><p class="text-3xl font-extrabold text-slate-900">${fmt(me.score)}</p></div></div>
-        ${q.explanation ? `<div class="rounded-2xl bg-slate-50 p-4 text-sm leading-relaxed text-slate-700 ring-1 ring-slate-200"><p class="font-bold text-slate-900">Giải thích</p><p class="mt-1">${esc(q.explanation)}</p></div>` : ""}
-        <p class="text-center text-sm font-semibold text-slate-500"><i class="fa-solid fa-circle-notch fa-spin mr-1.5" aria-hidden="true"></i>Chờ câu tiếp theo…</p></div>`, "max-w-2xl");
-    }
-
-    const top3 = me.rank <= 3 && s.playerCount > 2;
-    return shell(`<div class="card p-8 text-center">
-      <span class="mx-auto flex h-20 w-20 items-center justify-center rounded-full text-3xl ${top3 ? "bg-amber-100 text-amber-600" : "bg-indigo-100 text-indigo-600"}"><i class="fa-solid ${top3 ? "fa-trophy" : "fa-flag-checkered"}" aria-hidden="true"></i></span>
-      <h1 class="mt-4 text-3xl font-extrabold text-slate-900">Hạng ${me.rank}/${s.playerCount}</h1>
-      <p class="mt-1 text-slate-600">${esc(s.title)}</p>
-      <dl class="mx-auto mt-6 grid max-w-sm grid-cols-2 gap-3"><div class="rounded-xl bg-slate-50 p-3"><dt class="text-xs font-semibold text-slate-500">Điểm</dt><dd class="text-xl font-extrabold text-slate-900">${fmt(me.score)}</dd></div><div class="rounded-xl bg-slate-50 p-3"><dt class="text-xs font-semibold text-slate-500">Câu đúng</dt><dd class="text-xl font-extrabold text-slate-900">${me.correct}/${s.total}</dd></div></dl></div>
-      ${window.LabGame?.rewardHtml(L.reward) || ""}
-      <div class="mt-5"><h2 class="mb-3 text-lg font-extrabold text-slate-900">Bảng xếp hạng</h2>${leaderboardList(s.leaderboard.slice(0, 10), false)}</div>
-      <div class="mt-6 flex flex-wrap gap-3"><a href="#/live" class="btn btn-primary">Chơi trận khác</a><a href="#/profile" class="btn btn-secondary">Xem thành tích</a></div>`, "max-w-2xl");
   }
 
   /* =================================================================
@@ -549,39 +1074,129 @@
       if (L.mode === "host" && L.code === room && L.timer !== null) resumePolling(1500);
     }
   }
+  /** Chặn bấm đúp / giữ phím Space làm nhảy cóc qua một câu: mỗi lệnh phải xong rồi mới nhận lệnh kế tiếp. */
+  function hostCmd(action) {
+    if (A.busy) return;
+    A.busy = true;
+    hostCommand(action).finally(() => { A.busy = false; });
+  }
+  function hostPrimary() {
+    const s = L.state;
+    if (!s) return;
+    if (s.phase === "lobby") {
+      if (s.playerCount >= 1) hostCmd("start");
+    } else if (s.phase === "question" || s.phase === "reveal") hostCmd("next");
+  }
 
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   async function sendAnswer(choice) {
     if (L.localChoice) return;
     L.localChoice = choice;
     L.localQ = L.state ? L.state.qIndex : -1;
+    const asked = L.localQ;
     onState({ ...L.state });
-    try {
-      await api("POST", { action: "answer", code: L.code, pid: L.pid, choice });
-    } catch (e) {
-      toast(e.message, "error");
-      if (e.status !== 409) {
-        L.localChoice = null;
-        L.sig = "";
-        onState({ ...L.state });
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await api("POST", { action: "answer", code: L.code, pid: L.pid, choice });
+        return;
+      } catch (e) {
+        // Lỗi mạng (không có mã HTTP): GIỮ lựa chọn đã khóa và gửi lại — máy chủ chặn trùng bằng 409 nên gửi lại là an toàn.
+        const network = e.status === undefined;
+        if (network && attempt < 4 && L.localChoice === choice && L.localQ === asked && L.state?.phase === "question") {
+          await sleep(1000 * (attempt + 1));
+          if (L.localChoice === choice && L.localQ === asked) continue;
+          return;
+        }
+        if (e.status === 409 && attempt > 0) return; // lần gửi trước đã tới nơi, chỉ mất phản hồi
+        toast(e.message, "error");
+        if (e.status !== 409) {
+          L.localChoice = null;
+          L.sig = "";
+          onState({ ...L.state });
+        }
+        return;
       }
     }
   }
+
+  function toggleSound() {
+    const on = !soundOn();
+    write("labluyen_live_sound", on ? "1" : "0");
+    if (on) {
+      fx()?.sound.unlock(); // đang trong thao tác của người dùng nên được phép bật âm thanh
+      fx()?.sound.play("pick");
+    }
+    document.querySelectorAll('[data-live="sound"]').forEach((b) => {
+      b.setAttribute("aria-pressed", String(on));
+      b.innerHTML = on ? ICON.volOn : ICON.volOff;
+    });
+    toast(on ? "Đã bật âm thanh" : "Đã tắt âm thanh", "info");
+  }
+
+  document.addEventListener("pointerdown", () => {
+    if (document.body.classList.contains("ar-room") && soundOn()) fx()?.sound.unlock();
+  }, { passive: true });
 
   document.addEventListener("click", (e) => {
     const el = e.target.closest("[data-live]");
     if (!el) return;
     switch (el.dataset.live) {
-      case "start": hostCommand("start"); break;
-      case "next": hostCommand("next"); break;
-      case "answer": sendAnswer(el.dataset.choice); break;
-      case "copy":
-        navigator.clipboard?.writeText(el.dataset.text).then(() => toast("Đã sao chép liên kết", "success"), () => toast("Không sao chép được", "error"));
+      case "start": hostCmd("start"); break;
+      case "next": hostCmd("next"); break;
+      case "answer":
+        navigator.vibrate?.(25);
+        sendAnswer(el.dataset.choice);
         break;
+      case "copy": {
+        const what = el.dataset.what || "liên kết";
+        navigator.clipboard?.writeText(el.dataset.text).then(() => toast(`Đã sao chép ${what}`, "success"), () => toast("Không sao chép được", "error"));
+        break;
+      }
+      case "sound": toggleSound(); break;
+      case "proj": setProjector(!A.proj); break;
+      case "share": shareResult(); break;
+      case "flip": el.setAttribute("aria-pressed", String(el.getAttribute("aria-pressed") !== "true")); break;
+      case "flip-all": A.allFlips = true; renderHostSetup(); break;
+      case "reshuffle": ensurePicked(true); renderHostSetup(); break;
+      case "step-next": {
+        const form = $("#live-setup");
+        readSetup(form);
+        saveSetup();
+        goStep(A.step + 1);
+        break;
+      }
+      case "step-prev": readSetup($("#live-setup")); goStep(A.step - 1); break;
       case "end-ask":
         openModal(`<div class="p-6 sm:p-7"><h2 id="modal-title" class="text-xl font-extrabold text-slate-900">Kết thúc trận đấu?</h2><p class="mt-3 text-slate-600">Trận sẽ dừng ngay và hiển thị bảng xếp hạng hiện tại cho mọi người.</p>
           <div class="mt-6 flex justify-end gap-2.5"><button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Tiếp tục</button><button type="button" class="btn btn-danger" data-live="end">Kết thúc</button></div></div>`);
         break;
-      case "end": closeModal(); hostCommand("end"); break;
+      case "end": closeModal(); hostCmd("end"); break;
+    }
+  });
+
+  /* Phím tắt: người chơi 1–4 / A–D; host Space (Bắt đầu / Tiếp) và F (toàn màn hình). Không kích hoạt khi đang gõ chữ. */
+  document.addEventListener("keydown", (e) => {
+    if (!document.body.classList.contains("ar-room") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const t = e.target;
+    if (t && t.closest && t.closest("input, textarea, select, [contenteditable]")) return;
+    if ($("#modal-root")?.firstChild) return;
+    const s = L.state;
+    if (!s) return;
+    if (L.mode === "play") {
+      if (s.phase !== "question" || L.localChoice || s.me?.answered) return;
+      const k = /^[1-4]$/.test(e.key) ? LETTERS[Number(e.key) - 1] : /^[a-dA-D]$/.test(e.key) ? e.key.toUpperCase() : null;
+      if (!k) return;
+      e.preventDefault();
+      navigator.vibrate?.(25);
+      sendAnswer(k);
+    } else if (L.mode === "host") {
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        setProjector(!A.proj);
+      } else if (e.code === "Space" && !e.repeat && !(t && t.closest && t.closest("button, a"))) {
+        e.preventDefault();
+        hostPrimary();
+      }
     }
   });
 
@@ -591,7 +1206,11 @@
       submitJoin(e.target);
     } else if (e.target.id === "live-setup") {
       e.preventDefault();
-      createRoom(e.target);
+      if (A.step < 3) {
+        readSetup(e.target);
+        saveSetup();
+        if (setupPool().length) goStep(A.step + 1);
+      } else createRoom(e.target);
     }
   });
 
@@ -601,18 +1220,50 @@
     const sourceChanged = e.target.name === "source";
     const topicsChanged = e.target.name === "subject" || e.target.name === "grade";
     readSetup(form);
+    if (topicsChanged) setup.topic = "all";
+    saveSetup();
     if (sourceChanged) renderHostSetup();
     else {
-      if (topicsChanged) {
-        setup.topic = "all";
-        $("#s-topic").innerHTML = topicOptions();
-      }
+      if (topicsChanged) $("#s-topic").innerHTML = topicOptions();
       updateSetupSummary();
     }
   });
 
+  /* Ô mã OTP: tự nhảy ô, dán cả mã, Backspace/mũi tên */
   document.addEventListener("input", (e) => {
-    if (e.target.id === "join-code") e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6);
+    const box = e.target.closest?.(".ar-otp-i");
+    if (!box) return;
+    const digits = box.value.replace(/\D/g, "");
+    box.value = "";
+    if (digits) otpFill(box, digits);
+    else otpSync(box.closest("form"));
+  });
+  document.addEventListener("paste", (e) => {
+    const box = e.target.closest?.(".ar-otp-i");
+    if (!box) return;
+    e.preventDefault();
+    otpFill(box, (e.clipboardData?.getData("text") || "").replace(/\D/g, ""));
+  });
+  document.addEventListener("keydown", (e) => {
+    const box = e.target.closest?.(".ar-otp-i");
+    if (!box) return;
+    const boxes = otpBoxes(box);
+    const i = boxes.indexOf(box);
+    if (e.key === "Backspace" && !box.value && i > 0) {
+      e.preventDefault();
+      boxes[i - 1].value = "";
+      boxes[i - 1].focus();
+      otpSync(box.closest("form"));
+    } else if (e.key === "ArrowLeft" && i > 0) {
+      e.preventDefault();
+      boxes[i - 1].focus();
+    } else if (e.key === "ArrowRight" && i < 5) {
+      e.preventDefault();
+      boxes[i + 1].focus();
+    }
+  });
+  document.addEventListener("focusin", (e) => {
+    if (e.target.matches?.(".ar-otp-i")) e.target.select();
   });
 
   window.addEventListener("hashchange", () => {
