@@ -2,14 +2,21 @@
 
 # LabLuyen — AI-Powered EdTech Web
 
-**An exam-prep platform for Vietnamese high-school Mathematics, Physics, Chemistry, Biology, and English: topic-based practice, timed mock exams, AI quiz generation, AI tutor, live multiplayer battles, and gamified progress.**
+**An exam-prep platform for Vietnamese high-school Mathematics, Physics, Chemistry, Biology and English: topic-based question bank, timed mock exams, AI quiz generation from any document, an AI tutor, live multiplayer quiz battles, and gamified study progress.**
+
+Next.js 16 • React 19 • TypeScript • Gemini • Firebase Auth • Upstash Redis
 
 [![Live Demo](https://img.shields.io/badge/Live%20Demo-labluyen.vercel.app-000000?style=flat-square&logo=vercel&logoColor=white)](https://labluyen.vercel.app/)
 [![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
 [![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)](https://react.dev/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Vercel AI SDK](https://img.shields.io/badge/Vercel%20AI%20SDK-7-000000?style=flat-square&logo=vercel&logoColor=white)](https://ai-sdk.dev/)
 [![Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?style=flat-square&logo=googlegemini&logoColor=white)](https://ai.google.dev/)
-[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](#license)
+[![Firebase](https://img.shields.io/badge/Firebase-Auth-FFCA28?style=flat-square&logo=firebase&logoColor=black)](https://firebase.google.com/docs/auth)
+[![Upstash](https://img.shields.io/badge/Upstash-Redis-00E9A3?style=flat-square&logo=upstash&logoColor=black)](https://upstash.com/)
+[![Status](https://img.shields.io/badge/Status-Beta-F59E0B?style=flat-square)](#9-scope-limitations--caveats)
+[![License](https://img.shields.io/badge/License-MIT-16A34A?style=flat-square)](#12-license)
 
 [Live Demo](https://labluyen.vercel.app/) · [Features](#key-features) · [Quick Start](#quick-start) · [Configuration](#configuration) · [Full Documentation](./DESCRIPTION.md)
 
