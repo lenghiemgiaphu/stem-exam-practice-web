@@ -16,7 +16,7 @@ export const maxDuration = 60
 export async function GET(req: Request) {
   try {
     requireAdmin(req)
-    enforceRateLimit(req, 'admin-summary', undefined, { ip: 60 })
+    await enforceRateLimit(req, 'admin-summary', undefined, { ip: 60 })
     const filters = parseFilters(new URL(req.url).searchParams)
     const supabase = getSupabaseAdmin()
     if (!supabase) return disabledResponse()

@@ -1,0 +1,17 @@
+{
+  "id": "bio_12_d07",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Tiến hóa",
+  "type": "short_answer",
+  "questionText": "Một quần thể ở trạng thái cân bằng di truyền với tần số allele $a$ là $0{,}3$. Tần số kiểu gene $aa$ bằng bao nhiêu? (Viết dưới dạng số thập phân.)",
+  "explanation": "Theo định luật Hardy–Weinberg, tần số kiểu gene $aa = q^2 = 0{,}3^2 = 0{,}09$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "0,09",
+  "acceptedAnswers": [
+    "0.09"
+  ]
+}

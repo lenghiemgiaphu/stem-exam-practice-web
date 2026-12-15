@@ -1,0 +1,20 @@
+{
+  "id": "phy_12_d06",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Vật lí hạt nhân",
+  "type": "multiple_choice",
+  "questionText": "Trong phóng xạ $\\beta^-$, hạt nhân con so với hạt nhân mẹ có",
+  "explanation": "Phóng xạ $\\beta^-$: một neutron biến thành proton, phát ra electron và phản neutrino. Số khối $A$ không đổi, số proton $Z$ tăng $1$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "số khối không đổi, điện tích tăng $1$ đơn vị",
+    "B": "số khối giảm $4$, điện tích giảm $2$",
+    "C": "số khối giảm $1$, điện tích không đổi",
+    "D": "số khối không đổi, điện tích giảm $1$ đơn vị"
+  },
+  "correctAnswer": "A"
+}

@@ -1,0 +1,20 @@
+{
+  "id": "mat_12_d01",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Nguyên hàm và tích phân",
+  "type": "multiple_choice",
+  "questionText": "Nguyên hàm của hàm số $f(x) = 2x + 3$ là",
+  "explanation": "Áp dụng $\\int x^n\\,dx = \\dfrac{x^{n+1}}{n+1} + C$ và $\\int k\\,dx = kx + C$: $\\int (2x+3)\\,dx = x^2 + 3x + C$.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$x^2 + 3x + C$",
+    "B": "$2x^2 + 3x + C$",
+    "C": "$x^2 + 3 + C$",
+    "D": "$2 + C$"
+  },
+  "correctAnswer": "A"
+}

@@ -1,0 +1,35 @@
+{
+  "id": "bio_10_d01",
+  "grade": 10,
+  "subject": "Biology",
+  "topic": "Cấu trúc tế bào",
+  "type": "drag_drop",
+  "questionText": "Kéo mỗi chức năng vào đúng bào quan.",
+  "explanation": "Ti thể là nơi diễn ra hô hấp tế bào tạo ATP; ribosome tổng hợp protein; lục lạp thực hiện quang hợp; lysosome chứa enzyme phân giải. Dự trữ nước là chức năng của không bào, bảo vệ/giữ hình dạng là của thành tế bào.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "slots": [
+    {
+      "prompt": "Ti thể",
+      "answer": "Tổng hợp ATP (hô hấp tế bào)"
+    },
+    {
+      "prompt": "Ribosome",
+      "answer": "Tổng hợp protein"
+    },
+    {
+      "prompt": "Lục lạp",
+      "answer": "Thực hiện quang hợp"
+    },
+    {
+      "prompt": "Lysosome",
+      "answer": "Phân giải các chất trong tế bào"
+    }
+  ],
+  "distractors": [
+    "Dự trữ nước trong tế bào thực vật",
+    "Bảo vệ và giữ hình dạng tế bào thực vật"
+  ]
+}

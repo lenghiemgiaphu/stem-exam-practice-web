@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, dbError, disabledResponse, failure, json, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { checkIdentity } from '@/lib/analytics/identity'
 import { SESSION_TYPES, nonNegativeInt, optionalText, sessionIdSchema, userIdSchema } from '@/lib/analytics/schemas'
 
 export const dynamic = 'force-dynamic'
@@ -59,7 +60,9 @@ export async function POST(req: Request) {
     if (!supabase) return disabledResponse()
 
     const body = bodySchema.parse(await readJson(req))
-    enforceRateLimit(req, 'session', body.userId, { ip: 240, user: 60 })
+    await enforceRateLimit(req, 'session', body.userId, { ip: 240, user: 60 })
+    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    await checkIdentity(req, body.userId)
 
     if (body.action === 'start') {
       const { data, error } = await supabase

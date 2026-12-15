@@ -1,0 +1,15 @@
+{
+  "id": "mat_12_d02",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Nguyên hàm và tích phân",
+  "type": "short_answer",
+  "questionText": "Tính $\\int_0^1 (3x^2 + 2x)\\,dx$.",
+  "explanation": "Nguyên hàm là $x^3 + x^2$. Giá trị tại $1$ là $2$, tại $0$ là $0$ nên tích phân bằng $2$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "2",
+  "acceptedAnswers": []
+}

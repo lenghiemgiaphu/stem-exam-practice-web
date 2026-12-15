@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, dbError, disabledResponse, failure, json, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { checkIdentity } from '@/lib/analytics/identity'
 import { RETEST_MAX_DAYS, RETEST_MIN_DAYS } from '@/lib/analytics/constants'
 import { addDays, SM2_INITIAL, sm2Next, sm2Quality } from '@/lib/analytics/sm2'
 import { idText, optionalText, sessionIdSchema, userIdSchema, type AttemptContext } from '@/lib/analytics/schemas'
@@ -59,7 +60,9 @@ export async function POST(req: Request) {
     if (!supabase) return disabledResponse()
 
     const body = bodySchema.parse(await readJson(req, 128 * 1024))
-    enforceRateLimit(req, 'attempts', body.userId, { ip: 240, user: 60 })
+    await enforceRateLimit(req, 'attempts', body.userId, { ip: 240, user: 60 })
+    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    await checkIdentity(req, body.userId)
 
     const userId = body.userId
     const sessionId = body.sessionId ?? null

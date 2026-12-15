@@ -1,0 +1,17 @@
+{
+  "id": "che_12_d03",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Ester – Lipid",
+  "type": "short_answer",
+  "questionText": "Xà phòng hóa hoàn toàn $8{,}8$ g ethyl acetate ($\\mathrm{CH_3COOC_2H_5}$) bằng dung dịch NaOH dư, thu được bao nhiêu gam muối $\\mathrm{CH_3COONa}$? (Lấy $M$: H = 1; C = 12; O = 16; Na = 23. Viết dưới dạng số thập phân.)",
+  "explanation": "$n_{\\text{ester}} = \\dfrac{8{,}8}{88} = 0{,}1$ mol; $\\mathrm{CH_3COOC_2H_5} + \\mathrm{NaOH} \\to \\mathrm{CH_3COONa} + \\mathrm{C_2H_5OH}$ nên $n_{\\text{muối}} = 0{,}1$ mol, $m = 0{,}1\\cdot 82 = 8{,}2$ g.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "8,2",
+  "acceptedAnswers": [
+    "8.2"
+  ]
+}

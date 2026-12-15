@@ -1,0 +1,17 @@
+{
+  "id": "che_12_d08",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Đại cương về kim loại",
+  "type": "short_answer",
+  "questionText": "Ngâm một thanh Cu dư trong $100$ mL dung dịch $\\mathrm{AgNO_3}$ $0{,}2$M đến khi phản ứng xảy ra hoàn toàn (toàn bộ Ag bám vào thanh). Khối lượng thanh kim loại tăng thêm bao nhiêu gam? (Lấy $M$: Cu = 64; Ag = 108. Viết dưới dạng số thập phân.)",
+  "explanation": "$\\mathrm{Cu} + 2\\mathrm{AgNO_3} \\to \\mathrm{Cu(NO_3)_2} + 2\\mathrm{Ag}$. $n_{\\mathrm{Ag}} = 0{,}1\\cdot 0{,}2 = 0{,}02$ mol nên $n_{\\mathrm{Cu\\ tan}} = 0{,}01$ mol. Khối lượng tăng $= 0{,}02\\cdot 108 - 0{,}01\\cdot 64 = 2{,}16 - 0{,}64 = 1{,}52$ g.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "1,52",
+  "acceptedAnswers": [
+    "1.52"
+  ]
+}

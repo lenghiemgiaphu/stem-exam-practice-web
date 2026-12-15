@@ -1,0 +1,20 @@
+{
+  "id": "bio_12_d06",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Tiến hóa",
+  "type": "multiple_choice",
+  "questionText": "Nhân tố nào sau đây có thể làm thay đổi tần số allele của quần thể theo một hướng xác định?",
+  "explanation": "Chọn lọc tự nhiên giữ lại các kiểu hình thích nghi nên làm tần số allele thay đổi theo hướng xác định. Các yếu tố ngẫu nhiên làm thay đổi tần số allele vô hướng; giao phối (ngẫu nhiên hay không) không làm đổi tần số allele, chỉ đổi tần số kiểu gene.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "Giao phối ngẫu nhiên",
+    "B": "Các yếu tố ngẫu nhiên",
+    "C": "Chọn lọc tự nhiên",
+    "D": "Giao phối không ngẫu nhiên"
+  },
+  "correctAnswer": "C"
+}

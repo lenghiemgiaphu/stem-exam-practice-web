@@ -1,0 +1,31 @@
+{
+  "id": "che_12_d04",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Ester – Lipid",
+  "type": "true_false",
+  "questionText": "Xét các phát biểu về chất béo:",
+  "explanation": "Chất béo là trieste của glycerol với acid béo. Chất béo lỏng (dầu) chứa nhiều gốc acid béo không no. Thủy phân trong kiềm (phản ứng xà phòng hóa) cho muối của acid béo (xà phòng) và glycerol. Chất béo không tan trong nước.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "Chất béo là trieste của glycerol với các acid béo.",
+      "isTrue": true
+    },
+    {
+      "text": "Chất béo ở trạng thái lỏng chứa chủ yếu các gốc acid béo no.",
+      "isTrue": false
+    },
+    {
+      "text": "Thủy phân chất béo trong môi trường kiềm thu được xà phòng và glycerol.",
+      "isTrue": true
+    },
+    {
+      "text": "Chất béo tan tốt trong nước.",
+      "isTrue": false
+    }
+  ]
+}

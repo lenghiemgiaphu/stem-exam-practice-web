@@ -1,0 +1,20 @@
+{
+  "id": "phy_12_d05",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Vật lí hạt nhân",
+  "type": "multiple_choice",
+  "questionText": "Hạt nhân $^{14}_{6}\\mathrm{C}$ có số neutron là",
+  "explanation": "Số neutron $N = A - Z = 14 - 6 = 8$.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "6",
+    "B": "14",
+    "C": "20",
+    "D": "8"
+  },
+  "correctAnswer": "D"
+}

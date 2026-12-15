@@ -1,0 +1,15 @@
+{
+  "id": "bio_12_d02",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Di truyền học",
+  "type": "short_answer",
+  "questionText": "Một gene có tổng số $3000$ nucleotide, trong đó nucleotide loại A chiếm $20\\%$. Số liên kết hydrogen của gene này là bao nhiêu?",
+  "explanation": "$A = T = 0{,}2\\cdot 3000 = 600$; $G = X = \\dfrac{3000 - 2\\cdot 600}{2} = 900$. Số liên kết hydrogen $H = 2A + 3G = 1200 + 2700 = 3900$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "3900",
+  "acceptedAnswers": []
+}

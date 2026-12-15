@@ -1,0 +1,20 @@
+{
+  "id": "mat_12_d14",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Xác suất có điều kiện",
+  "type": "multiple_choice",
+  "questionText": "Cho hai biến cố $A$, $B$ với $P(A\\cap B) = 0{,}2$ và $P(B) = 0{,}5$. Xác suất $P(A\\mid B)$ bằng",
+  "explanation": "$P(A\\mid B) = \\dfrac{P(A\\cap B)}{P(B)} = \\dfrac{0{,}2}{0{,}5} = 0{,}4$.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$0{,}1$",
+    "B": "$2{,}5$",
+    "C": "$0{,}7$",
+    "D": "$0{,}4$"
+  },
+  "correctAnswer": "D"
+}

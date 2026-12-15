@@ -1,0 +1,20 @@
+{
+  "id": "bio_11_d01",
+  "grade": 11,
+  "subject": "Biology",
+  "topic": "Quang hợp ở thực vật",
+  "type": "multiple_choice",
+  "questionText": "Sản phẩm của pha sáng được sử dụng cho pha tối của quang hợp là",
+  "explanation": "Pha sáng tạo ra ATP và NADPH (cùng $\\mathrm{O_2}$ thoát ra). ATP và NADPH cung cấp năng lượng và lực khử để cố định $\\mathrm{CO_2}$ thành carbohydrate ở pha tối.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$\\mathrm{O_2}$ và glucose",
+    "B": "$\\mathrm{CO_2}$ và $\\mathrm{H_2O}$",
+    "C": "ATP và $\\mathrm{CO_2}$",
+    "D": "ATP và NADPH"
+  },
+  "correctAnswer": "D"
+}

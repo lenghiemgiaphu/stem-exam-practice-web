@@ -1,0 +1,18 @@
+{
+  "id": "mat_12_d04",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Nguyên hàm và tích phân",
+  "type": "short_answer",
+  "questionText": "Diện tích hình phẳng giới hạn bởi đồ thị hai hàm số $y = x$ và $y = x^3$ bằng bao nhiêu? (Viết dưới dạng số thập phân.)",
+  "explanation": "Hai đồ thị cắt nhau tại $x = -1, 0, 1$ và đối xứng qua gốc tọa độ nên $S = 2\\int_0^1 (x - x^3)\\,dx = 2\\left(\\dfrac12 - \\dfrac14\\right) = \\dfrac12 = 0{,}5$.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "0,5",
+  "acceptedAnswers": [
+    "0.5",
+    "1/2"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "id": "che_12_d02",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Ester – Lipid",
+  "type": "multiple_choice",
+  "questionText": "Chất nào sau đây là ester?",
+  "explanation": "Ester có nhóm $-\\mathrm{COO}-$ nối hai gốc hydrocarbon: $\\mathrm{CH_3COOCH_3}$ (methyl acetate). $\\mathrm{CH_3COOH}$ là acid, $\\mathrm{CH_3CHO}$ là aldehyde, $\\mathrm{CH_3OCH_3}$ là ether.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$\\mathrm{CH_3COOH}$",
+    "B": "$\\mathrm{CH_3CHO}$",
+    "C": "$\\mathrm{CH_3COOCH_3}$",
+    "D": "$\\mathrm{CH_3OCH_3}$"
+  },
+  "correctAnswer": "C"
+}

@@ -1,0 +1,15 @@
+{
+  "id": "phy_12_d01",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Khí lí tưởng",
+  "type": "short_answer",
+  "questionText": "Một lượng khí lí tưởng ở nhiệt độ không đổi có áp suất $2$ atm và thể tích $6$ L. Nén khí đến thể tích $3$ L. Áp suất của khí sau khi nén là bao nhiêu atm?",
+  "explanation": "Quá trình đẳng nhiệt: $p_1V_1 = p_2V_2 \\Rightarrow p_2 = \\dfrac{2\\cdot 6}{3} = 4$ atm.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "4",
+  "acceptedAnswers": []
+}

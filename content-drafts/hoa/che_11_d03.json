@@ -1,0 +1,31 @@
+{
+  "id": "che_11_d03",
+  "grade": 11,
+  "subject": "Chemistry",
+  "topic": "Nitrogen – Sulfur",
+  "type": "true_false",
+  "questionText": "Xét các phát biểu về nitrogen, sulfur và hợp chất:",
+  "explanation": "$\\mathrm{N\\equiv N}$ có năng lượng liên kết lớn nên $\\mathrm{N_2}$ trơ. $\\mathrm{NH_3}$ tan rất tốt trong nước. Al, Fe bị thụ động hóa trong $\\mathrm{HNO_3}$ đặc, nguội. $\\mathrm{SO_2}$ là chất khử: $\\mathrm{SO_2} + \\mathrm{Br_2} + 2\\mathrm{H_2O} \\to \\mathrm{H_2SO_4} + 2\\mathrm{HBr}$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "Ở điều kiện thường, $\\mathrm{N_2}$ khá trơ do phân tử có liên kết ba bền.",
+      "isTrue": true
+    },
+    {
+      "text": "$\\mathrm{NH_3}$ là chất khí, tan nhiều trong nước.",
+      "isTrue": true
+    },
+    {
+      "text": "Dung dịch $\\mathrm{HNO_3}$ đặc, nguội hòa tan được Al và Fe.",
+      "isTrue": false
+    },
+    {
+      "text": "Khí $\\mathrm{SO_2}$ làm mất màu nước bromine.",
+      "isTrue": true
+    }
+  ]
+}

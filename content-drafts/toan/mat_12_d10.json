@@ -1,0 +1,15 @@
+{
+  "id": "mat_12_d10",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Vectơ và hệ tọa độ trong không gian",
+  "type": "short_answer",
+  "questionText": "Trong không gian $Oxyz$, cho $A(1;0;2)$ và $B(4;4;2)$. Độ dài đoạn $AB$ bằng bao nhiêu?",
+  "explanation": "$\\overrightarrow{AB} = (3;4;0)$ nên $AB = \\sqrt{3^2 + 4^2 + 0^2} = 5$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "5",
+  "acceptedAnswers": []
+}

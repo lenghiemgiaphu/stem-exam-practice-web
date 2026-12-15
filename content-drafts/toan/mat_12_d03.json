@@ -1,0 +1,15 @@
+{
+  "id": "mat_12_d03",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Nguyên hàm và tích phân",
+  "type": "short_answer",
+  "questionText": "Tính $\\int_1^2 (4x^3 - 2x)\\,dx$.",
+  "explanation": "Nguyên hàm là $x^4 - x^2$. Tại $2$: $16 - 4 = 12$; tại $1$: $1 - 1 = 0$. Vậy tích phân bằng $12$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "12",
+  "acceptedAnswers": []
+}

@@ -1,0 +1,15 @@
+{
+  "id": "bio_12_d05",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Di truyền học",
+  "type": "short_answer",
+  "questionText": "Cho cây có kiểu gene $Aa$ tự thụ phấn (allele A trội hoàn toàn so với a). Ở đời $F_1$ thu được $800$ cây. Theo lí thuyết, số cây có kiểu hình trội là bao nhiêu?",
+  "explanation": "Tỉ lệ kiểu hình trội của phép lai $Aa \\times Aa$ là $\\dfrac34$ nên số cây trội là $800\\cdot\\dfrac34 = 600$.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "600",
+  "acceptedAnswers": []
+}

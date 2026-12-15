@@ -1,0 +1,15 @@
+{
+  "id": "phy_12_d02",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Khí lí tưởng",
+  "type": "short_answer",
+  "questionText": "Một lượng khí lí tưởng trong bình kín (thể tích không đổi) có áp suất $1$ atm ở $300$ K. Nung nóng khí đến $600$ K. Áp suất của khí lúc này là bao nhiêu atm?",
+  "explanation": "Quá trình đẳng tích: $\\dfrac{p_1}{T_1} = \\dfrac{p_2}{T_2} \\Rightarrow p_2 = 1\\cdot\\dfrac{600}{300} = 2$ atm.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "2",
+  "acceptedAnswers": []
+}

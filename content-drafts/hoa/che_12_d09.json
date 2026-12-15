@@ -1,0 +1,35 @@
+{
+  "id": "che_12_d09",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Đại cương về kim loại",
+  "type": "drag_drop",
+  "questionText": "Kéo phương pháp điều chế vào đúng trường hợp.",
+  "explanation": "Kim loại hoạt động mạnh (Na, Al) điều chế bằng điện phân nóng chảy; kim loại trung bình (Fe) bằng nhiệt luyện; kim loại yếu (Cu) có thể bằng thủy luyện (dùng kim loại mạnh hơn đẩy khỏi dung dịch muối).",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "slots": [
+    {
+      "prompt": "Điều chế Na từ NaCl",
+      "answer": "Điện phân nóng chảy muối halide"
+    },
+    {
+      "prompt": "Điều chế Fe từ $\\mathrm{Fe_2O_3}$",
+      "answer": "Nhiệt luyện (khử bằng CO)"
+    },
+    {
+      "prompt": "Điều chế Cu từ dung dịch $\\mathrm{CuSO_4}$",
+      "answer": "Thủy luyện"
+    },
+    {
+      "prompt": "Điều chế Al từ $\\mathrm{Al_2O_3}$",
+      "answer": "Điện phân nóng chảy có criolit"
+    }
+  ],
+  "distractors": [
+    "Nhiệt phân oxide của thủy ngân",
+    "Điện phân dung dịch NaCl"
+  ]
+}

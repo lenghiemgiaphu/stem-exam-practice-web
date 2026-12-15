@@ -1,0 +1,20 @@
+{
+  "id": "che_11_d05",
+  "grade": 11,
+  "subject": "Chemistry",
+  "topic": "Nitrogen – Sulfur",
+  "type": "multiple_choice",
+  "questionText": "Trong công nghiệp, ammonia được điều chế chủ yếu bằng phản ứng",
+  "explanation": "Quy trình Haber–Bosch tổng hợp $\\mathrm{NH_3}$ từ $\\mathrm{N_2}$ và $\\mathrm{H_2}$ (xúc tác Fe, khoảng $450\\text{–}500\\,^{\\circ}\\mathrm{C}$, áp suất cao). Phản ứng với $\\mathrm{NH_4Cl}$ và NaOH là cách điều chế trong phòng thí nghiệm.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$\\mathrm{N_2} + 3\\mathrm{H_2} \\rightleftharpoons 2\\mathrm{NH_3}$ (xúc tác Fe, nhiệt độ, áp suất cao)",
+    "B": "$\\mathrm{NH_4Cl} + \\mathrm{NaOH} \\to \\mathrm{NaCl} + \\mathrm{NH_3} + \\mathrm{H_2O}$",
+    "C": "$\\mathrm{N_2} + \\mathrm{O_2} \\to 2\\mathrm{NO}$",
+    "D": "$\\mathrm{NH_4NO_2} \\to \\mathrm{N_2} + 2\\mathrm{H_2O}$"
+  },
+  "correctAnswer": "A"
+}

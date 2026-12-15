@@ -1,0 +1,17 @@
+{
+  "id": "che_11_d04",
+  "grade": 11,
+  "subject": "Chemistry",
+  "topic": "Nitrogen – Sulfur",
+  "type": "short_answer",
+  "questionText": "Cho $6{,}4$ g Cu tác dụng hết với dung dịch $\\mathrm{HNO_3}$ đặc, nóng, dư. Số mol khí $\\mathrm{NO_2}$ (sản phẩm khử duy nhất) thu được là bao nhiêu? (Lấy Cu = 64. Viết dưới dạng số thập phân.)",
+  "explanation": "$n_{\\mathrm{Cu}} = 0{,}1$ mol; $\\mathrm{Cu} \\to \\mathrm{Cu^{2+}} + 2e$ cho $0{,}2$ mol electron. Mỗi $\\mathrm{N^{+5}} + 1e \\to \\mathrm{N^{+4}}$ nên $n_{\\mathrm{NO_2}} = 0{,}2$ mol.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "0,2",
+  "acceptedAnswers": [
+    "0.2"
+  ]
+}

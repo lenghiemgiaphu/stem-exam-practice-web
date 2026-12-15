@@ -1,0 +1,31 @@
+{
+  "id": "bio_12_d04",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Di truyền học",
+  "type": "true_false",
+  "questionText": "Cho phép lai $Aa \\times Aa$, allele A trội hoàn toàn so với a. Xét các phát biểu về đời con:",
+  "explanation": "$Aa \\times Aa \\to \\tfrac14 AA : \\tfrac12 Aa : \\tfrac14 aa$ nên có 3 kiểu gene, kiểu hình $3:1$. Đồng hợp tử ($AA$ và $aa$) chỉ chiếm $\\tfrac14 + \\tfrac14 = 50\\%$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "Tỉ lệ kiểu gene là $1\\,AA : 2\\,Aa : 1\\,aa$.",
+      "isTrue": true
+    },
+    {
+      "text": "Tỉ lệ kiểu hình là $3$ trội : $1$ lặn.",
+      "isTrue": true
+    },
+    {
+      "text": "Cá thể đồng hợp tử chiếm $75\\%$.",
+      "isTrue": false
+    },
+    {
+      "text": "Đời con có $3$ loại kiểu gene.",
+      "isTrue": true
+    }
+  ]
+}

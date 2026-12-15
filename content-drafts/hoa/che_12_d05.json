@@ -1,0 +1,20 @@
+{
+  "id": "che_12_d05",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Đại cương về kim loại",
+  "type": "multiple_choice",
+  "questionText": "Kim loại có độ dẫn điện tốt nhất ở nhiệt độ thường là",
+  "explanation": "Thứ tự độ dẫn điện giảm dần: Ag > Cu > Au > Al > Fe. Vậy bạc (Ag) dẫn điện tốt nhất.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "Cu",
+    "B": "Au",
+    "C": "Al",
+    "D": "Ag"
+  },
+  "correctAnswer": "D"
+}

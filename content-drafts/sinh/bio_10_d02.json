@@ -1,0 +1,20 @@
+{
+  "id": "bio_10_d02",
+  "grade": 10,
+  "subject": "Biology",
+  "topic": "Thành phần hóa học của tế bào",
+  "type": "multiple_choice",
+  "questionText": "Chất nào sau đây là đại phân tử sinh học?",
+  "explanation": "Protein là đại phân tử cấu tạo từ nhiều amino acid. Glucose và amino acid là đơn phân/phân tử nhỏ; nước là hợp chất vô cơ.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "Protein",
+    "B": "Glucose",
+    "C": "Amino acid",
+    "D": "Nước"
+  },
+  "correctAnswer": "A"
+}

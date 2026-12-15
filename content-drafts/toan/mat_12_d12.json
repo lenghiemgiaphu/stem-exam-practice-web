@@ -1,0 +1,31 @@
+{
+  "id": "mat_12_d12",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Xác suất có điều kiện",
+  "type": "true_false",
+  "questionText": "Một hộp có 6 bi đỏ và 4 bi xanh. Lấy lần lượt hai bi, không hoàn lại. Gọi $A$ là biến cố \"bi thứ nhất đỏ\", $B$ là biến cố \"bi thứ hai xanh\". Xét các phát biểu:",
+  "explanation": "$P(A) = \\dfrac{6}{10}$. Khi $A$ xảy ra, còn 9 bi gồm 4 bi xanh nên $P(B\\mid A) = \\dfrac49$. $P(A\\cap B) = \\dfrac{6}{10}\\cdot\\dfrac49 = \\dfrac{4}{15} \\ne \\dfrac25$. Vì $P(B) = 0{,}4 \\ne P(B\\mid A)$ nên $A$, $B$ không độc lập.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "$P(A) = 0{,}6$.",
+      "isTrue": true
+    },
+    {
+      "text": "$P(B\\mid A) = \\dfrac{4}{9}$.",
+      "isTrue": true
+    },
+    {
+      "text": "$P(A\\cap B) = \\dfrac{2}{5}$.",
+      "isTrue": false
+    },
+    {
+      "text": "Hai biến cố $A$ và $B$ độc lập.",
+      "isTrue": false
+    }
+  ]
+}

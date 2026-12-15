@@ -1,0 +1,15 @@
+{
+  "id": "phy_12_d04",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Vật lí hạt nhân",
+  "type": "short_answer",
+  "questionText": "Một mẫu chất phóng xạ có chu kì bán rã $8$ ngày, ban đầu có khối lượng $80$ g. Sau $24$ ngày, khối lượng chất phóng xạ còn lại là bao nhiêu gam?",
+  "explanation": "$24$ ngày $= 3$ chu kì bán rã nên $m = \\dfrac{m_0}{2^3} = \\dfrac{80}{8} = 10$ g.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "10",
+  "acceptedAnswers": []
+}

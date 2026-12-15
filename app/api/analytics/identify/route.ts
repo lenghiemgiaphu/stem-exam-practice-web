@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, dbError, disabledResponse, failure, json, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { checkIdentity } from '@/lib/analytics/identity'
 import { AUTH_PROVIDERS, optionalText, userIdSchema } from '@/lib/analytics/schemas'
 
 export const dynamic = 'force-dynamic'
@@ -31,7 +32,9 @@ export async function POST(req: Request) {
     if (!supabase) return disabledResponse()
 
     const body = bodySchema.parse(await readJson(req))
-    enforceRateLimit(req, 'identify', body.userId, { ip: 120, user: 20 })
+    await enforceRateLimit(req, 'identify', body.userId, { ip: 120, user: 20 })
+    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    const identity = await checkIdentity(req, body.userId)
 
     const now = new Date().toISOString()
     // Mã khách luôn là 'anonymous', bất kể client khai gì.
@@ -53,7 +56,7 @@ export async function POST(req: Request) {
         first_seen_at: now,
         last_seen_at: now,
       })
-      if (!error) return json({ ok: true, userId: body.userId })
+      if (!error) return json({ ok: true, userId: body.userId, verified: identity.verified })
       // 23505 = hai request tạo đồng thời → hàng đã tồn tại, chuyển sang cập nhật bên dưới.
       if (error.code !== '23505') throw dbError('identify', error)
     }
@@ -64,7 +67,7 @@ export async function POST(req: Request) {
     const { error } = await supabase.from(TABLE).update(patch).eq('user_id', body.userId)
     if (error) throw dbError('identify', error)
 
-    return json({ ok: true, userId: body.userId })
+    return json({ ok: true, userId: body.userId, verified: identity.verified })
   } catch (error) {
     return failure('analytics/identify', error)
   }

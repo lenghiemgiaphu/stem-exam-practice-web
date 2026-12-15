@@ -1,0 +1,20 @@
+{
+  "id": "mat_12_d06",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Ứng dụng đạo hàm khảo sát hàm số",
+  "type": "multiple_choice",
+  "questionText": "Hàm số $y = x^3 - 3x$ đạt cực đại tại điểm",
+  "explanation": "$y' = 3x^2 - 3 = 0 \\Leftrightarrow x = \\pm 1$. Vì $y'' = 6x$ nên $y''(-1) = -6 < 0$: hàm số đạt cực đại tại $x = -1$.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "$x = 1$",
+    "B": "$x = 0$",
+    "C": "$x = -1$",
+    "D": "$x = 3$"
+  },
+  "correctAnswer": "C"
+}

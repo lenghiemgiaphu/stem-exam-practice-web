@@ -1,0 +1,20 @@
+{
+  "id": "che_11_d01",
+  "grade": 11,
+  "subject": "Chemistry",
+  "topic": "Sự điện li",
+  "type": "multiple_choice",
+  "questionText": "Dung dịch HCl $0{,}01$ M (ở $25\\,^{\\circ}\\mathrm{C}$) có pH bằng",
+  "explanation": "HCl điện li hoàn toàn: $[\\mathrm{H^+}] = 0{,}01 = 10^{-2}$ M nên $\\mathrm{pH} = 2$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "1",
+    "B": "12",
+    "C": "2",
+    "D": "3"
+  },
+  "correctAnswer": "C"
+}

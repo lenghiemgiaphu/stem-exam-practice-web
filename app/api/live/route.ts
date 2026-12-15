@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { HttpError } from '@/lib/quiz/errors'
-import { createRoom, createSchema, enforceLimit, getState, hostAction, joinRoom, submitAnswer } from '@/lib/live/engine'
+import { createRoom, createSchema, enforceLimit, getState, hostAction, joinRoom, sendReaction, setTeam, submitAnswer, usePowerup } from '@/lib/live/engine'
+import { POWERUPS } from '@/lib/live/scoring'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,9 +16,13 @@ const codeSchema = z.string().regex(/^\d{6}$/)
 
 const actionSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('create') }).extend(createSchema.shape),
-  z.object({ action: z.literal('join'), code: codeSchema, name: z.string().max(60), pid: z.string().max(64).optional() }),
+  z.object({ action: z.literal('join'), code: codeSchema, name: z.string().max(60), pid: z.string().max(64).optional(), team: z.number().int().min(0).max(3).optional() }),
   z.object({ action: z.enum(['start', 'next', 'end']), code: codeSchema, hostToken: z.string().max(64) }),
   z.object({ action: z.literal('answer'), code: codeSchema, pid: z.string().max(64), choice: z.string().max(2) }),
+  // P7·M5 — các hành động mới (opt-in theo tùy chọn phòng; client cũ không gửi).
+  z.object({ action: z.literal('powerup'), code: codeSchema, pid: z.string().max(64), kind: z.enum(POWERUPS) }),
+  z.object({ action: z.literal('react'), code: codeSchema, pid: z.string().max(64), emoji: z.string().max(8) }),
+  z.object({ action: z.literal('team'), code: codeSchema, pid: z.string().max(64), team: z.number().int().min(0).max(3) }),
 ])
 
 const json = (data: unknown, init?: ResponseInit) => NextResponse.json(data, { ...init, headers: { ...NO_STORE, ...init?.headers } })
@@ -45,9 +50,14 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url)
     const code = codeSchema.parse(searchParams.get('code') ?? '')
+    // ?v= (mã phiên bản lần trước) → nếu không có gì mới, trả {unchanged:true, serverNow} rất nhỏ. ?since= (ms) cho host nhận reactions.
+    const v = (searchParams.get('v') ?? '').slice(0, 24)
+    const sinceRaw = Number(searchParams.get('since'))
     const state = await getState(code, {
       pid: searchParams.get('pid') ?? undefined,
       hostToken: searchParams.get('host') ?? undefined,
+      v: /^\d+[qr]?$/.test(v) ? v : undefined,
+      since: Number.isFinite(sinceRaw) && sinceRaw > 0 ? sinceRaw : undefined,
     })
     return json(state)
   } catch (error) {
@@ -64,6 +74,7 @@ export async function GET(req: Request) {
  *               ngưỡng IP vẫn đủ chặn việc dò mã phòng 6 số hàng loạt.
  *  - answer : 20 / 10 giây / người chơi    (không giới hạn theo IP vì cả lớp trả lời cùng lúc)
  *  - start | next | end : 30 / 10 giây / phòng
+ *  - powerup / team : 10 / 10 giây / người chơi;  react : 12 / 10 giây / người chơi (ngoài ra engine giới hạn 1 lần/1,5 giây và 10 lần/câu)
  */
 export async function POST(req: Request) {
   try {
@@ -79,10 +90,19 @@ export async function POST(req: Request) {
       case 'join':
         await enforceLimit('join-ip', ip, 200, '1 m')
         await enforceLimit('join-room', body.code, 300, '1 m')
-        return json(await joinRoom(body.code, body.name, body.pid))
+        return json(await joinRoom(body.code, body.name, body.pid, body.team))
       case 'answer':
         await enforceLimit('answer', body.pid, 20, '10 s')
         return json(await submitAnswer(body.code, body.pid, body.choice))
+      case 'powerup':
+        await enforceLimit('powerup', body.pid, 10, '10 s')
+        return json(await usePowerup(body.code, body.pid, body.kind))
+      case 'react':
+        await enforceLimit('react', body.pid, 12, '10 s')
+        return json(await sendReaction(body.code, body.pid, body.emoji))
+      case 'team':
+        await enforceLimit('team', body.pid, 10, '10 s')
+        return json(await setTeam(body.code, body.pid, body.team))
       default:
         await enforceLimit('host', body.code, 30, '10 s')
         return json(await hostAction(body.code, body.hostToken, body.action))

@@ -1,0 +1,31 @@
+{
+  "id": "phy_12_d03",
+  "grade": 12,
+  "subject": "Physics",
+  "topic": "Khí lí tưởng",
+  "type": "true_false",
+  "questionText": "Xét các phát biểu về khí lí tưởng:",
+  "explanation": "$\\overline{E_d} = \\tfrac32 kT$ nên tỉ lệ với $T$. Đẳng áp: $V/T = \\text{hằng số}$. Đẳng nhiệt: $pV = \\text{hằng số}$ (không tăng khi nén). Áp suất là hệ quả của các va chạm của phân tử lên thành bình.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "Động năng tịnh tiến trung bình của phân tử khí tỉ lệ thuận với nhiệt độ tuyệt đối.",
+      "isTrue": true
+    },
+    {
+      "text": "Trong quá trình đẳng áp, thể tích tỉ lệ thuận với nhiệt độ tuyệt đối.",
+      "isTrue": true
+    },
+    {
+      "text": "Trong quá trình đẳng nhiệt, tích $pV$ tăng khi nén khí.",
+      "isTrue": false
+    },
+    {
+      "text": "Áp suất khí lên thành bình do các phân tử va chạm vào thành bình gây ra.",
+      "isTrue": true
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "id": "mat_12_d13",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Xác suất có điều kiện",
+  "type": "short_answer",
+  "questionText": "Với hộp bi ở trên (6 bi đỏ, 4 bi xanh; lấy lần lượt hai bi không hoàn lại), xác suất để bi thứ hai là bi xanh bằng bao nhiêu? (Viết dưới dạng số thập phân.)",
+  "explanation": "Công thức xác suất toàn phần: $P(B) = P(A)P(B\\mid A) + P(\\bar A)P(B\\mid \\bar A) = 0{,}6\\cdot\\dfrac49 + 0{,}4\\cdot\\dfrac39 = \\dfrac{3{,}6}{9} = 0{,}4$.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "0,4",
+  "acceptedAnswers": [
+    "0.4",
+    "2/5"
+  ]
+}

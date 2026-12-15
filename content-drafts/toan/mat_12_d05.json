@@ -1,0 +1,35 @@
+{
+  "id": "mat_12_d05",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Nguyên hàm và tích phân",
+  "type": "drag_drop",
+  "questionText": "Kéo mỗi nguyên hàm vào đúng hàm số tương ứng.",
+  "explanation": "Dựa vào bảng nguyên hàm cơ bản: $(\\sin x)' = \\cos x$, $(e^x)' = e^x$, $(\\ln x)' = \\dfrac1x$ và $(x^2)' = 2x$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "slots": [
+    {
+      "prompt": "$\\int \\cos x\\,dx$",
+      "answer": "$\\sin x + C$"
+    },
+    {
+      "prompt": "$\\int e^x\\,dx$",
+      "answer": "$e^x + C$"
+    },
+    {
+      "prompt": "$\\int \\dfrac{1}{x}\\,dx$ (với $x>0$)",
+      "answer": "$\\ln x + C$"
+    },
+    {
+      "prompt": "$\\int 2x\\,dx$",
+      "answer": "$x^2 + C$"
+    }
+  ],
+  "distractors": [
+    "$-\\sin x + C$",
+    "$\\dfrac{1}{x^2} + C$"
+  ]
+}

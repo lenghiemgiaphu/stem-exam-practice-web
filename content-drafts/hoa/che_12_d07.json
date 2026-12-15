@@ -1,0 +1,17 @@
+{
+  "id": "che_12_d07",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Đại cương về kim loại",
+  "type": "short_answer",
+  "questionText": "Cho $5{,}6$ g Fe tác dụng hết với dung dịch HCl dư, thu được muối $\\mathrm{FeCl_2}$. Khối lượng muối thu được là bao nhiêu gam? (Lấy $M$: Fe = 56; Cl = 35,5. Viết dưới dạng số thập phân.)",
+  "explanation": "$n_{\\mathrm{Fe}} = \\dfrac{5{,}6}{56} = 0{,}1$ mol; $\\mathrm{Fe} + 2\\mathrm{HCl} \\to \\mathrm{FeCl_2} + \\mathrm{H_2}$ nên $n_{\\mathrm{FeCl_2}} = 0{,}1$ mol, $m = 0{,}1\\cdot 127 = 12{,}7$ g.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "12,7",
+  "acceptedAnswers": [
+    "12.7"
+  ]
+}

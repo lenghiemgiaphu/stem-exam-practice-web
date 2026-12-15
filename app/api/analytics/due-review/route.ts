@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { dbError, disabledResponse, failure, json } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { checkIdentity } from '@/lib/analytics/identity'
 import { optionalText, userIdSchema } from '@/lib/analytics/schemas'
 
 export const dynamic = 'force-dynamic'
@@ -23,7 +24,9 @@ export async function GET(req: Request) {
     if (!supabase) return disabledResponse({ count: 0, questionIds: [], items: [] })
 
     const params = querySchema.parse(Object.fromEntries(new URL(req.url).searchParams))
-    enforceRateLimit(req, 'due-review', params.userId, { ip: 240, user: 30 })
+    await enforceRateLimit(req, 'due-review', params.userId, { ip: 240, user: 30 })
+    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    await checkIdentity(req, params.userId)
 
     let query = supabase
       .from('spaced_repetition')

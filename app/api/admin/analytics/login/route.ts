@@ -15,7 +15,7 @@ const bodySchema = z.object({ code: z.string().min(1).max(256) })
 export async function POST(req: Request) {
   try {
     assertSameOrigin(req)
-    enforceRateLimit(req, 'admin-login', undefined, { ip: 8 }) // chống dò mã: 8 lần/phút/IP
+    await enforceRateLimit(req, 'admin-login', undefined, { ip: 8 }) // chống dò mã: 8 lần/phút/IP
     const { code } = bodySchema.parse(await readJson(req, 2 * 1024))
 
     if (!adminSecret()) {

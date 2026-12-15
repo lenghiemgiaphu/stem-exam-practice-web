@@ -3,10 +3,12 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, failure, NO_STORE, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { checkIdentity } from '@/lib/analytics/identity'
 import { REQUERY_WINDOW_MINUTES } from '@/lib/analytics/constants'
 import { idText, optionalText, sessionIdSchema, userIdSchema } from '@/lib/analytics/schemas'
 import { HttpError } from '@/lib/quiz/errors'
-import { askGemini, estimateCostUsd, GeminiError, hasGeminiKey, type ChatMessage, type TutorContext } from '@/lib/ai/gemini'
+import { askGemini, estimateCostUsd, GeminiError, hasGeminiKey, openGeminiStream, type ChatMessage, type GeminiUsage, type TutorContext } from '@/lib/ai/gemini'
+import { splitSuggestions, SuggestionFilter, sseEvent } from '@/lib/ai/tutor-core'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
@@ -49,6 +51,10 @@ const bodySchema = z.object({
   questionType: optionalText(32),
   subject: optionalText(32),
   topicId: optionalText(128),
+  // P7·M4 — tất cả đều tùy chọn: client cũ không gửi thì nhận phản hồi y như trước.
+  stream: z.boolean().optional(),
+  level: z.enum(['basic', 'normal', 'deep']).optional(),
+  suggest: z.boolean().optional(),
 })
 
 const MAX_HISTORY_MESSAGES = 20
@@ -68,6 +74,9 @@ function prepareHistory(history: ChatMessage[]): ChatMessage[] {
  * Phản hồi thành công: { answer, interactionId }  (interactionId = null nếu chưa cấu hình Supabase
  * hoặc lưu thống kê thất bại — gia sư AI vẫn hoạt động bình thường).
  * Phản hồi lỗi: { error, code } với code dạng `ai/http-429`, `ai/empty`, `ai/missing-key`...
+ *
+ * P7·M4 (tùy chọn, tương thích ngược): `level` (basic|normal|deep), `suggest` (thêm `suggestions` ≤3), `stream` (text/event-stream:
+ * các sự kiện `{t:'delta',text}` … `{t:'done',answer,interactionId,suggestions}` hoặc `{t:'error',code,error}`).
  */
 export async function POST(req: Request) {
   try {
@@ -80,7 +89,9 @@ export async function POST(req: Request) {
         { status: 503, headers: NO_STORE },
       )
     }
-    enforceRateLimit(req, 'ai-explain', body.userId, { ip: 90, user: 12 })
+    await enforceRateLimit(req, 'ai-explain', body.userId, { ip: 90, user: 12 })
+    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    await checkIdentity(req, body.userId)
 
     const history = prepareHistory(body.history)
     if (!history.length || history[history.length - 1].role !== 'user') {
@@ -89,24 +100,27 @@ export async function POST(req: Request) {
 
     const supabase = getSupabaseAdmin()
     const questionId = body.questionId ?? null
+    const opts = { level: body.level, suggest: !!body.suggest }
 
     // Kiểm tra "hỏi lại" chạy song song với lần gọi Gemini để không tăng độ trễ.
-    const requeryCheck =
+    // Query builder của Supabase chỉ là PromiseLike (không có .catch) → bọc bằng Promise.resolve để bắt lỗi đúng kiểu.
+    const requeryCheck: Promise<boolean> =
       supabase && questionId
-        ? supabase
-            .from('ai_interactions')
-            .select('id')
-            .eq('user_id', body.userId)
-            .eq('question_id', questionId)
-            .gte('created_at', new Date(Date.now() - REQUERY_WINDOW_MINUTES * 60_000).toISOString())
-            .limit(1)
-            .then(({ data, error }) => (error ? false : (data?.length ?? 0) > 0))
+        ? Promise.resolve(
+            supabase
+              .from('ai_interactions')
+              .select('id')
+              .eq('user_id', body.userId)
+              .eq('question_id', questionId)
+              .gte('created_at', new Date(Date.now() - REQUERY_WINDOW_MINUTES * 60_000).toISOString())
+              .limit(1)
+              .then(({ data, error }) => (error ? false : (data?.length ?? 0) > 0)),
+          ).catch(() => false)
         : Promise.resolve(false)
 
-    const [result, isRequery] = await Promise.all([askGemini(body.ctx as TutorContext, history), requeryCheck.catch(() => false)])
-
-    let interactionId: string | null = null
-    if (supabase) {
+    /** Ghi thống kê chi phí/token (dùng chung cho cả hai chế độ). Lỗi lưu không làm hỏng câu trả lời. */
+    const record = async (result: { model: string; usage: GeminiUsage; latencyMs: number }, isRequery: boolean): Promise<string | null> => {
+      if (!supabase) return null
       const { data, error } = await supabase
         .from('ai_interactions')
         .insert({
@@ -125,10 +139,61 @@ export async function POST(req: Request) {
         })
         .select('id')
         .single()
-      if (error) console.error('[ai-explain] không lưu được ai_interactions', error.code, error.message)
-      else interactionId = data.id
+      if (error) {
+        console.error('[ai-explain] không lưu được ai_interactions', error.code, error.message)
+        return null
+      }
+      return data.id
     }
 
+    // ---- Chế độ streaming (SSE): chỉ khi client xin `stream: true` ----
+    if (body.stream) {
+      const events = await openGeminiStream(body.ctx as TutorContext, history, opts, req.signal) // lỗi mở luồng → JSON + mã HTTP như thường
+      const encoder = new TextEncoder()
+      const filter = new SuggestionFilter()
+      const stream = new ReadableStream<Uint8Array>({
+        async start(controller) {
+          const send = (payload: unknown) => controller.enqueue(encoder.encode(sseEvent(payload)))
+          try {
+            for await (const ev of events) {
+              if (ev.type === 'delta') {
+                const safe = filter.push(ev.text)
+                if (safe) send({ t: 'delta', text: safe })
+              } else {
+                const fin = filter.end()
+                if (fin.tail) send({ t: 'delta', text: fin.tail })
+                const interactionId = await record(ev, await requeryCheck.catch(() => false))
+                send({ t: 'done', answer: fin.answer, interactionId, suggestions: opts.suggest ? fin.suggestions : [] })
+              }
+            }
+          } catch (error) {
+            const e = error instanceof GeminiError ? error : null
+            send({ t: 'error', code: e?.code ?? 'ai/network', error: e?.message ?? 'Luồng AI bị ngắt giữa chừng.' })
+          } finally {
+            controller.close()
+          }
+        },
+        cancel() {
+          // Người dùng đóng khung chat/rời trang: req.signal đã hủy kết nối tới Gemini.
+        },
+      })
+      return new Response(stream, {
+        headers: {
+          'Content-Type': 'text/event-stream; charset=utf-8',
+          'Cache-Control': 'no-store, no-transform',
+          'X-Accel-Buffering': 'no',
+        },
+      })
+    }
+
+    const [result, isRequery] = await Promise.all([askGemini(body.ctx as TutorContext, history, opts), requeryCheck.catch(() => false)])
+    const interactionId = await record(result, isRequery)
+
+    // Client cũ (không gửi level/suggest) → đúng như trước: { answer, interactionId }.
+    if (opts.suggest) {
+      const { answer, suggestions } = splitSuggestions(result.text)
+      return NextResponse.json({ answer: answer || result.text, interactionId, suggestions }, { headers: NO_STORE })
+    }
     return NextResponse.json({ answer: result.text, interactionId }, { headers: NO_STORE })
   } catch (error) {
     // Mọi lỗi của endpoint này đều kèm `code` để client hiển thị thông báo phù hợp.

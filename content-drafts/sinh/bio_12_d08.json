@@ -1,0 +1,31 @@
+{
+  "id": "bio_12_d08",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Tiến hóa",
+  "type": "true_false",
+  "questionText": "Xét các phát biểu về bằng chứng tiến hóa:",
+  "explanation": "Cơ quan tương đồng (cùng nguồn gốc, có thể khác chức năng) và cơ quan thoái hóa phản ánh nguồn gốc chung. Cơ quan tương tự (khác nguồn gốc, cùng chức năng) phản ánh sự tiến hóa đồng quy do cùng điều kiện sống, không phản ánh nguồn gốc chung.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "Cơ quan thoái hóa là bằng chứng giải phẫu so sánh về nguồn gốc chung của các loài.",
+      "isTrue": true
+    },
+    {
+      "text": "Cơ quan tương đồng phản ánh nguồn gốc chung của các loài.",
+      "isTrue": true
+    },
+    {
+      "text": "Cơ quan tương tự phản ánh nguồn gốc chung của các loài.",
+      "isTrue": false
+    },
+    {
+      "text": "Hóa thạch là bằng chứng trực tiếp về lịch sử tiến hóa của sinh giới.",
+      "isTrue": true
+    }
+  ]
+}

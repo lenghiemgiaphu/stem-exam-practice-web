@@ -1,0 +1,20 @@
+{
+  "id": "bio_12_d01",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Di truyền học",
+  "type": "multiple_choice",
+  "questionText": "Đơn phân cấu tạo nên phân tử DNA là",
+  "explanation": "DNA là đại phân tử gồm các đơn phân là nucleotide (mỗi nucleotide có đường deoxyribose, nhóm phosphate và một trong 4 loại base A, T, G, C).",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "Amino acid",
+    "B": "Glucose",
+    "C": "Acid béo",
+    "D": "Nucleotide"
+  },
+  "correctAnswer": "D"
+}

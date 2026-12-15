@@ -1,0 +1,15 @@
+{
+  "id": "che_11_d02",
+  "grade": 11,
+  "subject": "Chemistry",
+  "topic": "Sự điện li",
+  "type": "short_answer",
+  "questionText": "Dung dịch NaOH $0{,}001$ M ở $25\\,^{\\circ}\\mathrm{C}$ có pH bằng bao nhiêu?",
+  "explanation": "$[\\mathrm{OH^-}] = 10^{-3}$ M nên $\\mathrm{pOH} = 3$ và $\\mathrm{pH} = 14 - 3 = 11$.",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "correctAnswer": "11",
+  "acceptedAnswers": []
+}

@@ -28,6 +28,8 @@ export const metadata: Metadata = {
   },
   description: DESCRIPTION,
   applicationName: 'LabLuyen',
+  manifest: '/manifest.webmanifest',
+  alternates: { canonical: '/' },
   keywords: ['luyện thi THPT', 'đề thi thử', 'trắc nghiệm', 'Toán', 'Vật lí', 'Hóa học', 'Sinh học', 'Tiếng Anh'],
   openGraph: {
     type: 'website',
@@ -45,6 +47,7 @@ export const metadata: Metadata = {
     icon: [
       { url: '/icon-light-32x32.png', media: '(prefers-color-scheme: light)' },
       { url: '/icon-dark-32x32.png', media: '(prefers-color-scheme: dark)' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { url: '/icon.svg', type: 'image/svg+xml' },
     ],
     apple: '/apple-icon.png',

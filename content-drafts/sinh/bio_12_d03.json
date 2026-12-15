@@ -1,0 +1,20 @@
+{
+  "id": "bio_12_d03",
+  "grade": 12,
+  "subject": "Biology",
+  "topic": "Di truyền học",
+  "type": "multiple_choice",
+  "questionText": "Bộ ba mở đầu trên mRNA ở sinh vật nhân thực, mã hóa amino acid methionine, là",
+  "explanation": "AUG là codon mở đầu và mã hóa methionine. UAA, UAG, UGA là các codon kết thúc, không mã hóa amino acid.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "UAA",
+    "B": "AUG",
+    "C": "UGA",
+    "D": "UAG"
+  },
+  "correctAnswer": "B"
+}

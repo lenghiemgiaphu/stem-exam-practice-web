@@ -1,0 +1,20 @@
+{
+  "id": "che_12_d06",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Đại cương về kim loại",
+  "type": "multiple_choice",
+  "questionText": "Dãy kim loại nào sau đây được sắp xếp theo chiều tính khử giảm dần?",
+  "explanation": "Theo dãy hoạt động hóa học: $\\mathrm{Mg} > \\mathrm{Fe} > \\mathrm{Cu} > \\mathrm{Ag}$ (tính khử giảm dần).",
+  "difficulty": "medium",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "Ag, Cu, Fe, Mg",
+    "B": "Mg, Fe, Cu, Ag",
+    "C": "Fe, Mg, Cu, Ag",
+    "D": "Mg, Cu, Fe, Ag"
+  },
+  "correctAnswer": "B"
+}

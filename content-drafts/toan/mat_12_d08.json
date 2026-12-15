@@ -1,0 +1,31 @@
+{
+  "id": "mat_12_d08",
+  "grade": 12,
+  "subject": "Math",
+  "topic": "Ứng dụng đạo hàm khảo sát hàm số",
+  "type": "true_false",
+  "questionText": "Cho hàm số $f(x) = x^3 - 3x^2 + 2$. Xét tính đúng/sai của các phát biểu sau:",
+  "explanation": "$f'(x) = 3x(x-2)$ nên $f'>0$ trên $(-\\infty;0)$ và $(2;+\\infty)$, $f'<0$ trên $(0;2)$. Cực đại $f(0) = 2$, cực tiểu $f(2) = -2$. Hàm số chỉ nghịch biến trên $(0;2)$, không phải trên $(0;3)$.",
+  "difficulty": "hard",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "statements": [
+    {
+      "text": "$f'(x) = 3x^2 - 6x$.",
+      "isTrue": true
+    },
+    {
+      "text": "Hàm số đồng biến trên khoảng $(-\\infty; 0)$.",
+      "isTrue": true
+    },
+    {
+      "text": "Giá trị cực đại của hàm số bằng $-2$.",
+      "isTrue": false
+    },
+    {
+      "text": "Hàm số nghịch biến trên khoảng $(0; 3)$.",
+      "isTrue": false
+    }
+  ]
+}

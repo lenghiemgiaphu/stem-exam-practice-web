@@ -24,7 +24,7 @@ const querySchema = z.object({
 export async function GET(req: Request) {
   try {
     requireAdmin(req)
-    enforceRateLimit(req, 'admin-export', undefined, { ip: 20 })
+    await enforceRateLimit(req, 'admin-export', undefined, { ip: 20 })
     const params = new URL(req.url).searchParams
     const { format, level } = querySchema.parse(Object.fromEntries(params))
     const filters = parseFilters(params)

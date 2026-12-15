@@ -1,4 +1,5 @@
 import { generateText, Output, type FilePart, type TextPart } from 'ai'
+import { enforceRateLimit } from '@/lib/analytics/rate-limit'
 import { HttpError } from '@/lib/quiz/errors'
 import { extractDocx, extractHtmlArticle, extractPptx, parseYoutubeUrl, tidyText } from '@/lib/quiz/extract'
 import { fetchPublicPage } from '@/lib/quiz/safe-fetch'
@@ -17,21 +18,6 @@ const MAX_FILE_BYTES = 4 * 1024 * 1024
 const MAX_BODY_BYTES = MAX_FILE_BYTES + 512 * 1024 // tệp + các trường biểu mẫu
 const MAX_TEXT_CHARS = 60_000
 const MIN_TEXT_CHARS = 200
-
-const recent = new Map<string, number[]>()
-let lastSweep = 0
-function isRateLimited(key: string, limit = 10, windowMs = 10 * 60_000) {
-  const now = Date.now()
-  if (now - lastSweep > 60_000) {
-    // Dọn định kỳ để Map không phình mãi theo số IP đã từng gọi.
-    lastSweep = now
-    for (const [k, v] of recent) if (!v.length || now - v[v.length - 1] >= windowMs) recent.delete(k)
-  }
-  const hits = (recent.get(key) ?? []).filter((t) => now - t < windowMs)
-  hits.push(now)
-  recent.set(key, hits)
-  return hits.length > limit
-}
 
 const DIFFICULTY_TEXT = {
   mixed: 'Trộn đều: khoảng 40% dễ, 40% trung bình, 20% khó.',
@@ -151,8 +137,8 @@ function describeFailure(error: unknown): HttpError {
 
 export async function POST(req: Request) {
   try {
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'local'
-    if (isRateLimited(ip)) throw new HttpError(429, 'Bạn tạo quiz quá nhanh. Vui lòng thử lại sau vài phút.')
+    // 10 lần / 10 phút / IP (Redis khi có, bộ nhớ khi không) — tốn token AI nên giữ chặt.
+    await enforceRateLimit(req, 'generate-quiz', undefined, { ip: 10, windowMs: 10 * 60_000 }, 'Bạn tạo quiz quá nhanh. Vui lòng thử lại sau vài phút.')
 
     const declared = Number(req.headers.get('content-length') ?? 0)
     if (declared > MAX_BODY_BYTES) throw new HttpError(413, 'Tệp vượt quá 4 MB. Hãy nén hoặc cắt bớt trang rồi thử lại.')

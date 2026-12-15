@@ -1,0 +1,20 @@
+{
+  "id": "che_12_d01",
+  "grade": 12,
+  "subject": "Chemistry",
+  "topic": "Ester – Lipid",
+  "type": "multiple_choice",
+  "questionText": "Số đồng phân ester ứng với công thức phân tử $\\mathrm{C_4H_8O_2}$ là",
+  "explanation": "Có 4 ester: $\\mathrm{HCOOCH_2CH_2CH_3}$, $\\mathrm{HCOOCH(CH_3)_2}$, $\\mathrm{CH_3COOC_2H_5}$ và $\\mathrm{C_2H_5COOCH_3}$.",
+  "difficulty": "easy",
+  "reviewStatus": "draft",
+  "author": "AI (Claude) — soạn tự động, CHƯA có giáo viên duyệt",
+  "source": "Biên soạn mới theo chương trình GDPT 2018; chưa đối chiếu SGK/đề tham khảo",
+  "options": {
+    "A": "2",
+    "B": "3",
+    "C": "5",
+    "D": "4"
+  },
+  "correctAnswer": "D"
+}

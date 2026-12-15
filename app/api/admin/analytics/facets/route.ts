@@ -10,7 +10,7 @@ export const dynamic = 'force-dynamic'
 export async function GET(req: Request) {
   try {
     requireAdmin(req)
-    enforceRateLimit(req, 'admin-facets', undefined, { ip: 60 })
+    await enforceRateLimit(req, 'admin-facets', undefined, { ip: 60 })
     const supabase = getSupabaseAdmin()
     if (!supabase) return disabledResponse()
     return json({ ok: true, facets: await loadFacets(supabase) })
