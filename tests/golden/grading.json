@@ -1,0 +1,13978 @@
+{
+ "generatedFrom": "public/app.js gradeQuestion (baseline M0)",
+ "questions": 433,
+ "data": {
+  "phy_10_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_10_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_10_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_10_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_10_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_10_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_10_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "che_10_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_10_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "bio_10_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_10_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "bio_10_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_10_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_07": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_09": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_12": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_13": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_14": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_15": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_16": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_17": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_18": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_19": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_20": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_21": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_22": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_23": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_24": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_25": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_26": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_27": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_28": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_29": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_30": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_31": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_32": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_33": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_34": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_35": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_36": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_37": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_38": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_39": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_40": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_41": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_42": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_43": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_44": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_45": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_46": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_47": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_48": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_49": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_50": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_51": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_52": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_53": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_54": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_55": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_56": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_57": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_58": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_59": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_60": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_61": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_62": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_63": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_64": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_65": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_66": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_67": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_68": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_69": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_70": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_71": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_72": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_73": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_74": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_75": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_76": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_77": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_78": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_79": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_80": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_81": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_82": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_83": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_84": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_85": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_86": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_87": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_88": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_89": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_90": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_91": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_92": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_93": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_94": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_95": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_96": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_97": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_98": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_99": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_100": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_101": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_102": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_103": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_104": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_105": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_106": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_107": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_108": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_109": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_110": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_111": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_112": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_113": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_114": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_115": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_116": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_117": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_118": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_119": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_120": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_121": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_122": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_123": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_124": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_125": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_126": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_127": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_128": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_129": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_130": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_131": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_132": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_133": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_134": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_135": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_136": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_137": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_138": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_139": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_140": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_141": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_142": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_151": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_152": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_153": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_154": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_155": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_156": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_157": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_158": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_159": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_160": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_161": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_162": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_163": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_164": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_165": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_166": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_167": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_168": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_169": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_170": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_171": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_172": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_173": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_174": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_175": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_176": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_177": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_178": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_179": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_180": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_181": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_182": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_183": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_184": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_185": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_186": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_187": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_188": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_189": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_190": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_191": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_192": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_201": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_202": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_203": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_204": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_205": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_206": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_207": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_208": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_209": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_210": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_211": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_212": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_213": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_214": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_215": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_216": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_217": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_218": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_219": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_220": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_221": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_222": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_223": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_224": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_225": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_226": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_227": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_228": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_229": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_230": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_231": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_232": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_233": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_234": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_235": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_236": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_237": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_238": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_239": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_240": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_241": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_242": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_251": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_252": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_253": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_254": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_255": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_256": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_257": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_258": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_259": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_260": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_261": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_262": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_263": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_264": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_265": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_266": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_267": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_268": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_269": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_270": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_11_271": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_272": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_273": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_274": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_275": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_276": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_277": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_278": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_279": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_280": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_281": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_282": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_283": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_284": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_285": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_286": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_287": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_288": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_289": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_290": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_291": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_11_292": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "che_11_01": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 1,
+    "n": 1
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 1
+   },
+   "onlyFirstAnswered": {
+    "f": 1,
+    "a": true,
+    "c": 1,
+    "n": 1
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 1
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 1
+   }
+  },
+  "che_11_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_11_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "che_11_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_11_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "bio_11_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_11_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "bio_11_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_11_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_12_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_12_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "phy_12_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "phy_12_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "che_12_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_12_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "che_12_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "che_12_04": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "bio_12_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "bio_12_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_12_03": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "bio_12_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "bio_12_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_10_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_10_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "che_10_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "che_10_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_10_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_10_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_11_301": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_11_302": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_11_143": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_144": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_145": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_146": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_147": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_148": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_149": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_150": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_193": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_194": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_195": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_196": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_197": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_198": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_199": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_200": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_243": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_244": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_245": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_246": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_247": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_248": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_249": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_250": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_293": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_294": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_295": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_296": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "phy_11_297": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_298": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_299": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "onlyFirst": {
+    "f": 0.25,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "phy_11_300": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 3,
+    "n": 3
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "onlyFirst": {
+    "f": 0.3333333333333333,
+    "a": true,
+    "c": 1,
+    "n": 3
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 3
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 3
+   }
+  },
+  "che_11_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "che_11_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_11_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_11_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_12_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "phy_12_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "che_12_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "che_12_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_12_06": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "bio_12_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "mat_10_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_10_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_10_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_10_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_10_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_10_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_10_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_10_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_10_09": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "mat_11_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_11_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_11_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_11_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_11_09": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "mat_11_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_11_12": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_11_13": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_12_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_12_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_12_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_12_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_12_09": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "mat_12_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_12": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_12_13": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "mat_12_14": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_15": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "mat_12_16": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "mat_12_17": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   },
+   "comma": {
+    "f": 1,
+    "a": true
+   },
+   "dot": {
+    "f": 1,
+    "a": true
+   },
+   "unicodeMinus": {
+    "f": 1,
+    "a": true
+   },
+   "plusSign": {
+    "f": 1,
+    "a": true
+   },
+   "extraZero": {
+    "f": 1,
+    "a": true
+   },
+   "off": {
+    "f": 0,
+    "a": true
+   }
+  },
+  "eng_10_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_10_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_10_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_10_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_10_09": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "eng_10_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_10_12": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_11_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_11_05": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "eng_11_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_07": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_08": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_11_09": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_11_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_11_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_01": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_02": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_03": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_12_04": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_12_05": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_06": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_07": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 4,
+    "n": 4
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 4
+   },
+   "correct1of4": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "correct2of4": {
+    "f": 0.25,
+    "a": true,
+    "c": 2,
+    "n": 4
+   },
+   "correct3of4": {
+    "f": 0.5,
+    "a": true,
+    "c": 3,
+    "n": 4
+   },
+   "onlyFirstAnswered": {
+    "f": 0.1,
+    "a": true,
+    "c": 1,
+    "n": 4
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 4
+   }
+  },
+  "eng_12_08": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "spaces": {
+    "f": 0,
+    "a": false
+   },
+   "undefined": {
+    "f": 0,
+    "a": false
+   },
+   "upper": {
+    "f": 1,
+    "a": true
+   },
+   "padded": {
+    "f": 1,
+    "a": true
+   }
+  },
+  "eng_12_09": {
+   "allCorrect": {
+    "f": 1,
+    "a": true,
+    "c": 5,
+    "n": 5
+   },
+   "allWrong": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "onlyFirst": {
+    "f": 0.2,
+    "a": true,
+    "c": 1,
+    "n": 5
+   },
+   "swapFirstTwo": {
+    "f": 0,
+    "a": true,
+    "c": 0,
+    "n": 5
+   },
+   "emptyObject": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   },
+   "empty": {
+    "f": 0,
+    "a": false,
+    "c": 0,
+    "n": 5
+   }
+  },
+  "eng_12_10": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_11": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_12": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_13": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_14": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_15": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_16": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_17": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  },
+  "eng_12_18": {
+   "correct": {
+    "f": 1,
+    "a": true
+   },
+   "wrong": {
+    "f": 0,
+    "a": true
+   },
+   "empty": {
+    "f": 0,
+    "a": false
+   },
+   "emptyString": {
+    "f": 0,
+    "a": false
+   }
+  }
+ }
+}

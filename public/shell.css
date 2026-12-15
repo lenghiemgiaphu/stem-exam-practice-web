@@ -31,7 +31,8 @@ html.dark .more-item.is-active { background: rgba(129,140,248,.16); color: #C7D2
 .search-btn .kbd { display: none; }
 @media (min-width: 1100px) {
   .search-btn { border: 1.5px solid var(--line, #e2e8f0); padding: 0 .6rem 0 .85rem; background: var(--surface, #fff); font-size: .85rem; font-weight: 600; color: var(--muted, #64748b); }
-  .search-btn .kbd { display: inline-block; border: 1px solid var(--line, #e2e8f0); border-radius: 6px; padding: .05rem .4rem; font-family: var(--font-mono, monospace); font-size: .7rem; background: var(--surface-2, #f1f5f9); }
+  .search-btn .kbd { display: inline-block; border: 1px solid var(--line, #e2e8f0); border-radius: 6px; padding: .05rem .4rem; font-family: var(--font-mono, monospace); font-size: .7rem; color: #475569; background: var(--surface-2, #f1f5f9); }
+  html.dark .search-btn .kbd { color: var(--muted, #94a3b8); }
 }
 html.dark .search-btn { color: #B4BED3; }
 @media (max-width: 479px) { #site-header .theme-wrap { display: none; } }
@@ -50,7 +51,8 @@ html.dark .xp-link { color: #CBD5E1; }
 .xp-ring .bg { stroke: var(--line, #e2e8f0); }
 .xp-ring .fg { stroke: var(--brand, #4f46e5); stroke-linecap: round; transition: stroke-dashoffset 700ms var(--ease, ease); }
 .xp-ring b { position: relative; font-size: .78rem; font-variant-numeric: tabular-nums; color: var(--brand, #4f46e5); }
-.xp-streak { display: inline-flex; align-items: center; gap: .3rem; font-variant-numeric: tabular-nums; color: #94a3b8; }
+.xp-streak { display: inline-flex; align-items: center; gap: .3rem; font-variant-numeric: tabular-nums; color: #64748b; }
+html.dark .xp-streak { color: #94a3b8; }
 .xp-streak.on { color: #ea580c; }
 html.dark .xp-streak.on { color: #FDBA74; }
 @media (max-width: 479px) { .xp-streak { display: none; } .xp-link { padding-right: .25rem; } }
@@ -145,3 +147,25 @@ body.overflow-hidden { overflow: hidden; }
   .toast::after { animation: none; transform: scaleX(.5); }
   .empty-art .bob { animation: none; }
 }
+
+/* ---- P6: vùng chạm tối thiểu 44×44px trên điện thoại / thiết bị cảm ứng ---- */
+@media (max-width: 640px), (pointer: coarse) {
+  .btn, .btn-sm, button.rounded-full, button.inline-flex, a.inline-flex, a.flex.flex-none { min-height: 44px; }
+  #site-header a.flex.flex-none, .foot-link { min-width: 44px; }
+  .foot-link { display: inline-flex; align-items: center; justify-content: center; }
+  summary { display: flex; align-items: center; min-height: 44px; }
+}
+
+/* ---- P6: tôn trọng prefers-contrast: viền và chữ phụ đậm hơn, vòng focus dày hơn ---- */
+@media (prefers-contrast: more) {
+  :root { --line: #475569; --muted: #334155; }
+  html.dark { --line: #94a3b8; --muted: #cbd5e1; }
+  .text-slate-400, .text-slate-500 { color: #334155; }
+  html.dark .text-slate-400, html.dark .text-slate-500 { color: #cbd5e1; }
+  :focus-visible { outline-width: 4px !important; }
+  .card, .field, .btn-secondary { border-color: currentColor; }
+}
+
+/* P8·C: tiêu đề/vùng tabindex="-1" chỉ nhận focus bằng code (chuyển bước, thông báo cho trình đọc màn hình).
+ * Khi người dùng bấm chuột, không vẽ khung focus; với bàn phím (:focus-visible) khung vẫn hiện theo theme.css. */
+[tabindex="-1"]:focus:not(:focus-visible) { outline: none; }

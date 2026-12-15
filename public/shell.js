@@ -167,13 +167,23 @@
     { id: "p:live", label: "Đấu trực tiếp", href: "#/live", icon: "fa-bolt", extra: "live phong dau" },
     { id: "p:stats", label: "Thống kê kiến thức", href: "#/stats", icon: "fa-chart-column", extra: "thong ke" },
     { id: "p:review", label: "Ôn tập ngắt quãng", href: "#/review", icon: "fa-rotate", extra: "on tap" },
+    { id: "p:mistakes", label: "Sổ tay lỗi sai", href: "#/mistakes", icon: "fa-list-check", extra: "so tay loi sai cau sai on lai danh dau" },
+    { id: "p:flashcards", label: "Thẻ ghi nhớ", href: "#/flashcards", icon: "fa-layer-group", extra: "flashcard the ghi nho on the" },
+    { id: "p:plan", label: "Kế hoạch học", href: "#/plan", icon: "fa-calendar-check", extra: "ke hoach hoc lich on thi hom nay lam gi" },
+    { id: "p:builder", label: "Trình tạo đề", href: "#/builder", icon: "fa-pen-to-square", extra: "tao de ma de in xuat de giao vien" },
     { id: "p:history", label: "Lịch sử làm bài", href: "#/history", icon: "fa-clock-rotate-left", extra: "lich su ket qua" },
     { id: "p:profile", label: "Thành tích", href: "#/profile", icon: "fa-trophy", extra: "xp huy hieu cap do streak" },
     { id: "p:about", label: "Giới thiệu", href: "#/about", icon: "fa-circle-info", extra: "about" },
+    { id: "p:privacy", label: "Quyền riêng tư & dữ liệu", href: "#/privacy", icon: "fa-lock", extra: "privacy du lieu xoa du lieu rieng tu bao mat" },
   ];
   const ACTIONS = [
     { id: "a:host", label: "Tạo phòng đấu", sub: "Đấu trắc nghiệm trực tiếp", href: "#/live/host", icon: "fa-plus", extra: "tao phong dau live host" },
     { id: "a:review", label: "Bắt đầu ôn tập hôm nay", sub: "Các câu cần ôn lại", href: "#/review", icon: "fa-play", extra: "on tap hom nay" },
+    { id: "a:mistakes", label: "Luyện lại câu sai", sub: "Mở sổ tay lỗi sai", href: "#/mistakes", icon: "fa-list-check", extra: "lam lai cau sai so tay" },
+    { id: "a:cards", label: "Ôn thẻ ghi nhớ hôm nay", sub: "Thẻ đến hạn", href: "#/flashcards", icon: "fa-layer-group", extra: "flashcard on the" },
+    { id: "a:plan", label: "Hôm nay làm gì?", sub: "Xem kế hoạch học", href: "#/plan", icon: "fa-calendar-check", extra: "ke hoach hom nay lam gi nhiem vu" },
+    { id: "a:build", label: "Tạo đề mới", sub: "Trình tạo đề, nhiều mã đề", href: "#/builder", icon: "fa-pen-to-square", extra: "tao de moi ma de" },
+    { id: "a:backup", label: "Sao lưu & khôi phục tiến độ", sub: "Trong trang Thành tích", href: "#/profile", icon: "fa-file-export", extra: "sao luu khoi phuc backup xuat nhap" },
     { id: "a:theme", label: "Đổi giao diện", sub: "Sáng → Tối → Theo hệ thống", action: () => window.LabTheme && window.LabTheme.cycle(), icon: "fa-circle-half-stroke", extra: "theme dark mode sang toi" },
   ];
   // Một số chương trong chương trình có tên chung dùng khi học sinh gõ tìm.

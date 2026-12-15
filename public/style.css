@@ -372,3 +372,7 @@ button.pblank:hover { background: #c7d2fe; }
 .explain-text { margin-top: .3rem; font-size: .92rem; line-height: 1.65; color: #1e293b; }
 .explain-sub { margin-top: .55rem; font-size: .78rem; font-weight: 800; color: #64748b; }
 .explain-text ul { margin-top: .25rem; }
+
+/* P8·B: chống nhảy bố cục (CLS). Trước khi app.js dựng trang, #view rỗng nên footer nằm ngay dưới header trong khung nhìn đầu tiên,
+ * rồi bị đẩy xuống hàng nghìn px. Giữ #view cao bằng một màn hình khi còn rỗng để footer không hiện ở khung đầu. */
+#view:empty { min-height: 100vh; }
