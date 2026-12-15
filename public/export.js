@@ -44,7 +44,45 @@
       .replace(/[^a-z0-9]+/gi, "-")
       .replace(/^-|-$/g, "")
       .toLowerCase() || "de-thi";
-  const text = (s) => rich(s).replace(/\n/g, "<br>");
+  /* P7·M2.1 — công thức toán trong đề xuất ra.
+   * Trang xuất là HTML độc lập nên $...$ không tự render. Nếu có window.katex thì thay từng đoạn công thức đã xác định
+   * ($...$, $$...$$, \(...\), \[...\]) bằng KaTeX; MỌI phần còn lại vẫn đi qua rich()/esc() như cũ (chống XSS).
+   * Word (.doc): xuất MathML (output:"mathml") vì HTML của KaTeX không nhập đẹp vào Word. */
+  const KATEX_VERSION = "0.16.11";
+  const KATEX_CSS = `https://cdn.jsdelivr.net/npm/katex@${KATEX_VERSION}/dist/katex.min.css`;
+  const MATH_RE = /\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?:\\.|[^$\\\n])+\$/g;
+  const fmt = { word: false, mathSeen: 0, mathMissing: 0 };
+  const hasKatex = () => !!(window.katex && typeof window.katex.renderToString === "function");
+  const plainText = (s) => rich(s).replace(/\\\$/g, "$").replace(/\n/g, "<br>");
+  function mathHtml(raw) {
+    let src;
+    let display = false;
+    if (raw.startsWith("$$")) { src = raw.slice(2, -2); display = true; }
+    else if (raw.startsWith("\\[")) { src = raw.slice(2, -2); display = true; }
+    else if (raw.startsWith("\\(")) src = raw.slice(2, -2);
+    else src = raw.slice(1, -1);
+    fmt.mathSeen++;
+    if (!hasKatex()) { fmt.mathMissing++; return plainText(raw); }
+    try {
+      const html = window.katex.renderToString(src, { throwOnError: false, strict: "ignore", trust: false, displayMode: display, output: fmt.word ? "mathml" : "htmlAndMathml" });
+      return typeof html === "string" ? html : plainText(raw);
+    } catch {
+      return plainText(raw); // công thức lỗi không làm vỡ trang
+    }
+  }
+  const text = (value) => {
+    const s = String(value ?? "");
+    let out = "";
+    let last = 0;
+    MATH_RE.lastIndex = 0;
+    let m;
+    while ((m = MATH_RE.exec(s))) {
+      if (m[0][0] === "$" && m.index > 0 && s[m.index - 1] === "\\") { MATH_RE.lastIndex = m.index + 1; continue; } // \$ là ký tự $ thường
+      out += plainText(s.slice(last, m.index)) + mathHtml(m[0]);
+      last = m.index + m[0].length;
+    }
+    return out + plainText(s.slice(last));
+  };
   const letter = (i) => String.fromCharCode(65 + i);
   const chunk = (arr, n) => Array.from({ length: Math.ceil(arr.length / n) }, (_, i) => arr.slice(i * n, i * n + n));
 
@@ -208,7 +246,8 @@
          <style>@page WordSection1{size:21.0cm 29.7cm;margin:2cm}div.WordSection1{page:WordSection1}</style>`
       : "";
     const ns = word ? ' xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"' : "";
-    return `<!DOCTYPE html><html lang="vi"${ns}><head><meta charset="utf-8"><title>${esc(o.title)}</title>${wordHead}<style>${CSS}</style></head>
+    const katexCss = !word && fmt.mathSeen && hasKatex() ? `<link rel="stylesheet" href="${KATEX_CSS}" crossorigin="anonymous">` : "";
+    return `<!DOCTYPE html><html lang="vi"${ns}><head><meta charset="utf-8"><title>${esc(o.title)}</title>${wordHead}${katexCss}<style>${CSS}</style></head>
       <body><div class="WordSection1">${header}${body}<p class="end">— HẾT —</p>${key}</div></body></html>`;
   }
 
@@ -230,7 +269,16 @@
     frame.setAttribute("aria-hidden", "true");
     frame.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0";
     document.body.appendChild(frame);
-    frame.onload = () => {
+    frame.onload = async () => {
+      // Chờ CSS + phông KaTeX tải xong (tối đa 4 giây) rồi mới in, để công thức không bị vỡ.
+      try {
+        const doc = frame.contentDocument;
+        const links = [...doc.querySelectorAll('link[rel="stylesheet"]')].filter((l) => !l.sheet);
+        await Promise.race([
+          Promise.all([...links.map((l) => new Promise((r) => { l.addEventListener("load", r); l.addEventListener("error", r); })), doc.fonts && doc.fonts.ready]),
+          new Promise((r) => setTimeout(r, 4000)),
+        ]);
+      } catch { /* in tiếp */ }
       setTimeout(() => {
         try {
           frame.contentWindow.focus();
@@ -331,7 +379,7 @@
           <button type="button" class="btn btn-secondary" data-export-do="word"><i class="fa-regular fa-file-word" aria-hidden="true"></i>Tải file Word</button>
           <button type="button" class="btn btn-primary" data-export-do="pdf"><i class="fa-regular fa-file-pdf" aria-hidden="true"></i>Xuất PDF / In</button>
         </div>
-        <p class="mt-3 text-xs leading-relaxed text-slate-500">PDF: hộp thoại in sẽ mở, chọn “Lưu dưới dạng PDF” hoặc máy in. Word: tệp .doc mở được bằng Word, Google Docs và LibreOffice để bạn chỉnh sửa tiếp.</p>
+        <p class="mt-3 text-xs leading-relaxed text-slate-500">PDF: hộp thoại in sẽ mở, chọn “Lưu dưới dạng PDF” hoặc máy in. Word: tệp .doc mở được bằng Word, Google Docs và LibreOffice để bạn chỉnh sửa tiếp. Đề có công thức: khuyên dùng In → Lưu PDF để công thức chính xác (Word chỉ nhận công thức ở dạng MathML, có thể lệch).</p>
       </div>`,
       { size: "lg" }
     );
@@ -341,7 +389,12 @@
   function run(kind) {
     const o = readOptions();
     const groups = arrange(session.pool, o);
+    fmt.word = kind === "word";
+    fmt.mathSeen = 0;
+    fmt.mathMissing = 0;
     const html = buildHtml(o, groups, { word: kind === "word" });
+    if (fmt.mathMissing) toast("Không tải được KaTeX (có thể đang mất mạng): công thức sẽ hiện dạng mã LaTeX. Hãy kết nối mạng rồi xuất lại.", "error");
+    else if (kind === "word" && fmt.mathSeen) toast("Công thức được xuất dạng MathML; Word có thể hiển thị không hoàn hảo. Khuyên dùng In → Lưu PDF.", "info");
     if (kind === "word") {
       downloadWord(html, slug(o.title));
       toast("Đã tải file Word.", "success");
@@ -361,5 +414,19 @@
     if (session && e.target.id?.startsWith("ex-")) updateSummary();
   });
 
-  window.LabExport = { open, closeModal };
+  // renderText/_arrange/_build: dùng cho kiểm thử và cho Trình tạo đề (builder.js); không đổi chữ ký open().
+  window.LabExport = {
+    open, closeModal,
+    ensure: () => Promise.resolve(window.LabExport), // tương thích stub của boot.js
+    renderText(value, { word = false } = {}) { fmt.word = !!word; return text(value); },
+    // Dựng HTML đề in từ danh sách câu ĐÃ sắp thứ tự (giữ nguyên thứ tự trong từng dạng). Dùng cho từng mã đề của builder.js.
+    buildPaper(o, questions, { word = false } = {}) {
+      fmt.word = !!word; fmt.mathSeen = 0; fmt.mathMissing = 0;
+      const html = buildHtml(o, arrange(questions, { count: questions.length, shuffleOrder: false }), { word: !!word });
+      return html;
+    },
+    stats: () => ({ mathSeen: fmt.mathSeen, mathMissing: fmt.mathMissing }),
+    downloadWord, slug,
+    printHtml: printPdf,
+  };
 })();

@@ -1,4 +1,5 @@
 import { HttpError } from '@/lib/quiz/errors'
+import { levelInstruction, parseSseBuffer, suggestInstruction, type TutorLevel } from '@/lib/ai/tutor-core'
 
 /** Ngữ cảnh câu hỏi — cùng cấu trúc với `chat.context` mà public/app.js gửi cho AITutor. */
 export interface TutorContext {
@@ -38,7 +39,14 @@ export interface GeminiResult {
 }
 
 /** Giữ nguyên nội dung prompt của public/ai.js để hành vi gia sư không đổi khi chuyển sang server. */
-export function buildSystemPrompt(ctx: TutorContext) {
+export interface TutorOptions {
+  /** Mức giải thích; thiếu/`normal` → prompt giữ nguyên như trước. */
+  level?: TutorLevel | null
+  /** Yêu cầu model thêm dòng "GỢI Ý: …" ở cuối (server tách ra thành `suggestions`). */
+  suggest?: boolean
+}
+
+export function buildSystemPrompt(ctx: TutorContext, opts: TutorOptions = {}) {
   return [
     'Bạn là gia sư Toán học, Vật lí, Hóa học, Sinh học, Tiếng Anh THPT thân thiện, trả lời bằng tiếng Việt, ngắn gọn và dễ hiểu.',
     'Hãy giải thích từng bước, nêu rõ kiến thức/công thức liên quan, và chỉ ra lỗi sai thường gặp khi phù hợp.',
@@ -49,6 +57,8 @@ export function buildSystemPrompt(ctx: TutorContext) {
           'Với câu hỏi Tiếng Anh: khi học sinh nhờ giải thích câu hỏi, hãy trả lời theo 3 mục có tiêu đề in đậm: **Đáp án đúng**; **Dịch nghĩa** (dịch câu/ngữ cảnh liên quan sang tiếng Việt); **Giải thích ngữ pháp / từ vựng** (nêu cấu trúc, quy tắc, vì sao các đáp án khác sai và vài từ/cụm từ mở rộng). Giữ nguyên từ tiếng Anh, giải thích bằng tiếng Việt. Với câu hỏi phụ của học sinh thì trả lời trực tiếp, không cần đủ 3 mục.',
         ]
       : []),
+    ...levelInstruction(opts.level),
+    ...(opts.suggest ? suggestInstruction() : []),
     '',
     'BỐI CẢNH CÂU HỎI:',
     `Môn: ${ctx.subjectLabel}${ctx.grade ? ` - Lớp ${ctx.grade}` : ''} - Chuyên đề: ${ctx.topic}`,
@@ -109,7 +119,10 @@ interface GeminiResponse {
 
 const REQUEST_TIMEOUT_MS = 50_000
 
-export async function askGemini(ctx: TutorContext, history: ChatMessage[]): Promise<GeminiResult> {
+/** Mức chuyên sâu cần nhiều chỗ hơn; các mức khác giữ 1024 như cũ. */
+export const maxTokensFor = (level?: TutorLevel | null) => (level === 'deep' ? 2048 : 1024)
+
+export async function askGemini(ctx: TutorContext, history: ChatMessage[], opts: TutorOptions = {}): Promise<GeminiResult> {
   // Route đã kiểm tra hasGeminiKey() trước, nhưng hàm này vẫn tự bảo vệ để không bao giờ sập bằng TypeError.
   if (!hasGeminiKey()) {
     throw new GeminiError(503, 'ai/missing-key', 'Máy chủ chưa cấu hình GEMINI_API_KEY nên chưa thể bật Gia sư AI.')
@@ -126,9 +139,9 @@ export async function askGemini(ctx: TutorContext, history: ChatMessage[]): Prom
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY!.trim() },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: buildSystemPrompt(ctx) }] },
+        systemInstruction: { parts: [{ text: buildSystemPrompt(ctx, opts) }] },
         contents: history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
-        generationConfig: { temperature: 0.4, maxOutputTokens: 1024 },
+        generationConfig: { temperature: 0.4, maxOutputTokens: maxTokensFor(opts.level) },
       }),
       signal: controller.signal,
       cache: 'no-store',
@@ -182,4 +195,152 @@ export class GeminiError extends HttpError {
   ) {
     super(status, message)
   }
+}
+
+/* =====================================================================
+ * P7·M4 — streaming (SSE) và JSON có cấu trúc. Hàm cũ ở trên KHÔNG đổi hành vi.
+ * ===================================================================== */
+
+export type GeminiStreamEvent =
+  | { type: 'delta'; text: string }
+  | { type: 'done'; usage: GeminiUsage; model: string; latencyMs: number; finishReason: string | null }
+
+function httpFailure(response: Response, scope: string): GeminiError {
+  console.error(`[${scope}] Gemini HTTP`, response.status)
+  return new GeminiError(
+    response.status === 429 ? 429 : 502,
+    `ai/http-${response.status}`,
+    response.status === 429
+      ? 'AI đang quá tải hoặc đã vượt giới hạn yêu cầu. Vui lòng thử lại sau ít phút.'
+      : 'Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau.',
+  )
+}
+
+/**
+ * Mở luồng streamGenerateContent (SSE). Kiểm tra kết nối/HTTP TRƯỚC khi trả về, nên lỗi mở luồng vẫn là JSON + mã HTTP
+ * bình thường; chỉ lỗi giữa chừng mới phải báo qua sự kiện của luồng.
+ */
+export async function openGeminiStream(
+  ctx: TutorContext,
+  history: ChatMessage[],
+  opts: TutorOptions = {},
+  signal?: AbortSignal,
+): Promise<AsyncGenerator<GeminiStreamEvent>> {
+  if (!hasGeminiKey()) throw new GeminiError(503, 'ai/missing-key', 'Máy chủ chưa cấu hình GEMINI_API_KEY nên chưa thể bật Gia sư AI.')
+  const model = resolveModel()
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:streamGenerateContent?alt=sse`
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  signal?.addEventListener('abort', () => controller.abort(), { once: true })
+  const startedAt = Date.now()
+
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY!.trim() },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: buildSystemPrompt(ctx, opts) }] },
+        contents: history.map((m) => ({ role: m.role, parts: [{ text: m.text }] })),
+        generationConfig: { temperature: 0.4, maxOutputTokens: maxTokensFor(opts.level) },
+      }),
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+  } catch (error) {
+    clearTimeout(timer)
+    const timedOut = error instanceof Error && error.name === 'AbortError'
+    throw new GeminiError(timedOut ? 504 : 502, timedOut ? 'ai/timeout' : 'ai/network', 'Không thể kết nối tới AI. Vui lòng thử lại.')
+  }
+  if (!response.ok || !response.body) {
+    clearTimeout(timer)
+    throw httpFailure(response, 'ai-explain')
+  }
+
+  const body = response.body
+  async function* run(): AsyncGenerator<GeminiStreamEvent> {
+    const reader = body.getReader()
+    const decoder = new TextDecoder()
+    let buffer = ''
+    let usage: GeminiUsage = { inputTokens: 0, outputTokens: 0, thinkingTokens: 0 }
+    let finishReason: string | null = null
+    let produced = false
+    try {
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        buffer += decoder.decode(value, { stream: true })
+        const parsed = parseSseBuffer(buffer)
+        buffer = parsed.rest
+        for (const data of parsed.events) {
+          let chunk: GeminiResponse
+          try {
+            chunk = JSON.parse(data) as GeminiResponse
+          } catch {
+            continue
+          }
+          const cand = chunk.candidates?.[0]
+          const text = (cand?.content?.parts ?? []).map((p) => p.text || '').join('')
+          if (text) {
+            produced = true
+            yield { type: 'delta', text }
+          }
+          if (cand?.finishReason) finishReason = cand.finishReason
+          if (chunk.usageMetadata) {
+            usage = {
+              inputTokens: chunk.usageMetadata.promptTokenCount ?? usage.inputTokens,
+              outputTokens: chunk.usageMetadata.candidatesTokenCount ?? usage.outputTokens,
+              thinkingTokens: chunk.usageMetadata.thoughtsTokenCount ?? usage.thinkingTokens,
+            }
+          }
+        }
+      }
+    } catch (error) {
+      const timedOut = error instanceof Error && error.name === 'AbortError'
+      throw new GeminiError(timedOut ? 504 : 502, timedOut ? 'ai/timeout' : 'ai/network', 'Luồng AI bị ngắt giữa chừng. Vui lòng thử lại.')
+    } finally {
+      clearTimeout(timer)
+      reader.cancel().catch(() => {})
+    }
+    if (!produced) throw new GeminiError(502, 'ai/empty', 'AI không trả về nội dung. Hãy thử đặt câu hỏi theo cách khác.')
+    yield { type: 'done', usage, model, latencyMs: Date.now() - startedAt, finishReason }
+  }
+  return run()
+}
+
+/**
+ * Gọi Gemini và yêu cầu JSON (responseMimeType: application/json). Dùng cho kế hoạch học. Không đổi hàm cũ.
+ * Trả về văn bản thô; nơi gọi tự phân tích + làm sạch (xem lib/ai/plan-core.ts).
+ */
+export async function askGeminiJson(system: string, user: string, maxOutputTokens = 4096): Promise<{ text: string; usage: GeminiUsage; model: string }> {
+  if (!hasGeminiKey()) throw new GeminiError(503, 'ai/missing-key', 'Máy chủ chưa cấu hình GEMINI_API_KEY nên chưa thể dùng AI.')
+  const model = resolveModel()
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
+  let response: Response
+  try {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': process.env.GEMINI_API_KEY!.trim() },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: 'user', parts: [{ text: user }] }],
+        generationConfig: { temperature: 0.3, maxOutputTokens, responseMimeType: 'application/json' },
+      }),
+      signal: controller.signal,
+      cache: 'no-store',
+    })
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'AbortError'
+    throw new GeminiError(timedOut ? 504 : 502, timedOut ? 'ai/timeout' : 'ai/network', 'Không thể kết nối tới AI. Vui lòng thử lại.')
+  } finally {
+    clearTimeout(timer)
+  }
+  if (!response.ok) throw httpFailure(response, 'ai-plan')
+  const data = (await response.json()) as GeminiResponse
+  const text = (data.candidates?.[0]?.content?.parts ?? []).map((p) => p.text || '').join('').trim()
+  if (!text) throw new GeminiError(502, 'ai/empty', 'AI không trả về nội dung.')
+  const meta = data.usageMetadata ?? {}
+  return { text, model, usage: { inputTokens: meta.promptTokenCount ?? 0, outputTokens: meta.candidatesTokenCount ?? 0, thinkingTokens: meta.thoughtsTokenCount ?? 0 } }
 }

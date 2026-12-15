@@ -135,6 +135,19 @@ const Analytics = (() => {
     store.set(KEY.ref, "direct");
   }
 
+  /** Header xác thực (chỉ khi đã đăng nhập Firebase). Khách/lỗi → {} và máy chủ coi là "chưa xác thực". */
+  async function authHeaders() {
+    try {
+      if (typeof Auth !== "undefined" && Auth && Auth.user && typeof Auth.getIdToken === "function") {
+        const token = await Auth.getIdToken();
+        if (token) return { Authorization: `Bearer ${token}` };
+      }
+    } catch (_) {
+      /* bỏ qua */
+    }
+    return {};
+  }
+
   /* ---------- Gửi request (không bao giờ ném lỗi) ---------- */
   async function post(path, payload, options) {
     if (state.disabled) return null;
@@ -150,7 +163,7 @@ const Analytics = (() => {
       try {
         const response = await fetch(path, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", ...(await authHeaders()) },
           body,
           keepalive: !!opts.beacon, // cho phép request hoàn tất khi trang đang đóng
           signal: controller ? controller.signal : undefined,
@@ -167,7 +180,7 @@ const Analytics = (() => {
   async function get(path, params) {
     if (state.disabled) return null;
     try {
-      const response = await fetch(`${path}?${new URLSearchParams(params).toString()}`, { method: "GET", cache: "no-store" });
+      const response = await fetch(`${path}?${new URLSearchParams(params).toString()}`, { method: "GET", cache: "no-store", headers: await authHeaders() });
       return await readResponse(response);
     } catch (_) {
       return null;

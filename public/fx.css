@@ -30,6 +30,8 @@ html.dark .fx-lv { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 html.dark .timer-pill.fx-t10 { background: rgba(250,204,21,.16); color: #FDE68A; box-shadow: inset 0 0 0 1px rgba(250,204,21,.5); }
 @keyframes fx-blink { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
 .exam-header { display: flex; flex-direction: column; }
+/* `mx-auto` trong flex dọc làm khối co về độ rộng nội dung (716px ở 360px) → ép đủ chiều ngang */
+.exam-header > .mx-auto { width: 100%; }
 .exam-header > .h-1 { order: -1; height: 3px; background: transparent; }
 .exam-header > .h-1 > div { background: var(--brand-grad, #4F46E5) !important; }
 #fx-topbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; background: transparent; }
@@ -39,7 +41,7 @@ html.dark .timer-pill.fx-t10 { background: rgba(250,204,21,.16); color: #FDE68A;
 .fx-tools { position: relative; display: inline-flex; gap: .35rem; }
 .fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 700 .85rem/1 inherit; cursor: pointer; transition: background var(--dur-fast, 120ms) var(--ease, ease), border-color var(--dur-fast, 120ms) var(--ease, ease); }
 .fx-btn:hover { border-color: var(--brand); }
-.fx-btn[aria-pressed="true"], .fx-btn[aria-expanded="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.fx-btn[aria-pressed="true"], .fx-btn[aria-expanded="true"] { background: #4F46E5; border-color: #4F46E5; color: #fff; }
 .fx-btn svg { width: 1.1rem; height: 1.1rem; flex: none; }
 .fx-btn:focus-visible, .fx-pop button:focus-visible, .fx-say:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .fx-pop { position: fixed; z-index: 80; width: min(18.5rem, calc(100vw - 1rem)); padding: 1rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3, 0 18px 40px rgba(15,23,42,.18)); }
@@ -53,15 +55,15 @@ html.dark .timer-pill.fx-t10 { background: rgba(250,204,21,.16); color: #FDE68A;
 .fx-switch { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--ink); font: 600 .88rem inherit; cursor: pointer; }
 .fx-switch i { position: relative; width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--line); transition: background var(--dur-base, 220ms); }
 .fx-switch i::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform var(--dur-base, 220ms) var(--ease, ease); }
-.fx-switch[aria-checked="true"] i { background: var(--brand); }
+.fx-switch[aria-checked="true"] i { background: #4F46E5; }
 .fx-switch[aria-checked="true"] i::after { transform: translateX(1rem); }
 .fx-pop small { display: block; margin-top: .6rem; font-size: .76rem; line-height: 1.45; color: var(--muted); }
 .fx-say { display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; margin: -.6rem .3rem -.6rem -.5rem; border: 0; border-radius: 50%; background: transparent; color: var(--brand); cursor: pointer; vertical-align: middle; }
 .fx-say:hover { background: rgba(79,70,229,.1); }
-.fx-say[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.fx-say[aria-pressed="true"] { background: #4F46E5; color: #fff; }
 .fx-say svg { width: 1.15rem; height: 1.15rem; }
 .fx-say-bar { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem 0 .25rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--brand); font: 700 .78rem inherit; cursor: pointer; }
-.fx-say-bar[aria-pressed="true"] { background: var(--brand); color: #fff; }
+.fx-say-bar[aria-pressed="true"] { background: #4F46E5; color: #fff; }
 .fx-say-bar svg { width: 1.1rem; height: 1.1rem; }
 
 /* --- Chế độ tập trung --- */
@@ -192,3 +194,32 @@ html.dark .fx-badge::after { background: radial-gradient(10rem circle at var(--m
   .fx-badge:hover { transform: none; }
 }
 @media (prefers-contrast: more) { .fx-tag, .fx-lv { box-shadow: inset 0 0 0 2px currentColor; } }
+
+/* --- PWA: toast "Có bản mới – Làm mới" và banner cài đặt (pwa.js) --- */
+.toast.pwa-update { display: flex; align-items: center; gap: .75rem; pointer-events: auto; }
+.toast.pwa-update::after { display: none; }
+#toast-root { pointer-events: none; } #toast-root .toast { pointer-events: auto; }
+.pwa-btn { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: .8rem; background: #4F46E5; color: #fff; font: 700 .9rem/1 inherit; cursor: pointer; }
+.pwa-btn:hover { filter: brightness(1.08); }
+.pwa-x, .pwa-ghost { min-width: 2.75rem; min-height: 2.75rem; border: 0; border-radius: .8rem; background: transparent; color: inherit; font: 700 .9rem/1 inherit; cursor: pointer; opacity: .85; }
+.pwa-x:hover, .pwa-ghost:hover { background: rgba(127,127,127,.15); opacity: 1; }
+.pwa-btn:focus-visible, .pwa-x:focus-visible, .pwa-ghost:focus-visible { outline: 3px solid var(--brand, #4F46E5); outline-offset: 2px; }
+.pwa-banner { position: fixed; z-index: 60; left: .75rem; right: .75rem; bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; max-width: 30rem; margin: 0 auto; padding: .75rem .8rem; border: 1px solid var(--line, #e2e8f0); border-radius: 1.1rem; background: var(--surface, #fff); color: var(--ink, #0f172a); box-shadow: var(--shadow-3, 0 18px 40px rgba(15,23,42,.18)); animation: pwa-in .4s var(--ease, ease) both; }
+.pwa-banner.is-out { animation: pwa-in .25s var(--ease, ease) reverse both; }
+.pwa-banner img { flex: none; border-radius: .8rem; }
+.pwa-txt { flex: 1; min-width: 0; } .pwa-t { margin: 0; font-weight: 800; font-size: .92rem; line-height: 1.3; } .pwa-s { margin: .15rem 0 0; font-size: .8rem; line-height: 1.4; color: var(--muted, #475569); }
+.pwa-act { display: flex; flex: none; flex-direction: column; gap: .15rem; }
+@media (min-width: 1024px) { .pwa-banner { left: auto; right: 1.25rem; bottom: 1.25rem; margin: 0; } }
+@keyframes pwa-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pwa-banner, .pwa-banner.is-out { animation: none; } }
+
+/* Thanh trên của đề thi ở điện thoại: nút Tập trung chỉ còn biểu tượng, đồng hồ gọn hơn để không tràn ngang */
+@media (max-width: 640px) {
+  .exam-header .fx-btn-t { display: none; }
+  .exam-header .fx-tools .fx-btn { padding: 0; min-width: 2.75rem; }
+  .exam-header .timer-pill { padding-left: .55rem; padding-right: .55rem; }
+  .exam-header .ml-auto { gap: .35rem; }
+}
+
+/* ≤480px: không còn chỗ cho khối tên đề + "Đã làm x/y câu" trên thanh đề thi (bị nén thành cột 14px). Tên đề vẫn nằm đầu trang đề. */
+@media (max-width: 480px) { .exam-header .mx-auto > .min-w-0 { display: none; } }

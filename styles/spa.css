@@ -1,0 +1,54 @@
+/* =====================================================================
+ * Tailwind 4 (biên dịch sẵn) cho SPA thuần trong public/ — thay thế Tailwind Play CDN v3.
+ * Build:  pnpm build:spa-css   →  public/tw.css   (chạy tự động ở prebuild; bản đã build cũng được commit)
+ *
+ * Quy tắc quan trọng: class chỉ được sinh ra nếu XUẤT HIỆN NGUYÊN VĂN trong nguồn được quét (@source bên dưới).
+ *   - Viết đầy đủ `bg-rose-100`, KHÔNG nối chuỗi kiểu `bg-${color}-100` (sẽ mất class mà không báo lỗi).
+ *   - Class chỉ xuất hiện lúc chạy (nối chuỗi không tránh được) thì thêm vào styles/spa-safelist.txt.
+ * ===================================================================== */
+/* KHÔNG dùng `@import "tailwindcss"` mặc định vì nó đặt mọi thứ vào @layer — CSS không-layer (style.css, theme.css, shell.css…)
+ * luôn thắng CSS có-layer, làm đảo ngược thứ tự ưu tiên so với Tailwind Play CDN v3 (utility nằm CUỐI <head> và thắng).
+ * Nhập từng phần KHÔNG layer + đặt <link tw.css> cuối <head> để giữ đúng hành vi cũ. */
+@source "../public/*.js";
+@source "../public/index.html";
+
+@import "tailwindcss/theme.css";
+@import "tailwindcss/preflight.css";
+
+/* --- Bù lệch v3 → v4 (KHÔNG layer; đứng SAU preflight để thắng nó và TRƯỚC utilities để utilities vẫn ghi đè) --- */
+/* v3: viền mặc định xám nhạt, con trỏ tay trên nút, placeholder xám — v4 đổi sang currentColor / default */
+*, ::after, ::before, ::backdrop, ::file-selector-button { border-color: var(--color-gray-200); }
+button:not(:disabled), [role="button"]:not(:disabled), summary { cursor: pointer; }
+input::placeholder, textarea::placeholder { color: var(--color-gray-400); opacity: 1; }
+/* v3: nút/ô nhập không thừa hưởng font-variant-numeric từ body (preflight v4 dùng `font: inherit`) */
+button, input, select, optgroup, textarea, ::file-selector-button { font-variant-numeric: normal; }
+/* v3: <option> giữ đệm mặc định của trình duyệt (preflight v4 đặt padding:0 cho mọi phần tử) */
+option { padding: 1px 2px; }
+/* v3: vòng focus `ring` mặc định xanh 50% */
+*, ::before, ::after { --tw-ring-color: rgb(59 130 246 / 0.5); }
+
+@import "tailwindcss/utilities.css";
+
+@import "./spa-v3-colors.css";
+
+@theme {
+  /* Xóa thang phông mặc định của Tailwind: nó phát `--font-mono` ở :root và đè biến cùng tên của theme.css (JetBrains Mono).
+   * `font-mono` được định nghĩa lại bên dưới bằng giá trị của Tailwind v3, đúng như hành vi cũ. */
+  --font-*: initial;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+
+  /* Giữ giá trị của Tailwind v3 (v4 đổi tên thang đo: shadow-sm→xs, rounded-sm→xs, blur-sm→xs) */
+  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --radius-sm: 0.125rem;
+  --blur-sm: 4px;
+}
+
+/* darkMode: "class" như cấu hình CDN cũ (theme.js đặt class "dark" trên <html>) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@utility font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+@utility font-serif { font-family: ui-serif, Georgia, Cambria, "Times New Roman", Times, serif; }
+
+/* v3: outline-none giữ viền trong suốt (hiện được ở chế độ tương phản cao của Windows); v4 đổi thành outline-style:none.
+ * Quy tắc thường đặt SAU utilities nên luôn thắng bản dựng sẵn của v4. */
+.outline-none { outline: 2px solid transparent; outline-offset: 2px; }

@@ -1225,6 +1225,8 @@
         <a href="#/exams" class="btn btn-primary btn-lg flex-none">Làm đề thi thử<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
       </div>
     </section>`;
+    // P7·M1: bảng "Hôm nay" / onboarding (today.js, nạp lười). Người mới đã bỏ qua onboarding thì không nạp gì.
+    if (needsTodayModule()) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"]);
   }
 
   /* =====================================================================
@@ -1249,7 +1251,7 @@
       .join("");
 
     const row = (label, id, content) => `<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-      <span class="w-20 flex-none text-xs font-extrabold uppercase tracking-wider text-slate-400">${label}</span>
+      <span class="w-20 flex-none text-xs font-extrabold uppercase tracking-wider text-slate-500">${label}</span>
       <div id="${id}" class="flex flex-wrap gap-2">${content}</div></div>`;
 
     const gradeChipsHtml = () =>
@@ -1871,7 +1873,7 @@
                 <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${subj ? subj.badge : "bg-indigo-100 text-indigo-700"}"><i class="fa-solid ${subj ? subj.icon : "fa-shapes"}" aria-hidden="true"></i>${subj ? subj.label : "Tổng hợp"}</span>
                 <span class="text-xs font-bold uppercase tracking-wide ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề minh họa" : "Đề thi thử"}</span>
               </div>
-              <h3 class="mt-3 text-lg font-bold leading-snug text-slate-900">${esc(e.title)}</h3>
+              <h2 class="mt-3 text-lg font-bold leading-snug text-slate-900">${esc(e.title)}</h2>
               <p class="mt-2 flex items-center gap-4 text-sm text-slate-500"><span><i class="fa-regular fa-clipboard mr-1" aria-hidden="true"></i>${qs.length} câu</span><span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${e.defaultTimeMinutes} phút</span></p>
               <div class="mt-3 flex flex-wrap gap-1.5">${counts}</div>
               <div class="mt-5 flex items-center justify-between gap-3 pt-1">
@@ -2338,7 +2340,7 @@
             <p class="text-xs text-slate-500">${isExam ? "Đề thi" : "Luyện tập"} · ${fmtDate(a.createdAt)} · ${a.correct}/${a.total} câu đúng</p>
             <div class="mt-2 flex items-center gap-2"><div class="h-1.5 w-40 max-w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ${a.accuracy >= 80 ? "bg-emerald-500" : a.accuracy >= 50 ? "bg-amber-500" : "bg-rose-500"}" style="width:${a.accuracy}%"></div></div><span class="text-xs font-semibold text-slate-600">${fmtPercent(a.accuracy)}</span></div>
           </div>
-          <p class="text-2xl font-extrabold ${scoreTone(a.score)}">${fmtScore(a.score)}<span class="text-sm font-semibold text-slate-400">/10</span></p>
+          <p class="text-2xl font-extrabold ${scoreTone(a.score)}">${fmtScore(a.score)}<span class="text-sm font-semibold text-slate-500">/10</span></p>
           <div class="flex gap-1.5"><a href="#/result/${a.id}" class="btn btn-secondary btn-sm">Xem lại</a>${again}</div>
         </li>`;
       })
@@ -2347,7 +2349,7 @@
     view.innerHTML = `
     <section class="mx-auto max-w-4xl px-4 pt-10">
       <div class="flex flex-wrap items-end justify-between gap-3"><div><h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Lịch sử làm bài</h1><p class="mt-1.5 text-slate-600">${list.length} lượt làm gần đây của bạn.</p></div>
-        <button type="button" class="btn btn-ghost btn-sm text-rose-600 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button></div>
+        <button type="button" class="btn btn-ghost btn-sm text-rose-700 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button></div>
       <div class="mt-6">${banner}</div>
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         ${stat("Lượt làm", list.length, "fa-list-check")}${stat("Điểm trung bình", fmtScore(avg("score")), "fa-chart-line")}${stat("Chính xác TB", fmtPercent(avg("accuracy")), "fa-bullseye")}${stat("Điểm cao nhất", fmtScore(best), "fa-trophy")}
@@ -2415,7 +2417,7 @@
   function openAiChat(qid) {
     const q = bankById.get(qid);
     if (!q) return;
-    const a = ctx.answers[qid];
+    const a = ctx.answers[qid] ?? (window.LabP7 && window.LabP7.aiHint ? window.LabP7.aiHint.take(qid) : undefined); // P8: từ Sổ tay không có phiên làm bài
     chat = {
       history: [],
       busy: false,
@@ -2530,6 +2532,76 @@
   /* =====================================================================
    * Router
    * ===================================================================== */
+  // P7·M2.2: đề tự tạo (labluyen_custom_exams_<uid>, do builder.js ghi) được đăng ký vào examById để luồng làm đề / xuất đề /
+  // làm lại đề hiện có dùng lại nguyên vẹn. Chỉ nhận ID câu có trong ngân hàng; dữ liệu lạ bị bỏ qua.
+  function registerCustomExams() {
+    try {
+      const uid = Auth.user ? Auth.user.uid : "guest";
+      const raw = JSON.parse(localStorage.getItem(`labluyen_custom_exams_${uid}`) || "null");
+      (raw && Array.isArray(raw.items) ? raw.items : []).forEach((e) => {
+        if (!e || typeof e.examId !== "string" || !/^custom_[\w-]{1,60}$/.test(e.examId) || !Array.isArray(e.questions)) return;
+        const questions = e.questions.filter((id) => typeof id === "string" && bankById.has(id)).slice(0, 200);
+        if (!questions.length) return;
+        examById.set(e.examId, {
+          examId: e.examId, title: String(e.title || "Đề của tôi").slice(0, 120), defaultTimeMinutes: Math.min(300, Math.max(1, Number(e.minutes) || 45)),
+          kind: "mock", examCategory: "subject", subject: SUBJECTS[e.subject] ? e.subject : "Math", questions, custom: true,
+        });
+      });
+    } catch { /* dữ liệu hỏng: bỏ qua */ }
+  }
+
+  /* =====================================================================
+   * P7: nạp lười mô-đun (mỗi route một tệp). Thêm route mới = thêm tên vào LAZY + navKey + titles.
+   * ===================================================================== */
+  const LAZY = { mistakes: ["p7.js", "mistakes.js"], flashcards: ["p7.js", "cards.js"], plan: ["p7.js", "plan.js"], builder: ["p7.js", "builder.js"], "exam-share": ["p7.js", "builder.js"],
+    // P8·B: các tệp từng nạp đồng bộ, nay nạp theo route
+    "ai-quiz": ["features.js"], review: ["features.js"], stats: ["features.js"], live: ["live.js"], about: ["about.js"], privacy: ["p7.js", "privacy.js"], profile: ["game-ui.js"] };
+  const lazyCache = {};
+  const loadAsset = (src) =>
+    lazyCache[src] ||
+    (lazyCache[src] = new Promise((resolve, reject) => {
+      const css = src.endsWith(".css");
+      const el = document.createElement(css ? "link" : "script");
+      if (css) { el.rel = "stylesheet"; el.href = src; } else el.src = src;
+      el.onload = () => resolve();
+      el.onerror = () => { delete lazyCache[src]; el.remove(); reject(new Error(src)); };
+      document.head.appendChild(el);
+      if (css) setTimeout(resolve, 3000); // không chờ CSS quá 3 giây
+    }));
+  const loadModules = async (list) => {
+    if (list.includes("p7.js")) await loadAsset("p7.css");
+    for (const f of list) await loadAsset(f); // tuần tự: p7.js phải chạy trước các mô-đun dùng nó
+  };
+  // Gọi LabFeatures[name]() (nạp mô-đun nếu chưa có); lỗi nạp không làm hỏng trang.
+  const callHook = (name, mods) => {
+    const run = () => { const f = window.LabFeatures && window.LabFeatures[name]; if (typeof f === "function") f(); };
+    loadModules(mods).then(run).catch(() => {}); // đã nạp rồi thì loadModules trả về ngay
+  };
+  // Trang chủ chỉ nạp today.js khi có dấu vết học, hoặc người dùng chưa bỏ qua onboarding.
+  function needsTodayModule() {
+    try {
+      const uid = Auth.user ? Auth.user.uid : "guest";
+      if (Store.list().length) return true;
+      if (JSON.parse(localStorage.getItem(`labluyen_game_${uid}`) || "{}").xp > 0) return true;
+      return !localStorage.getItem(`labluyen_profile_${uid}`);
+    } catch {
+      return false;
+    }
+  }
+  function lazyRoute(name, rest, params) {
+    const f = window.LabFeatures && window.LabFeatures[name];
+    if (f) return f(rest, params);
+    view.innerHTML = '<section class="mx-auto max-w-3xl px-4 pt-16" aria-busy="true"><p class="text-center text-slate-500" role="status">Đang tải…</p></section>';
+    loadModules(LAZY[name])
+      .then(() => {
+        const now = (location.hash || "#/").replace(/^#\/?/, "").split(/[/?]/)[0];
+        if (now !== name) return; // người dùng đã chuyển trang trong lúc chờ
+        if (window.LabFeatures && window.LabFeatures[name]) window.LabFeatures[name](rest, params);
+        else renderNotFound();
+      })
+      .catch(() => renderNotFound("Không tải được mô-đun này. Hãy kiểm tra kết nối mạng rồi thử lại."));
+  }
+
   function route() {
     // Rời trang luyện tập mà chưa kết thúc → ghi nhận bỏ dở (bài thi có thể được mở lại nên không đóng ở đây).
     if (ctx.mode === "practice") Track.end(ctx, "abandon");
@@ -2540,14 +2612,14 @@
     const params = new URLSearchParams(queryPart);
     const [name, ...rest] = parts;
     ddSel = null;
-    const navKey = { "": "home", bank: "bank", practice: "bank", exams: "exams", take: "exams", result: "history", history: "history", "ai-quiz": "ai", review: "review", "stats": "stats", live: "live", about: "about", profile: "" }[name] || "";
+    const navKey = { "": "home", bank: "bank", practice: "bank", exams: "exams", take: "exams", result: "history", history: "history", "ai-quiz": "ai", review: "review", "stats": "stats", live: "live", about: "about", privacy: "about", profile: "", mistakes: "mistakes", flashcards: "flashcards", plan: "plan", builder: "builder", "exam-share": "exams" }[name] || "";
 
     document.body.dataset.view = name || "home";
     $$("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === navKey));
     $("#mobile-menu").classList.add("hidden");
     $("#menu-toggle").setAttribute("aria-expanded", "false");
 
-    const titles = { "": "LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", profile: "Thành tích – LabLuyen" };
+    const titles = { "": "LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", privacy: "Quyền riêng tư & dữ liệu – LabLuyen", profile: "Thành tích – LabLuyen", mistakes: "Sổ tay lỗi sai – LabLuyen", flashcards: "Thẻ ghi nhớ – LabLuyen", plan: "Kế hoạch học – LabLuyen", builder: "Trình tạo đề – LabLuyen", "exam-share": "Đề được chia sẻ – LabLuyen" };
     document.title = titles[name] || titles[""];
     if (name !== "take" && name !== "practice" && name !== "result") ctx = { mode: "none", answers: {}, checked: {}, list: [] };
 
@@ -2559,8 +2631,10 @@
       case "take": renderTake(); break;
       case "result": renderResult(rest[0]); break;
       case "history": renderHistory(); break;
-      case "ai-quiz": case "review": case "stats": case "live": case "about": case "profile":
+      case "ai-quiz": case "review": case "stats": case "live": case "about": case "privacy": case "profile":
+      case "mistakes": case "flashcards": case "plan": case "builder": case "exam-share":
         if (window.LabFeatures?.[name]) window.LabFeatures[name](rest, params);
+        else if (LAZY[name]) lazyRoute(name, rest, params);
         else renderNotFound();
         break;
       default: renderNotFound();
@@ -2893,6 +2967,7 @@
   window.LabApp = {
     $, $$, view, esc, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
     subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
+    examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };
   window.dispatchEvent(new Event("labapp:ready"));
 
@@ -2901,10 +2976,12 @@
    * ===================================================================== */
   renderAuthArea();
   Auth.onChange(() => {
+    registerCustomExams();
     renderAuthArea();
     const name = (location.hash || "#/").replace(/^#\/?/, "").split("/")[0];
     if (name === "history" || name === "exams") route();
   });
   Auth.init();
+  registerCustomExams();
   route();
 })();

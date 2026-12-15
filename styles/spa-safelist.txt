@@ -1,0 +1,1 @@
+# Class Tailwind chỉ xuất hiện lúc chạy (nối chuỗi) mà quét nguồn không thấy. Mỗi dòng một class; dòng bắt đầu bằng # là chú thích.

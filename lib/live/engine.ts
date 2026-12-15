@@ -2,6 +2,21 @@ import { Redis } from '@upstash/redis'
 import { Ratelimit } from '@upstash/ratelimit'
 import { z } from 'zod'
 import { HttpError } from '@/lib/quiz/errors'
+import {
+  carriedStreak,
+  leastPopulatedTeam,
+  nextReaction,
+  normalizeTeams,
+  pickHidden,
+  POWERUPS,
+  REACTION_EMOJIS,
+  scoreAnswer,
+  tallyReactions,
+  teamBoard,
+  versionToken,
+  type Powerup,
+  type ReactState,
+} from '@/lib/live/scoring'
 
 export const ROOM_TTL_SEC = 6 * 60 * 60
 const ANSWER_GRACE_MS = 1200
@@ -22,13 +37,30 @@ interface Meta {
   qIndex: number
   qStartedAt: number
   createdAt: number
+  /** P7·M5: tùy chọn bật khi tạo phòng. Phòng cũ (không có trường này) = mọi thứ tắt. */
+  options?: RoomOptions
+}
+
+/** Tùy chọn Live nâng cao — tất cả opt-in; mặc định giữ nguyên hành vi cũ. */
+export interface RoomOptions {
+  /** 0 = tắt; 2..4 = số đội. */
+  teams: number
+  powerups: boolean
+  reactions: boolean
+}
+const DEFAULT_OPTIONS: RoomOptions = { teams: 0, powerups: false, reactions: false }
+const optionsOf = (meta: Meta): RoomOptions => {
+  const o = { ...DEFAULT_OPTIONS, ...(meta.options ?? {}) }
+  return { teams: normalizeTeams(o.teams), powerups: !!o.powerups, reactions: !!o.reactions }
 }
 
 interface StoredQuestion {
   text: string
-  options: Record<Choice, string>
+  /** Câu trắc nghiệm có A–D; câu Đúng/Sai (judge) chỉ có A=Đúng, B=Sai. */
+  options: Partial<Record<Choice, string>>
   correct: Choice
   explanation: string
+  kind?: 'choice' | 'judge'
 }
 
 interface Player {
@@ -42,6 +74,10 @@ interface Player {
   lastChoice: Choice | null
   lastPts: number
   lastCorrect: boolean
+  /** P7·M5: câu liền trước được Khiên giữ chuỗi. */
+  lastShielded?: boolean
+  /** P7·M5: đội (0-based) khi phòng bật chế độ đội. */
+  team?: number
 }
 
 interface StoredAnswer {
@@ -79,25 +115,56 @@ const keys = (code: string) => ({
   questions: `live:${code}:q`,
   players: `live:${code}:players`,
   answers: (i: number) => `live:${code}:a:${i}`,
+  /** Bộ đếm phiên bản: tăng ở mọi thay đổi quan trọng (client gửi ?v= để nhận { unchanged: true }). */
+  ver: `live:${code}:ver`,
+  /** Quyền trợ giúp đã dùng trong cả trận: field `${pid}:${kind}` → qIndex (hsetnx = nguyên tử, dùng đúng một lần). */
+  used: `live:${code}:used`,
+  /** Quyền trợ giúp đang có hiệu lực ở câu i: field `${pid}:${kind}` → 1 (hoặc danh sách đáp án bị ẩn với fifty). */
+  pu: (i: number) => `live:${code}:pu:${i}`,
+  /** Hàng đợi reactions (chỉ host đọc) và trạng thái giới hạn tần suất theo người chơi. */
+  react: `live:${code}:rx`,
+  reactState: `live:${code}:rxs`,
 })
 
-const questionSchema = z.object({
-  text: z.string().trim().min(1).max(600),
-  options: z.object({
-    A: z.string().trim().min(1).max(300),
-    B: z.string().trim().min(1).max(300),
-    C: z.string().trim().min(1).max(300),
-    D: z.string().trim().min(1).max(300),
-  }),
-  correct: z.enum(CHOICES),
-  explanation: z.string().trim().max(900).optional().default(''),
-})
+const optionText = z.string().trim().min(1).max(300)
+const questionSchema = z
+  .object({
+    text: z.string().trim().min(1).max(600),
+    // P7·M5: client cũ không gửi `kind` → 'choice' (đủ 4 phương án như trước).
+    kind: z.enum(['choice', 'judge']).default('choice'),
+    options: z.object({ A: optionText, B: optionText, C: optionText.optional(), D: optionText.optional() }),
+    correct: z.enum(CHOICES),
+    explanation: z.string().trim().max(900).optional().default(''),
+  })
+  .refine(
+    (q) =>
+      q.kind === 'judge'
+        ? q.options.C === undefined && q.options.D === undefined && (q.correct === 'A' || q.correct === 'B')
+        : q.options.C !== undefined && q.options.D !== undefined,
+    { message: 'Câu hỏi không hợp lệ.' },
+  )
+
+/** Tùy chọn mới đều có .default() để client cũ tạo phòng y như trước. */
+const roomOptionsSchema = z
+  .object({
+    teams: z
+      .number()
+      .int()
+      .min(0)
+      .max(4)
+      .refine((n) => n !== 1, { message: 'Chế độ đội cần từ 2 đến 4 đội.' })
+      .default(0),
+    powerups: z.boolean().default(false),
+    reactions: z.boolean().default(false),
+  })
+  .default({ teams: 0, powerups: false, reactions: false })
 
 export const createSchema = z.object({
   title: z.string().trim().min(1).max(80),
   subject: z.string().trim().max(40).default(''),
   timeSec: z.number().int().min(8).max(90),
   questions: z.array(questionSchema).min(1).max(40),
+  options: roomOptionsSchema,
 })
 
 const cleanName = (raw: string) =>
@@ -144,6 +211,7 @@ export async function createRoom(input: z.infer<typeof createSchema>) {
     qIndex: -1,
     qStartedAt: 0,
     createdAt: Date.now(),
+    options: { teams: normalizeTeams(input.options?.teams), powerups: !!input.options?.powerups, reactions: !!input.options?.reactions },
   })
 
   for (let attempt = 0; attempt < 8; attempt++) {
@@ -154,7 +222,8 @@ export async function createRoom(input: z.infer<typeof createSchema>) {
     const k = keys(code)
     const entries: Record<string, StoredQuestion> = {}
     input.questions.forEach((q, i) => {
-      entries[String(i)] = q
+      // Lưu gọn: câu trắc nghiệm giữ nguyên dạng cũ (không thêm trường), câu judge ghi rõ kind.
+      entries[String(i)] = q.kind === 'judge' ? ({ ...q, kind: 'judge' } as StoredQuestion) : ({ text: q.text, options: q.options, correct: q.correct, explanation: q.explanation } as StoredQuestion)
     })
     const pipe = redis.pipeline()
     pipe.hset(k.questions, entries)
@@ -165,15 +234,29 @@ export async function createRoom(input: z.infer<typeof createSchema>) {
   throw new HttpError(503, 'Không tạo được mã phòng. Vui lòng thử lại.')
 }
 
-export async function joinRoom(code: string, rawName: string, existingPid?: string) {
+/** Tăng bộ đếm phiên bản sau mỗi thay đổi quan trọng. Lỗi ở đây không được làm hỏng thao tác chính. */
+async function bump(code: string) {
+  try {
+    const k = keys(code)
+    const pipe = getRedis().pipeline()
+    pipe.incr(k.ver)
+    pipe.expire(k.ver, ROOM_TTL_SEC)
+    await pipe.exec()
+  } catch (error) {
+    console.error('[live] không tăng được phiên bản', error)
+  }
+}
+
+export async function joinRoom(code: string, rawName: string, existingPid?: string, requestedTeam?: number) {
   const redis = getRedis()
   const meta = await loadMeta(code)
   if (meta.phase === 'finished') throw new HttpError(409, 'Phòng này đã kết thúc.')
   const k = keys(code)
+  const teams = optionsOf(meta).teams
 
   if (existingPid) {
     const existing = await redis.hget<Player>(k.players, existingPid)
-    if (existing) return { pid: existingPid, name: existing.name }
+    if (existing) return { pid: existingPid, name: existing.name, ...(teams ? { team: existing.team ?? 0 } : {}) }
   }
 
   const name = cleanName(rawName)
@@ -199,11 +282,38 @@ export async function joinRoom(code: string, rawName: string, existingPid?: stri
     lastPts: 0,
     lastCorrect: false,
   }
+  if (teams) {
+    // Tự chọn đội hợp lệ thì dùng; nếu không thì tự cân bằng vào đội ít người nhất.
+    player.team =
+      typeof requestedTeam === 'number' && Number.isInteger(requestedTeam) && requestedTeam >= 0 && requestedTeam < teams
+        ? requestedTeam
+        : leastPopulatedTeam(teams, list.map((p) => p.team))
+  }
   const pipe = redis.pipeline()
   pipe.hset(k.players, { [pid]: player })
   pipe.expire(k.players, ROOM_TTL_SEC)
   await pipe.exec()
-  return { pid, name: finalName }
+  await bump(code)
+  return { pid, name: finalName, ...(teams ? { team: player.team } : {}) }
+}
+
+/** Đổi đội — chỉ ở sảnh chờ, chỉ khi phòng bật chế độ đội. */
+export async function setTeam(code: string, pid: string | undefined, team: number) {
+  if (!pid) throw new HttpError(400, 'Thiếu mã người chơi.')
+  const redis = getRedis()
+  const meta = await loadMeta(code)
+  const teams = optionsOf(meta).teams
+  if (!teams) throw new HttpError(409, 'Phòng này không bật chế độ đội.')
+  if (meta.phase !== 'lobby') throw new HttpError(409, 'Chỉ đổi đội được khi trận chưa bắt đầu.')
+  if (!Number.isInteger(team) || team < 0 || team >= teams) throw new HttpError(400, 'Đội không hợp lệ.')
+  const k = keys(code)
+  const player = await redis.hget<Player>(k.players, pid)
+  if (!player) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  if (player.team !== team) {
+    await redis.hset(k.players, { [pid]: { ...player, team } })
+    await bump(code)
+  }
+  return { ok: true, team }
 }
 
 export async function hostAction(code: string, hostToken: string | undefined, action: 'start' | 'next' | 'end') {
@@ -238,6 +348,7 @@ export async function hostAction(code: string, hostToken: string | undefined, ac
     }
   }
   await redis.set(k.meta, meta, { ex: ROOM_TTL_SEC })
+  await bump(code)
   return { ok: true }
 }
 
@@ -248,70 +359,203 @@ export async function submitAnswer(code: string, pid: string | undefined, choice
   const meta = await loadMeta(code)
   const k = keys(code)
   const now = Date.now()
+  const opts = optionsOf(meta)
 
   if (meta.phase !== 'question') throw new HttpError(409, 'Câu hỏi đã đóng.')
   const deadline = meta.qStartedAt + meta.timeSec * 1000
   if (now > deadline + ANSWER_GRACE_MS) throw new HttpError(409, 'Đã hết giờ cho câu này.')
 
-  const player = await redis.hget<Player>(k.players, pid)
+  const puFields = [`${pid}:double`, `${pid}:fifty`, `${pid}:shield`]
+  const [player, question, pu] = await Promise.all([
+    redis.hget<Player>(k.players, pid),
+    redis.hget<StoredQuestion>(k.questions, String(meta.qIndex)),
+    opts.powerups ? redis.hmget<Record<string, unknown>>(k.pu(meta.qIndex), ...puFields) : Promise.resolve(null),
+  ])
   if (!player) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  if (!question) throw new HttpError(500, 'Không tải được câu hỏi.')
+  // Kiểm tra TRƯỚC khi ghi nhận: câu Đúng/Sai chỉ có A, B; đáp án bị 50:50 loại thì không chọn được.
+  if (!Object.prototype.hasOwnProperty.call(question.options, choice)) throw new HttpError(400, 'Đáp án không hợp lệ.')
+  const hidden = pu?.[`${pid}:fifty`]
+  if (Array.isArray(hidden) && hidden.includes(choice)) throw new HttpError(400, 'Đáp án này đã bị loại bởi 50:50.')
 
   const ms = Math.max(0, Math.min(now - meta.qStartedAt, meta.timeSec * 1000))
   const first = await redis.hsetnx(k.answers(meta.qIndex), pid, { choice: choice as Choice, ms } satisfies StoredAnswer)
   if (!first) throw new HttpError(409, 'Bạn đã trả lời câu này rồi.')
   await redis.expire(k.answers(meta.qIndex), ROOM_TTL_SEC)
 
-  const question = await redis.hget<StoredQuestion>(k.questions, String(meta.qIndex))
-  if (!question) throw new HttpError(500, 'Không tải được câu hỏi.')
-
   const correct = question.correct === choice
-  const carriedStreak = player.lastCorrect && player.lastQ === meta.qIndex - 1 ? player.streak : 0
-  const speedPoints = Math.round(1000 * (1 - 0.5 * (ms / (meta.timeSec * 1000))))
-  const streakBonus = Math.min(carriedStreak, 5) * 50
-  const pts = correct ? speedPoints + streakBonus : 0
+  const carried = carriedStreak(player, meta.qIndex)
+  const result = scoreAnswer({
+    correct,
+    ms,
+    timeSec: meta.timeSec,
+    carried,
+    double: !!pu?.[`${pid}:double`],
+    shield: !!pu?.[`${pid}:shield`],
+  })
 
   const updated: Player = {
     ...player,
-    score: player.score + pts,
-    streak: correct ? carriedStreak + 1 : 0,
+    score: player.score + result.pts,
+    streak: result.streak,
     correct: player.correct + (correct ? 1 : 0),
     totalMs: player.totalMs + ms,
     lastQ: meta.qIndex,
     lastChoice: choice as Choice,
-    lastPts: pts,
+    lastPts: result.pts,
     lastCorrect: correct,
+    lastShielded: result.shielded,
   }
   await redis.hset(k.players, { [pid]: updated })
+  await bump(code)
+  return { ok: true }
+}
+
+/**
+ * Kích hoạt quyền trợ giúp cho CÂU HIỆN TẠI (trước khi trả lời). Máy chủ quyết định mọi thứ:
+ *  - mỗi người 1 lần/loại/trận (hsetnx nguyên tử trên `used`); gọi lại cho cùng câu là idempotent (không tốn thêm);
+ *  - fifty: máy chủ chọn 2 đáp án sai và chỉ trả riêng cho người đó (me.hidden), không lộ qua trạng thái chung;
+ *  - double/shield: được áp dụng khi chấm điểm ở submitAnswer.
+ */
+export async function usePowerup(code: string, pid: string | undefined, kind: string) {
+  if (!pid) throw new HttpError(400, 'Thiếu mã người chơi.')
+  if (!(POWERUPS as readonly string[]).includes(kind)) throw new HttpError(400, 'Quyền trợ giúp không hợp lệ.')
+  const power = kind as Powerup
+  const redis = getRedis()
+  const meta = await loadMeta(code)
+  if (!optionsOf(meta).powerups) throw new HttpError(409, 'Phòng này không bật quyền trợ giúp.')
+  const now = Date.now()
+  if (meta.phase !== 'question') throw new HttpError(409, 'Chỉ dùng được khi câu hỏi đang mở.')
+  if (now > meta.qStartedAt + meta.timeSec * 1000) throw new HttpError(409, 'Đã hết giờ cho câu này.')
+  const k = keys(code)
+  const q = meta.qIndex
+  const field = `${pid}:${power}`
+
+  const [player, answered, existing] = await Promise.all([
+    redis.hget<Player>(k.players, pid),
+    redis.hexists(k.answers(q), pid),
+    redis.hget<unknown>(k.pu(q), field),
+  ])
+  if (!player) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  if (existing != null) return { ok: true, already: true, ...(power === 'fifty' && Array.isArray(existing) ? { hidden: existing as string[] } : {}) }
+  if (answered) throw new HttpError(409, 'Bạn đã trả lời câu này nên không dùng được quyền trợ giúp nữa.')
+
+  let hiddenChoices: string[] | null = null
+  if (power === 'fifty') {
+    const question = await redis.hget<StoredQuestion>(k.questions, String(q))
+    if (!question) throw new HttpError(500, 'Không tải được câu hỏi.')
+    hiddenChoices = pickHidden(question.correct, Object.keys(question.options))
+    if (!hiddenChoices) throw new HttpError(409, 'Câu Đúng/Sai không dùng được 50:50.') // chưa tiêu quyền
+  }
+
+  const claimed = await redis.hsetnx(k.used, field, q)
+  if (!claimed) {
+    // Hai yêu cầu song song cho cùng câu: yêu cầu đến sau coi như đã xong (idempotent). Khác câu → đã dùng rồi.
+    const usedOn = await redis.hget<number>(k.used, field)
+    if (usedOn === q) {
+      const v = await redis.hget<unknown>(k.pu(q), field)
+      return { ok: true, already: true, ...(power === 'fifty' && Array.isArray(v) ? { hidden: v as string[] } : {}) }
+    }
+    throw new HttpError(409, 'Bạn đã dùng quyền trợ giúp này trong trận rồi.')
+  }
+  const pipe = redis.pipeline()
+  pipe.hset(k.pu(q), { [field]: hiddenChoices ?? 1 })
+  pipe.expire(k.pu(q), ROOM_TTL_SEC)
+  pipe.expire(k.used, ROOM_TTL_SEC)
+  await pipe.exec()
+  await bump(code)
+  return { ok: true, ...(hiddenChoices ? { hidden: hiddenChoices } : {}) }
+}
+
+/** Gửi cảm xúc nổi (4 emoji cố định, không có văn bản tự do). Giới hạn: 1 lần/1,5 giây, tối đa 10 lần mỗi câu. */
+export async function sendReaction(code: string, pid: string | undefined, emoji: string) {
+  if (!pid) throw new HttpError(400, 'Thiếu mã người chơi.')
+  if (!(REACTION_EMOJIS as readonly string[]).includes(emoji)) throw new HttpError(400, 'Cảm xúc không hợp lệ.')
+  const redis = getRedis()
+  const meta = await loadMeta(code)
+  if (!optionsOf(meta).reactions) throw new HttpError(409, 'Phòng này không bật cảm xúc.')
+  if (meta.phase !== 'question' && meta.phase !== 'reveal') throw new HttpError(409, 'Chưa gửi cảm xúc được lúc này.')
+  const k = keys(code)
+  const prev = await redis.hget<ReactState>(k.reactState, pid)
+  if (prev == null && !(await redis.hexists(k.players, pid))) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  const now = Date.now()
+  const d = nextReaction(prev, now, meta.qIndex)
+  if (!d.ok) throw new HttpError(429, d.reason === 'too-fast' ? 'Bạn gửi hơi nhanh, đợi một chút nhé.' : 'Bạn đã gửi đủ cảm xúc cho câu này.')
+  const pipe = redis.pipeline()
+  pipe.hset(k.reactState, { [pid]: d.state })
+  pipe.expire(k.reactState, ROOM_TTL_SEC)
+  pipe.rpush(k.react, { e: emoji, t: now })
+  pipe.ltrim(k.react, -200, -1)
+  pipe.expire(k.react, 600)
+  await pipe.exec()
   return { ok: true }
 }
 
 const rankPlayers = (entries: [string, Player][]) =>
   [...entries].sort(([, a], [, b]) => b.score - a.score || a.totalMs - b.totalMs || a.joinedAt - b.joinedAt)
 
-export async function getState(code: string, opts: { pid?: string; hostToken?: string }) {
+async function readReactions(code: string, since: number) {
+  const events = (await getRedis().lrange<{ e: string; t: number }>(keys(code).react, -100, -1)) ?? []
+  return tallyReactions(events, since)
+}
+
+export async function getState(code: string, opts: { pid?: string; hostToken?: string; v?: string; since?: number }) {
   const redis = getRedis()
-  const meta = await loadMeta(code)
   const k = keys(code)
   const now = Date.now()
+
+  let meta: Meta
+  let counter = 0
+  if (opts.v) {
+    // Một vòng mạng lấy cả meta lẫn bộ đếm; nếu không đổi thì trả {unchanged:true} rất nhỏ (không tải danh sách người chơi).
+    if (!/^\d{6}$/.test(code)) throw new HttpError(404, 'Mã phòng không hợp lệ.')
+    const [m, ver] = await redis.pipeline().get(k.meta).get(k.ver).exec<[Meta | null, number | null]>()
+    if (!m) throw new HttpError(404, 'Không tìm thấy phòng. Phòng có thể đã hết hạn.')
+    meta = m
+    counter = Number(ver) || 0
+    const deadline0 = meta.qStartedAt + meta.timeSec * 1000
+    const token0 = versionToken(counter, meta.phase, now, deadline0)
+    if (token0 === opts.v) {
+      const hostSide = !!opts.hostToken && opts.hostToken === meta.hostToken
+      const o = optionsOf(meta)
+      const extra = hostSide && o.reactions ? { reactions: await readReactions(code, opts.since ?? 0), reactionsAt: now } : {}
+      return { unchanged: true as const, serverNow: now, version: token0, ...extra }
+    }
+  } else {
+    meta = await loadMeta(code)
+  }
+  const options = optionsOf(meta)
   const isHost = !!opts.hostToken && opts.hostToken === meta.hostToken
   const inGame = meta.phase === 'question' || meta.phase === 'reveal'
+  const puFields = opts.pid ? [`${opts.pid}:double`, `${opts.pid}:fifty`, `${opts.pid}:shield`] : []
 
   const pipe = redis.pipeline()
-  pipe.hgetall(k.players)
+  pipe.hgetall(k.players) // 0
+  pipe.get(k.ver) // 1
   if (inGame) {
-    pipe.hgetall(k.answers(meta.qIndex))
-    pipe.hget(k.questions, String(meta.qIndex))
+    pipe.hgetall(k.answers(meta.qIndex)) // 2
+    pipe.hget(k.questions, String(meta.qIndex)) // 3
+  }
+  const wantPu = !!opts.pid && options.powerups
+  if (wantPu) {
+    pipe.hmget(k.used, ...puFields)
+    if (inGame) pipe.hmget(k.pu(meta.qIndex), ...puFields)
   }
   const results = await pipe.exec<unknown[]>()
+  let at = 2
   const players = (results[0] as Record<string, Player> | null) ?? {}
-  const answers = inGame ? ((results[1] as Record<string, StoredAnswer> | null) ?? {}) : {}
-  const question = inGame ? (results[2] as StoredQuestion | null) : null
+  counter = Number(results[1]) || 0
+  const answers = inGame ? ((results[at++] as Record<string, StoredAnswer> | null) ?? {}) : {}
+  const question = inGame ? (results[at++] as StoredQuestion | null) : null
+  const usedMap = wantPu ? (results[at++] as Record<string, unknown> | null) : null
+  const puMap = wantPu && inGame ? (results[at++] as Record<string, unknown> | null) : null
 
   const entries = Object.entries(players)
   const phase = effectivePhase(meta, Object.keys(answers).length, entries.length, now)
   const ranked = rankPlayers(entries)
   const rankOf = new Map(ranked.map(([id], i) => [id, i + 1]))
   const mePlayer = opts.pid ? players[opts.pid] : undefined
+  const deadline = meta.qStartedAt + meta.timeSec * 1000
 
   const base = {
     code: meta.code,
@@ -323,12 +567,16 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
     qIndex: meta.qIndex,
     serverNow: now,
     startedAt: meta.qStartedAt,
-    deadline: meta.qStartedAt + meta.timeSec * 1000,
+    deadline,
     playerCount: entries.length,
     answeredCount: Object.keys(answers).length,
+    version: versionToken(counter, meta.phase, now, deadline),
+    options,
   }
 
-  const lobbyNames = phase === 'lobby' ? entries.sort(([, a], [, b]) => a.joinedAt - b.joinedAt).map(([, p]) => p.name) : undefined
+  const lobbySorted = phase === 'lobby' ? [...entries].sort(([, a], [, b]) => a.joinedAt - b.joinedAt) : undefined
+  const lobbyNames = lobbySorted?.map(([, p]) => p.name)
+  const roster = lobbySorted && options.teams ? lobbySorted.map(([id, p]) => ({ name: p.name, team: p.team ?? 0, me: id === opts.pid })) : undefined
 
   const leaderboard = (phase === 'reveal' || phase === 'finished' ? ranked : [])
     .slice(0, phase === 'finished' ? 20 : 8)
@@ -339,12 +587,14 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
       streak: p.lastQ === meta.qIndex ? p.streak : 0,
       gained: p.lastQ === meta.qIndex ? p.lastPts : 0,
       me: id === opts.pid,
+      ...(options.teams ? { team: p.team ?? 0 } : {}),
     }))
 
   const showQuestion = question && (phase === 'question' || phase === 'reveal')
   const reveal = phase === 'reveal' && question
-  const counts: Record<Choice, number> = { A: 0, B: 0, C: 0, D: 0 }
-  if (reveal) Object.values(answers).forEach((a) => (counts[a.choice] += 1))
+  const counts: Partial<Record<Choice, number>> = {}
+  if (question) for (const key of Object.keys(question.options)) counts[key as Choice] = 0
+  if (reveal) Object.values(answers).forEach((a) => (counts[a.choice] = (counts[a.choice] ?? 0) + 1))
 
   const myAnswer = opts.pid ? answers[opts.pid] : undefined
   const me = mePlayer
@@ -359,21 +609,41 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
         gained: mePlayer.lastQ === meta.qIndex ? mePlayer.lastPts : 0,
         wasCorrect: mePlayer.lastQ === meta.qIndex ? mePlayer.lastCorrect : false,
         totalMs: mePlayer.totalMs,
+        ...(options.teams ? { team: mePlayer.team ?? 0 } : {}),
+        ...(options.powerups
+          ? {
+              shielded: mePlayer.lastQ === meta.qIndex ? !!mePlayer.lastShielded : false,
+              // Chỉ trả cho CHÍNH người chơi này (pid bí mật) — không có trong trạng thái chung/host.
+              used: {
+                double: usedMap?.[`${opts.pid}:double`] != null,
+                fifty: usedMap?.[`${opts.pid}:fifty`] != null,
+                shield: usedMap?.[`${opts.pid}:shield`] != null,
+              },
+              armed: { double: puMap?.[`${opts.pid}:double`] != null, shield: puMap?.[`${opts.pid}:shield`] != null },
+              hidden: phase === 'question' && Array.isArray(puMap?.[`${opts.pid}:fifty`]) ? (puMap?.[`${opts.pid}:fifty`] as string[]) : [],
+            }
+          : {}),
       }
     : null
+
+  const reactions = isHost && options.reactions ? { reactions: await readReactions(code, opts.since ?? 0), reactionsAt: now } : {}
 
   return {
     ...base,
     isHost,
     names: lobbyNames,
+    ...(roster ? { roster } : {}),
+    ...(options.teams ? { teamBoard: teamBoard(entries.map(([, p]) => ({ team: p.team, score: p.score })), options.teams) } : {}),
     leaderboard,
     question: showQuestion
       ? {
           text: question.text,
           options: question.options,
+          kind: question.kind ?? 'choice',
           ...(reveal ? { correct: question.correct, explanation: question.explanation, counts } : {}),
         }
       : null,
     me,
+    ...reactions,
   }
 }

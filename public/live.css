@@ -75,8 +75,9 @@ html.tab-hidden .ar-anim *, .ar-anim.is-offscreen * { animation-play-state: paus
 .ar-stepper li { flex: 1; display: flex; align-items: center; gap: .5rem; min-width: 0; font-size: .82rem; font-weight: 700; color: var(--muted); }
 .ar-stepper b { flex: none; display: flex; width: 1.7rem; height: 1.7rem; border-radius: 50%; align-items: center; justify-content: center; background: var(--surface-2); border: 2px solid var(--line); font-size: .78rem; }
 .ar-stepper li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ar-stepper b { color: var(--ink); }
 .ar-stepper li[aria-current="step"] { color: var(--ink); }
-.ar-stepper li[aria-current="step"] b, .ar-stepper li.is-done b { background: var(--brand); border-color: var(--brand); color: #fff; }
+.ar-stepper li[aria-current="step"] b, .ar-stepper li.is-done b { background: #4F46E5; border-color: #4F46E5; color: #fff; }
 @media (max-width: 520px) { .ar-stepper li:not([aria-current="step"]) span { display: none; } }
 .ar-stepbar { height: .35rem; border-radius: 999px; background: var(--line); overflow: hidden; margin-bottom: 1rem; }
 .ar-stepbar span { display: block; height: 100%; border-radius: inherit; background: var(--brand-grad); transition: width var(--dur-slow) var(--ease); }
@@ -327,3 +328,75 @@ html.tab-hidden .ar *, .ar .is-offscreen { animation-play-state: paused !importa
 @media (max-width: 400px) { .ar-wrap { padding-left: .75rem; padding-right: .75rem; } }
 /* Không phụ thuộc preflight của Tailwind (sẽ đổi ở P6): mọi khối Arena tự dùng border-box. */
 .ar, .ar *, .ar-wrap, .ar-wrap *, .ar-net { box-sizing: border-box; }
+
+/* =====================================================================
+ * P7·M5 — Live nâng cao: câu Đúng/Sai, quyền trợ giúp, đội, cảm xúc nổi. Tất cả opt-in khi tạo phòng.
+ * Màu đội có kèm TÊN đội (không chỉ truyền thông tin bằng màu).
+ * ===================================================================== */
+.ar { --t0: #38BDF8; --t1: #FB923C; --t2: #4ADE80; --t3: #C084FC; }
+
+/* Cấu hình host */
+.ar-adv { border: 1px solid var(--line); border-radius: 14px; padding: .4rem 1rem 1rem; margin: 1rem 0 0; min-width: 0; }
+.ar-adv legend { padding: 0 .4rem; }
+.ar-adv legend small { font-weight: 500; color: var(--muted); }
+.ar-check { display: flex; gap: .7rem; align-items: flex-start; min-height: 44px; padding: .6rem 0; cursor: pointer; color: var(--ink); }
+.ar-check input { flex: none; width: 1.3rem; height: 1.3rem; margin: .15rem 0 0; accent-color: var(--brand); }
+.ar-check input:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+.ar-check span { display: grid; gap: .15rem; }
+.ar-check small { font-size: .82rem; color: var(--muted); line-height: 1.45; }
+
+/* Câu Đúng/Sai: hai ô lớn, đáp án bị 50:50 loại */
+.ar-tiles.is-judge { grid-auto-rows: minmax(6rem, 1fr); }
+.ar--play.ar--question .ar-tiles.is-judge { height: auto; min-height: 12rem; grid-auto-rows: minmax(8rem, 1fr); }
+.ar-tile.is-out { opacity: .22; filter: grayscale(1); pointer-events: none; text-decoration: line-through; }
+
+/* Quyền trợ giúp */
+.ar-pus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin: .2rem 0 .7rem; }
+.ar-pu { display: grid; gap: .1rem; justify-items: center; min-height: 3.2rem; padding: .45rem .4rem; border: 2px solid rgba(255,255,255,.35); border-radius: 14px; background: rgba(255,255,255,.12); color: #fff; font: inherit; cursor: pointer; text-align: center; transition: transform var(--dur-fast) var(--ease), background-color var(--dur-base) var(--ease), border-color var(--dur-base) var(--ease); }
+.ar-pu b { font-size: .95rem; }
+.ar-pu small { font-size: .72rem; opacity: .85; }
+.ar-pu:hover:not(:disabled) { background: rgba(255,255,255,.22); }
+.ar-pu:active:not(:disabled) { transform: scale(.97); }
+.ar-pu:disabled { opacity: .55; cursor: not-allowed; }
+.ar-pu.is-armed { opacity: 1; border-color: #FACC15; background: rgba(250,204,21,.22); box-shadow: 0 0 0 2px rgba(250,204,21,.35); }
+.ar-pu.is-armed small { opacity: 1; font-weight: 800; }
+.ar-pu:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* Cảm xúc nổi: thanh nút (người chơi) + lớp bay lên (host) */
+.ar-rxbar { display: flex; justify-content: center; gap: .5rem; margin: .8rem 0 .2rem; }
+.ar-rxbar button { width: 3rem; height: 3rem; min-width: 44px; min-height: 44px; border: 2px solid rgba(255,255,255,.3); border-radius: 50%; background: rgba(255,255,255,.12); font-size: 1.4rem; line-height: 1; cursor: pointer; transition: transform var(--dur-fast) var(--ease), opacity var(--dur-base) var(--ease); }
+.ar-rxbar button:hover { background: rgba(255,255,255,.24); }
+.ar-rxbar button:active { transform: scale(.9); }
+.ar-rxbar button.is-cool { opacity: .45; }
+.ar-rxbar button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ar-rx { position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+.ar-rx-i { position: absolute; left: var(--x); bottom: -3rem; font-size: clamp(2rem, 5vw, 3.4rem); opacity: 0; animation: ar-rx-up 3.2s var(--ease) var(--d) forwards; will-change: transform, opacity; }
+.ar-rx-chip { position: absolute; right: 1rem; bottom: 1rem; padding: .5rem .9rem; border-radius: 999px; background: rgba(0,0,0,.55); color: #fff; font-size: 1.4rem; font-weight: 800; }
+@keyframes ar-rx-up { 0% { transform: translateY(0) scale(.6); opacity: 0; } 12% { opacity: 1; } 100% { transform: translateY(-75vh) scale(1.15) rotate(8deg); opacity: 0; } }
+
+/* Đội */
+.ar-teampick { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin: 1rem 0 .25rem; }
+.ar-teambtn { min-height: 44px; padding: .5rem 1.1rem; border: 3px solid transparent; border-radius: 999px; background: #fff; color: #1E1B4B; font: inherit; font-weight: 800; cursor: pointer; box-shadow: 0 .2rem 0 rgba(0,0,0,.2); border-left: .7rem solid var(--tc, #fff); }
+.ar-teambtn:nth-child(1) { --tc: var(--t0); } .ar-teambtn:nth-child(2) { --tc: var(--t1); } .ar-teambtn:nth-child(3) { --tc: var(--t2); } .ar-teambtn:nth-child(4) { --tc: var(--t3); }
+.ar-teambtn[aria-checked="true"] { border-color: #FACC15; background: #FEF9C3; }
+.ar-teambtn[aria-checked="true"]::before { content: "✓ "; }
+.ar-teambtn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.ar-roster-teams { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: .8rem; margin-top: 1rem; width: 100%; }
+.ar-team-col { padding: .7rem .8rem; border-radius: 16px; background: rgba(255,255,255,.1); border-top: .35rem solid var(--tc, #fff); min-width: 0; }
+.ar-team-col[data-team="0"] { --tc: var(--t0); } .ar-team-col[data-team="1"] { --tc: var(--t1); } .ar-team-col[data-team="2"] { --tc: var(--t2); } .ar-team-col[data-team="3"] { --tc: var(--t3); }
+.ar-team-col h3 { margin: 0; font-size: 1rem; font-weight: 800; color: #fff; }
+.ar-team-col h3 small { opacity: .8; font-weight: 600; }
+.ar-team-col .ar-bubbles { margin-top: .5rem; min-height: 0; }
+.ar-team-tag { display: inline-block; margin-left: .35rem; padding: .05rem .5rem; border-radius: 999px; background: var(--tc, #E2E8F0); color: #0F172A; font-size: .7rem; font-weight: 800; vertical-align: middle; }
+.ar-team-tag[data-team="0"] { --tc: var(--t0); } .ar-team-tag[data-team="1"] { --tc: var(--t1); } .ar-team-tag[data-team="2"] { --tc: var(--t2); } .ar-team-tag[data-team="3"] { --tc: var(--t3); }
+.ar-team-sub { display: block; font-weight: 600; color: var(--muted); font-size: .75rem; }
+.ar-team-row { border-left: .45rem solid var(--tc, transparent); }
+.ar-team-row[data-team="0"] { --tc: var(--t0); } .ar-team-row[data-team="1"] { --tc: var(--t1); } .ar-team-row[data-team="2"] { --tc: var(--t2); } .ar-team-row[data-team="3"] { --tc: var(--t3); }
+.ar-teams-panel { margin-bottom: 1rem; }
+.ar-teams-panel .ar-hint { margin-top: .6rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ar-rx-i { animation: none; opacity: 0; }
+  .ar-pu, .ar-rxbar button { transition: none; }
+}
+@media (max-width: 380px) { .ar-pu small { display: none; } .ar-pus { gap: .35rem; } }

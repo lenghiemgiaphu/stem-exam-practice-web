@@ -104,5 +104,13 @@ const Auth = (() => {
     resetPassword,
     signOut,
     errorMessage,
+    /** P7·M6: Firebase ID token của người đang đăng nhập (null nếu khách/lỗi) để máy chủ xác minh danh tính. */
+    async getIdToken() {
+      try {
+        return auth && auth.currentUser ? await auth.currentUser.getIdToken() : null;
+      } catch (_) {
+        return null;
+      }
+    },
   };
 })();

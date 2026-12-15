@@ -79,5 +79,5 @@
   }
 
   window.LabFeatures = Object.assign(window.LabFeatures || {}, { about: renderAbout });
-  if ((location.hash || "").startsWith("#/about")) App.route();
+  // Nạp lười (P8): router (LAZY trong app.js) tự gọi mô-đun sau khi nạp xong.
 })();

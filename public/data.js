@@ -18,8 +18,8 @@ const SUBJECTS = {
     icon: "fa-atom",
     badge: "bg-sky-100 text-sky-700",
     soft: "bg-sky-50 text-sky-700 ring-sky-200",
-    solid: "bg-sky-600 text-white",
-    text: "text-sky-600",
+    solid: "bg-sky-700 text-white",
+    text: "text-sky-700",
     bar: "bg-sky-500",
   },
   Chemistry: {

@@ -222,6 +222,15 @@
     syncFocus();
   }
 
+  /** Câu đang xem trong đề thi: ưu tiên `.is-current` do app đặt; chưa cuộn lần nào thì app chưa đặt nên lấy thẻ câu hỏi đầu tiên còn nằm dưới thanh đầu trang. */
+  function currentQid() {
+    const mark = $("[data-nav-q].is-current");
+    if (mark) return mark.dataset.navQ;
+    const top = (document.querySelector(".exam-header")?.getBoundingClientRect().bottom || 0) + 8;
+    const hit = $$('[id^="card-"]').find((c) => c.getBoundingClientRect().bottom > top);
+    return hit ? hit.id.slice(5) : $("[data-nav-q]")?.dataset.navQ;
+  }
+
   /* ---------- Phím tắt trong chế độ tập trung ---------- */
   document.addEventListener("keydown", (e) => {
     if (!body.classList.contains("fx-focus") || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
@@ -236,8 +245,9 @@
     if (key === "ArrowRight" || key === "ArrowLeft") {
       const dir = key === "ArrowRight" ? 1 : -1;
       if (v === "practice") return void click($(`[data-action="${dir > 0 ? "next-q" : "prev-q"}"]`));
-      const dots = $$("[data-nav-q]", $(".fx-dock") || view).filter((d) => d.offsetParent !== null || true);
-      const i = dots.findIndex((d) => d.classList.contains("is-current"));
+      const dots = $$("[data-nav-q]", $(".fx-dock") || view);
+      const now = currentQid();
+      const i = dots.findIndex((d) => d.dataset.navQ === now);
       return void click(dots[Math.max(0, Math.min(dots.length - 1, (i < 0 ? 0 : i) + dir))]);
     }
     if (/^[1-4]$/.test(key)) {
@@ -245,8 +255,8 @@
       let scope;
       if (v === "practice") scope = $("#practice-stage");
       else {
-        const cur = $$("[data-nav-q].is-current")[0];
-        scope = cur ? $(`#card-${CSS.escape(cur.dataset.navQ)}`) : null;
+        const cur = currentQid();
+        scope = cur ? $(`#card-${CSS.escape(cur)}`) : null;
       }
       const input = scope && $(`input[type="radio"][value="${k}"][name^="q_"]`, scope);
       if (input && !input.disabled) { input.click(); e.preventDefault(); }
@@ -343,7 +353,7 @@
   }
 
   /* ---------- Trang hồ sơ: vòng cấp độ chạy, lịch 12 tuần, huy hiệu theo nhóm ---------- */
-  const BADGE_INFO = { "Bước đầu tiên": ["fa-seedling", "learn"], "Khởi động": ["fa-fire", "streak"], "Một tuần bền bỉ": ["fa-fire-flame-curved", "streak"], "Thói quen thép": ["fa-medal", "streak"], "Chính xác 50": ["fa-bullseye", "learn"], "Cỗ máy kiến thức": ["fa-brain", "learn"], "Điểm tuyệt đối": ["fa-star", "learn"], "Chiến binh phòng thi": ["fa-file-pen", "learn"], "Tam giác khoa học": ["fa-atom", "learn"], "Bạn của AI": ["fa-wand-magic-sparkles", "learn"], "Nhà khoa học trẻ": ["fa-flask-vial", "learn"], "Bậc thầy": ["fa-crown", "learn"], "Lên sàn đấu": ["fa-gamepad", "live"], "Đứng trên bục": ["fa-trophy", "live"], "Quán quân": ["fa-chess-king", "live"], "Chuỗi bất bại": ["fa-bolt", "live"], "Cú đêm": ["fa-moon", "learn"], "Chim sớm": ["fa-sun", "learn"] };
+  const BADGE_INFO = { "Bước đầu tiên": ["fa-seedling", "learn"], "Khởi động": ["fa-fire", "streak"], "Một tuần bền bỉ": ["fa-fire-flame-curved", "streak"], "Thói quen thép": ["fa-medal", "streak"], "Chính xác 50": ["fa-bullseye", "learn"], "Cỗ máy kiến thức": ["fa-brain", "learn"], "Điểm tuyệt đối": ["fa-star", "learn"], "Chiến binh phòng thi": ["fa-file-pen", "learn"], "Tam giác khoa học": ["fa-atom", "learn"], "Bạn của AI": ["fa-wand-magic-sparkles", "learn"], "Nhà khoa học trẻ": ["fa-flask-vial", "learn"], "Bậc thầy": ["fa-crown", "learn"], "Lên sàn đấu": ["fa-gamepad", "live"], "Đứng trên bục": ["fa-trophy", "live"], "Quán quân": ["fa-chess-king", "live"], "Chuỗi bất bại": ["fa-bolt", "live"], "Cú đêm": ["fa-moon", "learn"], "Chim sớm": ["fa-sun", "learn"], "Nhiệm vụ đều đặn": ["fa-calendar-check", "learn"], "Dọn sạch sổ tay": ["fa-list-check", "learn"], "Người xây đề": ["fa-pen-to-square", "learn"], "Thợ ôn thẻ": ["fa-layer-group", "learn"] };
   const GROUPS = [["learn", "Học tập"], ["streak", "Chuỗi ngày"], ["live", "Đấu trực tiếp"]];
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function gameDays() {

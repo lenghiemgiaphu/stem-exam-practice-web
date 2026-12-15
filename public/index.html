@@ -21,27 +21,38 @@
   <meta name="description" content="LabLuyen - Nền tảng luyện thi THPT môn Toán học, Vật lí, Hóa học, Sinh học, Tiếng Anh: ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, chấm điểm thang 10 và gia sư AI." />
   <title>LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="icon-light-32x32.png" type="image/png" sizes="32x32" />
+  <link rel="apple-touch-icon" href="apple-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <!-- Canonical/OG dùng địa chỉ mặc định của dự án (khớp metadataBase trong app/layout.tsx). Đổi nếu dùng tên miền riêng. -->
+  <link rel="canonical" href="https://labluyen.vercel.app/index.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:site_name" content="LabLuyen" />
+  <meta property="og:title" content="LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT" />
+  <meta property="og:description" content="Ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, gia sư AI và đấu trắc nghiệm trực tiếp cho học sinh THPT." />
+  <meta property="og:url" content="https://labluyen.vercel.app/index.html" />
+  <meta property="og:image" content="https://labluyen.vercel.app/opengraph-image" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT" />
+  <meta name="twitter:description" content="Ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, gia sư AI và đấu trắc nghiệm trực tiếp." />
+  <meta name="twitter:image" content="https://labluyen.vercel.app/opengraph-image" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <!-- Font Awesome: subset tự lưu (fa.css ~10 KB gồm cả phông) thay cho all.min.css từ cdnjs (~100 KB CSS + ~120 KB phông). -->
+  <link rel="preload" href="fa/fa-solid.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="fa.css" />
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: "class",
-      theme: {
-        extend: {
-          fontFamily: { sans: ['"Plus Jakarta Sans"', "system-ui", "sans-serif"] },
-        },
-      },
-    };
-  </script>
+
   <!-- KaTeX: hiển thị công thức toán ($...$ và $$...$$). math.js nạp sau cùng để tự quét và theo dõi trang. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link id="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'" />
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="math.js"></script>
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme.css" />
@@ -50,13 +61,21 @@
   <link id="live-css" rel="stylesheet" href="live.css" media="print" onload="this.media='all'" />
   <!-- fx.css (P5A: luyện tập, làm đề, kết quả, thành tích, toast lên cấp): cũng nạp không chặn, chặn chỉ khi vào thẳng các route cần nó. -->
   <link id="fx-css" rel="stylesheet" href="fx.css" media="print" onload="this.media='all'" />
+  <!-- pages.css (P5B: thống kê, ôn tập, quiz AI + CSS in báo cáo): nạp không chặn. -->
+  <link id="pages-css" rel="stylesheet" href="pages.css" media="print" onload="this.media='all'" />
   <script>
     (function () {
       var h = location.hash;
       if (h.indexOf("#/live") === 0) document.getElementById("live-css").media = "all";
       if (/^#\/(practice|take|result|profile|history|review|ai-quiz)/.test(h)) document.getElementById("fx-css").media = "all";
+      if (/^#\/(stats|review|ai-quiz)/.test(h)) document.getElementById("pages-css").media = "all";
+      // KaTeX CSS chỉ cần khi trang có công thức: chặn hiển thị nếu vào thẳng các trang đó, còn lại nạp ngầm để không làm chậm lần vẽ đầu.
+      if (/^#\/(practice|take|result|bank|exams|review|ai-quiz|history)/.test(h)) document.getElementById("katex-css").media = "all";
     })();
   </script>
+  <!-- Tailwind 4 biên dịch sẵn (thay Tailwind Play CDN v3). Đứng CUỐI <head> và không dùng @layer: Play CDN cũng chèn <style> ở cuối <head>
+       (đã đo trên bản v3), nên utility thắng CSS tự viết khi cùng độ đặc hiệu. Build: pnpm build:spa-css -->
+  <link rel="stylesheet" href="tw.css" />
 </head>
 <body class="min-h-screen bg-slate-50 font-sans text-slate-800 antialiased" data-view="home">
   <a href="#view" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:shadow">Bỏ qua điều hướng</a>
@@ -80,8 +99,13 @@
           <button id="more-toggle" type="button" class="nav-link" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu">Thêm<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
           <div id="more-menu" class="more-menu hidden" role="menu" aria-label="Thêm mục điều hướng">
             <a href="#/review" data-nav="review" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-rotate" aria-hidden="true"></i>Ôn tập</a>
+            <a href="#/mistakes" data-nav="mistakes" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Sổ tay lỗi sai</a>
+            <a href="#/flashcards" data-nav="flashcards" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Thẻ ghi nhớ</a>
+            <a href="#/plan" data-nav="plan" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Kế hoạch học</a>
+            <a href="#/builder" data-nav="builder" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Trình tạo đề</a>
             <a href="#/history" data-nav="history" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Lịch sử</a>
             <a href="#/about" data-nav="about" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Giới thiệu</a>
+<a href="#/privacy" data-nav="about" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-lock" aria-hidden="true"></i>Quyền riêng tư</a>
           </div>
         </li>
       </ul>
@@ -105,12 +129,17 @@
         <li><a href="#/bank" data-nav="bank" class="nav-link block">Luyện tập</a></li>
         <li><a href="#/exams" data-nav="exams" class="nav-link block">Đề thi</a></li>
         <li><a href="#/review" data-nav="review" class="nav-link block">Ôn tập</a></li>
+        <li><a href="#/mistakes" data-nav="mistakes" class="nav-link block">Sổ tay lỗi sai</a></li>
+        <li><a href="#/flashcards" data-nav="flashcards" class="nav-link block">Thẻ ghi nhớ</a></li>
+        <li><a href="#/plan" data-nav="plan" class="nav-link block">Kế hoạch học</a></li>
+        <li><a href="#/builder" data-nav="builder" class="nav-link block">Trình tạo đề</a></li>
         <li><a href="#/ai-quiz" data-nav="ai" class="nav-link block">Quiz AI</a></li>
         <li><a href="#/live" data-nav="live" class="nav-link block">Đấu trực tiếp</a></li>
         <li><a href="#/stats" data-nav="stats" class="nav-link block">Thống kê</a></li>
         <li><a href="#/history" data-nav="history" class="nav-link block">Lịch sử</a></li>
         <li><a href="#/profile" data-nav="profile" class="nav-link block">Thành tích</a></li>
         <li><a href="#/about" data-nav="about" class="nav-link block">Giới thiệu</a></li>
+<li><a href="#/privacy" data-nav="about" class="nav-link block">Quyền riêng tư</a></li>
       </ul>
     </div>
   </header>
@@ -133,6 +162,7 @@
             <li><a href="#/ai-quiz" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Quiz AI</a></li>
             <li><a href="#/live" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Đấu trực tiếp</a></li>
             <li><a href="#/about" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Giới thiệu</a></li>
+<li><a href="#/privacy" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Quyền riêng tư &amp; dữ liệu</a></li>
           </ul>
         </nav>
         <button id="footer-theme" type="button" class="btn btn-secondary btn-sm" aria-label="Đổi giao diện sáng/tối"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span>Giao diện</span></button>
@@ -167,14 +197,13 @@
   <script src="data-math.js"></script>
   <script src="data-english.js"></script>
   <script src="app.js"></script>
-  <script src="export.js"></script>
-  <script src="features.js"></script>
+  <script src="boot.js"></script>
   <script src="game.js"></script>
-  <script src="live.js"></script>
-  <script src="about.js"></script>
   <script src="theme.js"></script>
   <script src="shell.js"></script>
   <!-- P4: hiệu ứng dùng chung (confetti, đếm số, âm thanh, chia sẻ). defer + luôn gọi qua window.LabFx?. nên không ảnh hưởng thứ tự nạp. -->
   <script defer src="fx.js"></script>
+  <!-- P6: service worker + banner cài đặt (defer, không chặn). -->
+  <script defer src="pwa.js"></script>
 </body>
 </html>

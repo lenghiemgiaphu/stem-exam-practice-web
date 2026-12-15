@@ -160,7 +160,13 @@
     el.onerror = () => { p5Loaded = false; };
     document.head.appendChild(el);
   }
-  const checkP5 = () => { if (P5_VIEWS.test(document.body.dataset.view || "")) loadP5(); };
+  // P7: study.js (⭐/ghi chú, liên kết sổ tay, nút Công cụ) — nạp lười ở luyện tập / làm đề / kết quả.
+  const P7_VIEWS = /^(practice|take|result|exams)$/;
+  const checkP7 = () => {
+    const A = window.LabApp;
+    if (P7_VIEWS.test(document.body.dataset.view || "") && A && A.loadModules) A.loadModules(["p7.js", "study.js"]).catch(() => {});
+  };
+  const checkP5 = () => { if (P5_VIEWS.test(document.body.dataset.view || "")) loadP5(); checkP7(); };
   new MutationObserver(checkP5).observe(document.body, { attributes: true, attributeFilter: ["data-view"] });
   checkP5();
 })();
