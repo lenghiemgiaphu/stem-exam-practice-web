@@ -47,7 +47,7 @@
 - **AI & Parsing:** Vercel AI SDK (`ai`), Google Gemini, JSZip (DOCX/PPTX), SSRF-hardened HTML extractor
 - **Backend & State:** Next.js Route Handlers, Upstash Redis (`@upstash/redis`, `@upstash/ratelimit`), Zod 4
 - **Auth & Storage:** Firebase Auth (Google & Email/Password), Browser `localStorage`, Supabase (optional analytics)
-- **Deployment:** Vercel, `pnpm`
+- **Deployment & Testing:** Vercel, `pnpm`, Node Test Runner, Playwright
 
 ---
 
@@ -91,10 +91,12 @@ For Firebase sign-in, add your public Firebase keys to `public/config.js` (never
 ### 3. Useful Scripts
 
 ```bash
-pnpm build            # Production build
-pnpm test             # Run unit & integration tests (node --test)
-pnpm typecheck        # Run TypeScript type checking
-pnpm audit:security   # Verify no server secrets leak to client files
+pnpm build               # Production build
+pnpm test                # Run unit & integration tests (node --test)
+pnpm typecheck           # Run TypeScript type checking
+pnpm validate:questions  # Validate question bank data
+pnpm audit:security      # Verify no server secrets leak to client files
+pnpm e2e                 # Run Playwright end-to-end tests
 ```
 
 ---
@@ -106,10 +108,13 @@ pnpm audit:security   # Verify no server secrets leak to client files
 │   ├── api/                 # Route handlers (generate-quiz, live, ai-explain, ai-plan, analytics, admin)
 │   └── admin/analytics/     # Protected analytics dashboard
 ├── lib/                     # Server logic: AI prompts, Live Redis engine, quiz parsers, SSRF-safe fetch, SM-2
-├── public/                  # Static SPA (index.html, question bank data, KaTeX, game/live/study modules)
+├── public/                  # Static SPA (index.html, question bank data, KaTeX, lazy-loaded game/live/study/privacy modules)
+├── content-drafts/          # Unreviewed AI-drafted questions awaiting teacher verification
 ├── supabase/migrations/     # SQL migrations (001–004) for optional learning analytics
-├── scripts/                 # Security audit & question bank build checks
-└── tests/                   # Automated test suite
+├── docs/                    # Setup, deployment, CSP, coverage, and content guides (Vietnamese)
+├── scripts/                 # Security audit, question validator, coverage report, and JS budget checks
+├── e2e/                     # Playwright end-to-end browser tests
+└── tests/                   # Unit & integration test suite
 ```
 
 ---
