@@ -2,7 +2,7 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
-export const firebaseConfig = {
+export const config = {
   apiKey: "AIzaSyANASc_31f6VwOBvTK9cnW6SU0acJEKDcE",
   authDomain: "labluyen.firebaseapp.com",
   projectId: "labluyen",
