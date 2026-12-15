@@ -1,12 +1,8 @@
-// Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
-import { getAnalytics } from "firebase/analytics";
-// TODO: Add SDKs for Firebase products that you want to use
-// https://firebase.google.com/docs/web/setup#available-libraries
+import { getAuth } from "firebase/auth";
+import { getAnalytics, isSupported } from "firebase/analytics";
 
-// Your web app's Firebase configuration
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
+export const firebaseConfig = {
   apiKey: "AIzaSyANASc_31f6VwOBvTK9cnW6SU0acJEKDcE",
   authDomain: "labluyen.firebaseapp.com",
   projectId: "labluyen",
@@ -16,6 +12,16 @@ const firebaseConfig = {
   measurementId: "G-BDBTHLB31W"
 };
 
-// Initialize Firebase
-const app = initializeApp(firebaseConfig);
-const analytics = getAnalytics(app);
+// Khởi tạo Firebase
+export const app = initializeApp(firebaseConfig);
+
+// Khởi tạo dịch vụ Đăng nhập (Authentication)
+export const auth = getAuth(app);
+
+// Khởi tạo Analytics an toàn (tránh lỗi trên môi trường server/trình duyệt chặn)
+export let analytics = null;
+if (typeof window !== "undefined") {
+  isSupported().then((yes) => {
+    if (yes) analytics = getAnalytics(app);
+  });
+}
