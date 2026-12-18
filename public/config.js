@@ -2,7 +2,8 @@ import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getAnalytics, isSupported } from "firebase/analytics";
 
-export const config = {
+// Đổi tên biến thành firebaseConfig để đồng bộ với hàm khởi tạo phía dưới
+export const firebaseConfig = {
   apiKey: "AIzaSyANASc_31f6VwOBvTK9cnW6SU0acJEKDcE",
   authDomain: "labluyen.firebaseapp.com",
   projectId: "labluyen",
