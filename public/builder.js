@@ -319,7 +319,7 @@
   function render(focus = true) {
     const body = W.step === 1 ? step1() : W.step === 2 ? step2() : W.step === 3 ? step3() : stepDone();
     const nav = W.step === 4 ? "" : `<div class="p7-actions"><button type="button" class="btn btn-secondary" data-b="prev" ${W.step === 1 ? "disabled" : ""}>Quay lại</button><button type="button" class="btn btn-primary" data-b="next">${W.step === 3 ? "Lưu đề" : "Tiếp tục"}</button></div>`;
-    App.view.innerHTML = `<section class="p7-page p7-builder" data-p7-builder>${crumbs("Trình tạo đề")}<h1 class="p7-h1">Trình tạo đề</h1><p class="p7-muted p7-lead">Tạo đề từ ngân hàng câu hỏi, xuất nhiều mã đề để in, hoặc chia sẻ bằng liên kết. Đề chỉ lưu trên thiết bị này.</p>
+    App.view.innerHTML = `<section class="p7-page p7-builder" data-p7-builder>${crumbs("Trình tạo đề")}<h1 class="p7-h1">Trình tạo đề</h1><p class="p7-muted p7-lead">Tạo đề từ ngân hàng câu hỏi, xuất nhiều mã đề để in, hoặc chia sẻ bằng liên kết. Đề lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
       ${W.step === 4 ? "" : stepper()}<form class="p7-card p7-bform" onsubmit="return false" novalidate>${body}<p id="p7b-err" class="p7-err" role="alert" hidden></p>${nav}</form></section>`;
     if (focus) document.getElementById("p7b-h")?.focus({ preventScroll: true });
   }
@@ -589,7 +589,7 @@
       <p class="p7-muted">${qs.length} câu · ${r.minutes} phút · ${esc(subjects.map((s) => (SUBJ[s] || {}).label || s).join(", "))} · ${esc(byType.map(([t, c]) => `${QT[t].label} ${c}`).join(" · "))}</p>
       ${r.dropped ? `<p class="p7-note-info">${r.dropped} mã câu không có trong ngân hàng của bạn nên đã được bỏ qua.</p>` : ""}
       <div class="p7-actions p7-left"><button type="button" class="btn btn-primary" data-b="share-start">${ICON.play}Làm đề này</button><button type="button" class="btn btn-secondary" data-b="share-save">Lưu vào đề của tôi</button></div>
-      <p class="p7-muted">Đề được lưu vào mục “Đề của tôi” trên thiết bị này. Bạn chỉ thấy câu hỏi từ ngân hàng LabLuyen; liên kết không chứa dữ liệu cá nhân.</p>
+      <p class="p7-muted">Đề được lưu vào mục “Đề của tôi” trên thiết bị này; tự đồng bộ khi đăng nhập. Bạn chỉ thấy câu hỏi từ ngân hàng LabLuyen; liên kết không chứa dữ liệu cá nhân.</p>
       <h2 class="p7-h3">Xem trước</h2><ol class="p7-preview-list">${qs.slice(0, 8).map((q) => `<li>${App.rich(stem(q, 120))}</li>`).join("")}</ol>${qs.length > 8 ? `<p class="p7-muted">…và ${qs.length - 8} câu nữa.</p>` : ""}</section>`;
     const panel = App.view.querySelector("[data-p7-share]");
     panel.addEventListener("click", (e) => {

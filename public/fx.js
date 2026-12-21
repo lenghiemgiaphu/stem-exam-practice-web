@@ -1,13 +1,22 @@
 /* LabFx — hiệu ứng dùng chung cho các trang (P4 Arena; P5 sẽ bổ sung phần quan sát DOM).
  * Nạp SAU about.js (đặt cuối index.html, defer). Mọi nơi gọi đều dùng window.LabFx?.… nên thiếu file này
- * thì giao diện vẫn chạy, chỉ mất hiệu ứng. Không phát âm thanh nào trước thao tác của người dùng. */
+ * thì giao diện vẫn chạy, chỉ mất hiệu ứng. Không phát âm thanh nào trước thao tác của người dùng.
+ * D1: công tắc Âm thanh / Pháo hoa lấy từ window.LabPrefs (labluyen_prefs.sound / .confetti, mặc định BẬT = hành vi cũ);
+ *     "giảm chuyển động" = tùy chọn người dùng HOẶC prefers-reduced-motion của hệ thống (LabPrefs.reducedMotion()). */
 (() => {
   const reduceMq = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
-  const reduced = () => reduceMq.matches;
+  const reduced = () => (window.LabPrefs && window.LabPrefs.reducedMotion ? window.LabPrefs.reducedMotion() : reduceMq.matches);
+  // Công tắc người dùng (mặc định bật). Thiếu LabPrefs → coi như bật.
+  const enabled = (k) => !(window.LabPrefs && window.LabPrefs.opt && window.LabPrefs.opt(k) === false);
+  // Hai màu đầu theo màu nhấn đang chọn (chàm mặc định = #4F46E5 / #7C3AED như cũ).
+  const confettiColors = () => {
+    const a = window.LabPrefs && window.LabPrefs.accentColors ? window.LabPrefs.accentColors() : null;
+    return [a ? a.brand : "#4F46E5", a ? a.brand2 : "#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#F43F5E"];
+  };
 
-  /* ---------- Confetti canvas: tự viết, tự dừng sau `duration` ms, tắt khi reduced-motion ---------- */
-  function confetti({ count = 140, duration = 4000, colors = ["#4F46E5", "#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#F43F5E"] } = {}) {
-    if (reduced() || !document.body) return () => {};
+  /* ---------- Confetti canvas: tự viết, tự dừng sau `duration` ms, tắt khi reduced-motion hoặc người dùng tắt pháo hoa ---------- */
+  function confetti({ count = 140, duration = 4000, colors = confettiColors() } = {}) {
+    if (reduced() || !enabled("confetti") || !document.body) return () => {};
     const c = document.createElement("canvas");
     c.setAttribute("aria-hidden", "true");
     c.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:90";
@@ -79,7 +88,7 @@
     el.__fxRaf = requestAnimationFrame(step);
   }
 
-  /* ---------- Âm thanh tự tổng hợp (không dùng tệp). Chỉ chạy khi AudioContext đang "running" ---------- */
+  /* ---------- Âm thanh tự tổng hợp (không dùng tệp). Chỉ chạy khi AudioContext đang "running" và người dùng không tắt âm thanh ---------- */
   let ctx = null;
   function unlock() {
     try {
@@ -119,7 +128,7 @@
   const sound = {
     unlock,
     play(name) {
-      if (!ctx || ctx.state !== "running" || !SOUNDS[name]) return;
+      if (!enabled("sound") || !ctx || ctx.state !== "running" || !SOUNDS[name]) return;
       try { SOUNDS[name](); } catch { /* ignore */ }
     },
   };

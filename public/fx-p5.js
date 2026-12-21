@@ -379,7 +379,7 @@
     }
     const sec = mk("section", "card fx-heat p-6", `<h2>Lịch chuỗi ngày · 12 tuần</h2><p>${active} ngày có học trong 12 tuần gần nhất.</p>
       <div class="fx-heat-scroll"><div class="fx-heat-grid" role="img" aria-label="Lịch học 12 tuần, ${active} ngày có học">${cells}</div></div>
-      <div class="fx-heat-key"><span><i class="on" aria-hidden="true"></i>Có học</span><span><i aria-hidden="true"></i>Chưa học</span><span>Mỗi cột là một tuần (T2 → CN). Trình duyệt chỉ lưu tối đa 60 ngày gần nhất.</span></div>`);
+      <div class="fx-heat-key"><span><i class="on" aria-hidden="true"></i>Có học</span><span><i aria-hidden="true"></i>Chưa học</span><span>Mỗi cột là một tuần (T2 → CN). Dữ liệu chỉ giữ tối đa 60 ngày gần nhất trên mỗi thiết bị (tự đồng bộ khi đăng nhập).</span></div>`);
     return sec;
   }
   function enhanceProfile() {

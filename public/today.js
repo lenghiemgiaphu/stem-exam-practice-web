@@ -357,7 +357,7 @@
     const card = document.createElement("section");
     card.className = "p7-card p7-profile-card";
     card.setAttribute("aria-labelledby", "p7-pers-t");
-    card.innerHTML = `<h2 id="p7-pers-t" class="p7-h2">Cá nhân hóa</h2><p class="p7-muted">Dùng để gợi ý ở trang “Hôm nay”, lọc mặc định ở Luyện tập và lập kế hoạch. Chỉ lưu trên thiết bị này.</p>
+    card.innerHTML = `<h2 id="p7-pers-t" class="p7-h2">Cá nhân hóa</h2><p class="p7-muted">Dùng để gợi ý ở trang “Hôm nay”, lọc mặc định ở Luyện tập và lập kế hoạch. Lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
       <form class="p7-form" id="p7-pers-form" novalidate>
         ${choiceGroup("radio", "grade", [[10, "Lớp 10"], [11, "Lớp 11"], [12, "Lớp 12"]], p.grade ? [String(p.grade)] : [], "Lớp")}
         ${choiceGroup("checkbox", "focus", Object.keys(SUBJ).map((k) => [k, SUBJ[k].label]), p.focusSubjects, "Môn trọng tâm")}
@@ -396,12 +396,12 @@
     sec.className = "p7-card p7-wipe";
     sec.setAttribute("aria-labelledby", "p7-wipe-t");
     sec.innerHTML = `<h2 id="p7-wipe-t" class="p7-h2">Dữ liệu trên thiết bị</h2>
-      <p class="p7-muted">Mọi tiến độ học của bạn (lịch sử, XP, sổ tay lỗi sai, thẻ ghi nhớ, kế hoạch, đề tự tạo…) được lưu <b>trên chính thiết bị này</b>. Xem chi tiết ở <a href="#/privacy">Quyền riêng tư &amp; dữ liệu</a>.</p>
+      <p class="p7-muted">Mọi tiến độ học của bạn (lịch sử, XP, sổ tay lỗi sai, thẻ ghi nhớ, kế hoạch, đề tự tạo…) được lưu <b>trên chính thiết bị này</b> và, khi bạn đăng nhập, được đồng bộ lên Firestore của tài khoản. Xem chi tiết ở <a href="#/privacy">Quyền riêng tư &amp; dữ liệu</a>.</p>
       <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="open" aria-expanded="false" aria-controls="p7-wipe-confirm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Xóa toàn bộ dữ liệu trên thiết bị</button></div>
       <div id="p7-wipe-confirm" class="p7-wipe-confirm hidden" role="group" aria-labelledby="p7-wipe-q">
         <p id="p7-wipe-q"><b>Bước 2/2 — Bạn chắc chắn chứ?</b></p>
         <ul class="p7-wipe-list"><li>Sẽ xóa vĩnh viễn <b data-p7w="count">0</b> mục dữ liệu LabLuyen trên trình duyệt này và <b>không thể khôi phục</b>.</li>
-          <li>Không ảnh hưởng dữ liệu của trang web khác, và <b>không</b> xóa dữ liệu đã gửi lên máy chủ (hiện chưa có chức năng xóa phía máy chủ).</li>
+          <li>Không ảnh hưởng dữ liệu của trang web khác. Nếu bạn đang đăng nhập, thao tác này còn xóa cả bản đồng bộ trên đám mây (Firestore) của tài khoản; khi ngoại tuyến, lệnh xóa được giữ lại và gửi khi có mạng.</li>
           <li>Tài khoản Google (nếu đang đăng nhập) vẫn đăng nhập; hãy đăng xuất riêng nếu cần.</li></ul>
         <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="backup"><i class="fa-solid fa-download" aria-hidden="true"></i>Tải bản sao lưu trước</button></div>
         <label class="p7-check"><input type="checkbox" data-p7w="ack"/> Tôi hiểu dữ liệu sẽ bị xóa vĩnh viễn.</label>

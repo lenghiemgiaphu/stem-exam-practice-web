@@ -1,0 +1,215 @@
+mutation CreateUser @auth(level: USER) {
+  user_insert(data: {
+    id_expr: "auth.uid",
+    username: "newuser",
+    email: "user@example.com"
+  })
+}
+
+mutation UpdateUser @auth(level: USER) {
+  user_update(key: {id_expr: "auth.uid"}, data: {
+    totalPoints: 100
+  })
+}
+
+mutation DeleteUser @auth(level: USER) {
+  user_delete(key: {id_expr: "auth.uid"})
+}
+
+query GetUser @auth(level: USER) {
+  user(key: {id_expr: "auth.uid"}) {
+    username
+    email
+    totalPoints
+  }
+}
+
+query ListUsers @auth(level: PUBLIC, insecureReason: "Public list of user profiles is required for leaderboards.") {
+  users {
+    username
+    totalPoints
+  }
+}
+
+mutation CreateSubject @auth(level: PUBLIC, insecureReason: "Subjects are metadata required for all users to browse.") {
+  subject_insert(data: {
+    name: "Mathematics",
+    description: "General math concepts"
+  })
+}
+
+mutation UpdateSubject @auth(level: PUBLIC, insecureReason: "Subjects are shared reference data.") {
+  subject_update(id: "00000000-0000-0000-0000-000000000000", data: {
+    description: "Updated description"
+  })
+}
+
+mutation DeleteSubject @auth(level: PUBLIC, insecureReason: "Public metadata management.") {
+  subject_delete(id: "00000000-0000-0000-0000-000000000000")
+}
+
+query GetSubject @auth(level: PUBLIC, insecureReason: "Publicly accessible.") {
+  subject(id: "00000000-0000-0000-0000-000000000000") {
+    name
+  }
+}
+
+query ListSubjects @auth(level: PUBLIC, insecureReason: "Publicly accessible.") {
+  subjects {
+    name
+  }
+}
+
+mutation CreateQuestion @auth(level: PUBLIC, insecureReason: "Questions are content for everyone.") {
+  question_insert(data: {
+    type: "Multiple Choice",
+    content: "What is 2+2?",
+    correctAnswer: "4",
+    difficulty: 1,
+    subject: {id: "00000000-0000-0000-0000-000000000000"}
+  })
+}
+
+mutation UpdateQuestion @auth(level: PUBLIC, insecureReason: "Content management.") {
+  question_update(id: "00000000-0000-0000-0000-000000000000", data: {
+    difficulty: 2
+  })
+}
+
+mutation DeleteQuestion @auth(level: PUBLIC, insecureReason: "Content management.") {
+  question_delete(id: "00000000-0000-0000-0000-000000000000")
+}
+
+query GetQuestion @auth(level: PUBLIC, insecureReason: "Publicly accessible.") {
+  question(id: "00000000-0000-0000-0000-000000000000") {
+    content
+  }
+}
+
+query ListQuestions @auth(level: PUBLIC, insecureReason: "Publicly accessible.") {
+  questions {
+    content
+  }
+}
+
+mutation CreateQuizSession @auth(level: USER) {
+  quizSession_insert(data: {
+    user: {id_expr: "auth.uid"},
+    score: 0,
+    durationSeconds: 0
+  })
+}
+
+mutation UpdateQuizSession @auth(level: USER) {
+  quizSession_update(id: "00000000-0000-0000-0000-000000000000", data: {
+    score: 10
+  })
+}
+
+mutation DeleteQuizSession @auth(level: USER) {
+  quizSession_delete(id: "00000000-0000-0000-0000-000000000000")
+}
+
+query GetQuizSession @auth(level: USER) {
+  quizSession(id: "00000000-0000-0000-0000-000000000000") {
+    score
+  }
+}
+
+query ListUserSessions @auth(level: USER) {
+  quizSessions(where: {userId: {eq_expr: "auth.uid"}}) {
+    score
+    timestamp
+  }
+}
+
+mutation CreateBattle @auth(level: USER) {
+  battle_insert(data: {
+    subject: {id: "00000000-0000-0000-0000-000000000000"},
+    status: "OPEN"
+  })
+}
+
+mutation UpdateBattle @auth(level: USER) {
+  battle_update(id: "00000000-0000-0000-0000-000000000000", data: {
+    status: "FINISHED"
+  })
+}
+
+mutation DeleteBattle @auth(level: USER) {
+  battle_delete(id: "00000000-0000-0000-0000-000000000000")
+}
+
+query GetBattle @auth(level: USER) {
+  battle(id: "00000000-0000-0000-0000-000000000000") {
+    status
+  }
+}
+
+query ListBattles @auth(level: USER) {
+  battles {
+    status
+    createdAt
+  }
+}
+
+mutation CreateQuizResult @auth(level: USER) {
+  quizResult_insert(data: {
+    user: {id_expr: "auth.uid"},
+    question: {id: "00000000-0000-0000-0000-000000000000"},
+    isCorrect: true,
+    timeTaken: 5
+  })
+}
+
+mutation UpdateQuizResult @auth(level: USER) {
+  quizResult_update(id: "00000000-0000-0000-0000-000000000000", data: {
+    timeTaken: 6
+  })
+}
+
+mutation DeleteQuizResult @auth(level: USER) {
+  quizResult_delete(id: "00000000-0000-0000-0000-000000000000")
+}
+
+query GetQuizResult @auth(level: USER) {
+  quizResult(id: "00000000-0000-0000-0000-000000000000") {
+    isCorrect
+  }
+}
+
+query ListQuizResults @auth(level: USER) {
+  quizResults(where: {userId: {eq_expr: "auth.uid"}}) {
+    isCorrect
+  }
+}
+
+mutation CreateBattleParticipant @auth(level: USER) {
+  battleParticipant_insert(data: {
+    battle: {id: "00000000-0000-0000-0000-000000000000"},
+    user: {id_expr: "auth.uid"},
+    score: 0
+  })
+}
+
+mutation UpdateBattleParticipant @auth(level: USER) {
+  battleParticipant_update(key: {battleId: "00000000-0000-0000-0000-000000000000", userId_expr: "auth.uid"}, data: {
+    score: 50
+  })
+}
+
+mutation DeleteBattleParticipant @auth(level: USER) {
+  battleParticipant_delete(key: {battleId: "00000000-0000-0000-0000-000000000000", userId_expr: "auth.uid"})
+}
+
+query GetBattleParticipant @auth(level: USER) {
+  battleParticipant(key: {battleId: "00000000-0000-0000-0000-000000000000", userId_expr: "auth.uid"}) {
+    score
+  }
+}
+
+query ListBattleParticipants @auth(level: USER) {
+  battleParticipants(where: {battleId: {eq: "00000000-0000-0000-0000-000000000000"}}) {
+    score
+  }
+}

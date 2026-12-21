@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { AppLink } from './app-link'
-import { ThemeToggle } from './theme-toggle'
+import { PersonalizeMenu } from './personalize-menu'
 
 const LINKS = [
   { href: '#tinh-nang', label: 'Tính năng' },
@@ -53,7 +53,7 @@ export function Navbar() {
           ))}
         </div>
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '.5rem' }}>
-          <ThemeToggle />
+          <PersonalizeMenu />
           <AppLink route="" className="ln-btn ln-btn-primary ln-nav-cta">
             Vào học ngay
           </AppLink>

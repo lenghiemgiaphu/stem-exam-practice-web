@@ -57,15 +57,35 @@ export default function Page() {
       <Navbar />
       <main id="noi-dung">
         <Hero />
-        <Marquee />
-        <Bento />
-        <Steps />
-        <Subjects />
-        <Arena />
-        <Audience />
-        <Gamification />
-        <Faq />
-        <CtaBand />
+        {/* Mỗi khối bọc bằng .ln-blk (display: contents → không đổi bố cục) + data-block để người dùng ẩn/hiện từ bảng "Giao diện & Cá nhân hóa".
+            Ẩn bằng CSS theo thuộc tính data-hide-landing trên <html> (đặt trước khi vẽ) nên không nháy, không lệch hydration. Hero luôn hiển thị. */}
+        <div className="ln-blk" data-block="landing.marquee">
+          <Marquee />
+        </div>
+        <div className="ln-blk" data-block="landing.bento">
+          <Bento />
+        </div>
+        <div className="ln-blk" data-block="landing.steps">
+          <Steps />
+        </div>
+        <div className="ln-blk" data-block="landing.subjects">
+          <Subjects />
+        </div>
+        <div className="ln-blk" data-block="landing.arena">
+          <Arena />
+        </div>
+        <div className="ln-blk" data-block="landing.audience">
+          <Audience />
+        </div>
+        <div className="ln-blk" data-block="landing.gamification">
+          <Gamification />
+        </div>
+        <div className="ln-blk" data-block="landing.faq">
+          <Faq />
+        </div>
+        <div className="ln-blk" data-block="landing.cta">
+          <CtaBand />
+        </div>
       </main>
       <Footer />
     </div>

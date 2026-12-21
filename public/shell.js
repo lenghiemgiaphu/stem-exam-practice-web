@@ -4,7 +4,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const reduceMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  // D1: tùy chọn "Giảm chuyển động" của người dùng HOẶC prefers-reduced-motion của hệ thống (LabPrefs.reducedMotion)
+  const reduced = () => (window.LabPrefs && window.LabPrefs.reducedMotion ? window.LabPrefs.reducedMotion() : reduceMq.matches);
   const uid = () => (typeof Auth !== "undefined" && Auth.user ? Auth.user.uid : "guest");
   const hashName = () => (location.hash || "#/").replace(/^#\/?/, "").split(/[/?]/)[0];
   const readJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -152,6 +154,18 @@
     syncFootTheme();
   }
 
+  // Thanh đáy: điền năm hiện tại (HTML đã có năm dự phòng) và nút "Lên đầu trang".
+  const footYear = $("#foot-year");
+  if (footYear) footYear.textContent = String(new Date().getFullYear());
+  const footTop = $("#foot-top");
+  if (footTop) {
+    footTop.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: reduced() ? "auto" : "smooth" });
+      const main = $("#view");
+      if (main) main.focus({ preventScroll: true }); // người dùng bàn phím không bị kẹt ở cuối trang
+    });
+  }
+
   /* =====================================================================
    * 5. Command palette Ctrl/⌘+K
    * ===================================================================== */
@@ -184,7 +198,9 @@
     { id: "a:plan", label: "Hôm nay làm gì?", sub: "Xem kế hoạch học", href: "#/plan", icon: "fa-calendar-check", extra: "ke hoach hom nay lam gi nhiem vu" },
     { id: "a:build", label: "Tạo đề mới", sub: "Trình tạo đề, nhiều mã đề", href: "#/builder", icon: "fa-pen-to-square", extra: "tao de moi ma de" },
     { id: "a:backup", label: "Sao lưu & khôi phục tiến độ", sub: "Trong trang Thành tích", href: "#/profile", icon: "fa-file-export", extra: "sao luu khoi phuc backup xuat nhap" },
+    { id: "a:look", label: "Giao diện & cá nhân hóa", sub: "Màu nhấn, cỡ chữ, bo góc, hiệu ứng, chân trang…", action: () => window.LabPrefs && window.LabPrefs.openPanel && window.LabPrefs.openPanel(), icon: "fa-circle-half-stroke", extra: "giao dien ca nhan hoa tuy chinh mau nhan accent co chu font bo goc mat do am thanh phao hoa confetti theme cai dat settings" },
     { id: "a:theme", label: "Đổi giao diện", sub: "Sáng → Tối → Theo hệ thống", action: () => window.LabTheme && window.LabTheme.cycle(), icon: "fa-circle-half-stroke", extra: "theme dark mode sang toi" },
+    { id: "a:layout", label: "Tùy chỉnh trang này", sub: "Ẩn/hiện khối trên trang hiện tại", action: () => window.LabLayout && window.LabLayout.open(), icon: "fa-pen-to-square", extra: "tuy chinh trang an hien khoi bo cuc chan trang footer customize layout" },
   ];
   // Một số chương trong chương trình có tên chung dùng khi học sinh gõ tìm.
   const ALIASES = [[/^Dao động/, "Dao động cơ"], [/^Sóng (cơ|dừng)|^Giao thoa sóng/, "Sóng cơ"], [/^Sóng điện từ/, "Điện từ"]];
@@ -392,7 +408,7 @@
   }
   function dismissToast(el, dx, instant) {
     if (!el || !el.isConnected) return;
-    if (instant || reduce.matches) { el.remove(); return; }
+    if (instant || reduced()) { el.remove(); return; }
     el.style.setProperty("--dx", `${dx || 0}px`);
     el.style.transform = ""; el.style.opacity = "";
     el.classList.add("is-leaving");

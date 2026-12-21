@@ -40,7 +40,7 @@
     get: (id) => QuizStore.list().find((q) => q.id === id),
     add(quiz) {
       const list = [quiz, ...QuizStore.list()].slice(0, 20);
-      if (!write(QuizStore.key(), list)) throw new Error("Bộ nhớ trình duyệt đã đầy. Hãy xóa bớt quiz cũ.");
+      if (!write(QuizStore.key(), list)) throw new Error("Bộ nhớ trên thiết bị đã đầy. Hãy xóa bớt quiz cũ.");
     },
     remove(id) {
       write(QuizStore.key(), QuizStore.list().filter((q) => q.id !== id));
@@ -609,7 +609,7 @@
         toast(`Không đọc được tệp ${file.name}`, "error");
       }
     }
-    if (ok && !ClassStore.save(data)) toast("Bộ nhớ trình duyệt đầy, một phần dữ liệu có thể chưa được lưu.", "error");
+    if (ok && !ClassStore.save(data)) toast("Bộ nhớ trên thiết bị đầy, một phần dữ liệu có thể chưa được lưu.", "error");
     registerClass();
     if (ok) toast(`Đã nhập kết quả của ${ok} học sinh`, "success");
     renderStats();
@@ -872,7 +872,7 @@
     $("#stats-demo-cta")?.addEventListener("click", addDemo);
     $("#stats-print")?.addEventListener("click", () => window.print());
     $("#stats-clear")?.addEventListener("click", () => {
-      if (!confirm("Xóa toàn bộ dữ liệu lớp đã nhập trên trình duyệt này?")) return;
+      if (!confirm("Xóa toàn bộ dữ liệu lớp đã nhập trên thiết bị này? Nếu bạn đang đăng nhập, bản đồng bộ trên Firebase cũng sẽ bị xóa.")) return;
       ClassStore.clear();
       renderStats();
     });

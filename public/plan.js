@@ -497,7 +497,7 @@
           <button type="button" class="btn btn-secondary" data-p7pl="ai" ${ui.busy ? "disabled aria-busy=\"true\"" : ""}>${ui.busy ? "Đang nhờ AI…" : "Viết lại kế hoạch bằng AI"}</button>
           <button type="button" class="btn btn-ghost" data-p7pl="regen">Tạo lại kế hoạch</button>
         </div></div>
-        <p class="p7-note-info">Gợi ý từ dữ liệu của bạn — AI có thể sai. Nguồn kế hoạch hiện tại: <b>${plan.source === "ai" ? "AI (đã kiểm tra lại)" : "luật theo dữ liệu của bạn"}</b>. Kế hoạch lưu trên thiết bị này.</p>
+        <p class="p7-note-info">Gợi ý từ dữ liệu của bạn — AI có thể sai. Nguồn kế hoạch hiện tại: <b>${plan.source === "ai" ? "AI (đã kiểm tra lại)" : "luật theo dữ liệu của bạn"}</b>. Kế hoạch lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
         <div id="p7pl-form-slot"></div>
         ${ended ? `<p class="p7-err" role="status">Kế hoạch đã kết thúc. Hãy tạo kế hoạch mới.</p>` : ""}
         ${plan.tips.length ? `<section class="p7-card p7pl-tips" aria-labelledby="p7pl-tips-t"><h2 id="p7pl-tips-t" class="p7-h3">Lời khuyên</h2><ul>${plan.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}

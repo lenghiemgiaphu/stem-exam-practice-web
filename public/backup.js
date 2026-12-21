@@ -309,7 +309,8 @@
     card.className = "p7-card p7-profile-card";
     card.setAttribute("aria-labelledby", "p7-bk-t");
     card.innerHTML = `<h2 id="p7-bk-t" class="p7-h2">Sao lưu &amp; khôi phục tiến độ</h2>
-      <p class="p7-muted">Tiến độ chỉ lưu trên thiết bị — nên sao lưu định kỳ, nhất là trước khi xóa dữ liệu trình duyệt hoặc đổi máy.</p>
+      <p class="p7-muted">Tiến độ lưu trên thiết bị này; khi đăng nhập sẽ tự đồng bộ lên tài khoản. Nên sao lưu định kỳ, nhất là trước khi xóa dữ liệu trình duyệt hoặc đổi máy.</p>
+      <p class="p7-muted" data-sync-status="long" role="status" aria-live="polite"></p>
       <div class="p7-actions p7-left">
         <button type="button" class="btn btn-primary" data-p7b="export">${ICON.download}Xuất tệp sao lưu</button>
         <label class="btn btn-secondary p7-filebtn">${ICON.upload}Nhập tệp sao lưu<input type="file" accept="application/json,.json" data-p7b="file" class="p7-sr" /></label>
@@ -317,6 +318,7 @@
       <p class="p7-note-info"><b>Tệp này không mã hóa; đừng chia sẻ công khai.</b> Tệp gồm lịch sử làm bài, XP, sổ tay lỗi sai, thẻ ghi nhớ, đề tự tạo và cài đặt giao diện. Không gồm mật khẩu hay phòng đấu.</p>
       <div id="p7-backup-msg" aria-live="polite"></div>`;
     host.appendChild(card);
+    if (window.LabSync && window.LabSync.refresh) window.LabSync.refresh();
   }
 
   if (!window.__p7bBound) {

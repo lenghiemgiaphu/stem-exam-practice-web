@@ -27,8 +27,8 @@
   ];
 
   const FAQ = [
-    ["Tôi có cần đăng ký tài khoản không?", "Không bắt buộc. Bạn có thể luyện tập, thi thử và tham gia đấu trực tiếp ngay. Đăng nhập giúp tách riêng lịch sử và thành tích cho từng tài khoản trên trình duyệt."],
-    ["XP, chuỗi ngày học và huy hiệu được lưu ở đâu?", "Tiến độ này lưu trên trình duyệt đang dùng, theo từng tài khoản đăng nhập. Phòng đấu trực tiếp được lưu tạm thời trên máy chủ và tự xóa sau vài giờ."],
+    ["Tôi có cần đăng ký tài khoản không?", "Không bắt buộc. Bạn có thể luyện tập, thi thử và tham gia đấu trực tiếp ngay ở chế độ khách (dữ liệu chỉ lưu trên trình duyệt này). Đăng nhập giúp đồng bộ lịch sử làm bài, chuỗi ngày/XP, sổ tay lỗi sai và thẻ ghi nhớ lên tài khoản để dùng trên thiết bị khác."],
+    ["XP, chuỗi ngày học và huy hiệu được lưu ở đâu?", "Tiến độ này lưu trên trình duyệt đang dùng; khi đăng nhập còn được đồng bộ lên Firestore của tài khoản để dùng trên thiết bị khác. Ở chế độ khách, tiến độ chỉ nằm trên trình duyệt này. Phòng đấu trực tiếp được lưu tạm thời trên máy chủ và tự xóa sau vài giờ."],
     ["Mất bao lâu để giữ được chuỗi ngày học?", "Chỉ cần hoàn thành một bài luyện tập, đề thi hoặc trận đấu trong ngày. Bỏ lỡ một ngày, chuỗi sẽ bắt đầu lại từ đầu."],
     ["Một phòng đấu trực tiếp chứa được bao nhiêu người?", "Tối đa 200 người chơi, phù hợp cho một lớp học hoặc nhiều lớp cùng tham gia."],
     ["Kết quả AI có luôn chính xác không?", "AI hỗ trợ soạn câu hỏi và giải thích nhưng có thể sai sót. Giáo viên nên xem lại bộ quiz trước khi dùng chính thức."],

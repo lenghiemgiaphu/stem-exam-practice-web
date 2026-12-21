@@ -18,6 +18,8 @@
       } catch (e) {}
     })();
   </script>
+  <!-- D1: mô hình tuỳ chọn "Giao diện & Cá nhân hóa" + áp data-accent / data-fs / data-radius… lên <html> TRƯỚC khi vẽ (tệp ngoài cùng origin, không đụng script inline ở trên). -->
+  <script src="prefs-boot.js"></script>
   <meta name="description" content="LabLuyen - Nền tảng luyện thi THPT môn Toán học, Vật lí, Hóa học, Sinh học, Tiếng Anh: ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, chấm điểm thang 10 và gia sư AI." />
   <title>LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
@@ -57,6 +59,8 @@
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="shell.css" />
+  <!-- D1: màu nhấn, cỡ chữ, bo góc, mật độ, giảm chuyển động, ẩn chip XP/tìm kiếm/tab dưới + giao diện bảng "Giao diện & Cá nhân hóa". Đứng sau shell.css, trước tw.css. -->
+  <link rel="stylesheet" href="personalize.css" />
   <!-- live.css chỉ cần ở #/live: nạp không chặn hiển thị; vào thẳng #/live thì chuyển sang chặn để không bị nháy chưa có kiểu. -->
   <link id="live-css" rel="stylesheet" href="live.css" media="print" onload="this.media='all'" />
   <!-- fx.css (P5A: luyện tập, làm đề, kết quả, thành tích, toast lên cấp): cũng nạp không chặn, chặn chỉ khi vào thẳng các route cần nó. -->
@@ -146,30 +150,74 @@
 
   <main id="view" tabindex="-1" class="outline-none"></main>
 
-  <footer id="site-footer" class="mt-24 border-t border-slate-200 bg-white">
-    <div class="mx-auto max-w-6xl px-4 py-8">
-      <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <a href="#/" class="inline-flex items-center gap-2.5 font-extrabold tracking-tight text-slate-900">
-          <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
-            <i class="fa-solid fa-atom" aria-hidden="true"></i>
-          </span>
-          <span class="text-lg">Lab<span class="text-indigo-600">Luyen</span></span>
-        </a>
-        <nav aria-label="Liên kết nhanh">
-          <ul class="flex flex-wrap gap-x-5 text-sm font-semibold text-slate-600">
-            <li><a href="#/bank" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Luyện tập</a></li>
-            <li><a href="#/exams" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Đề thi</a></li>
-            <li><a href="#/ai-quiz" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Quiz AI</a></li>
-            <li><a href="#/live" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Đấu trực tiếp</a></li>
-            <li><a href="#/about" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Giới thiệu</a></li>
-<li><a href="#/privacy" class="foot-link hover:text-indigo-600 focus-visible:text-indigo-600">Quyền riêng tư &amp; dữ liệu</a></li>
-          </ul>
-        </nav>
-        <button id="footer-theme" type="button" class="btn btn-secondary btn-sm" aria-label="Đổi giao diện sáng/tối"><i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i><span>Giao diện</span></button>
+  <footer id="site-footer" class="lab-foot">
+      <div class="lab-foot-in">
+        <div class="lab-foot-grid">
+          <div data-foot="brand" class="lab-foot-brand">
+            <p class="lab-foot-logo">
+              <a href="#/" style="color:inherit;text-decoration:none">Lab<span>Luyen</span></a>
+            </p>
+            <p class="lab-foot-desc">Nền tảng luyện thi THPT môn Toán – Vật lí – Hóa học – Sinh học – Tiếng Anh.</p>
+          </div>
+
+          <nav data-foot="learn" aria-labelledby="foot-h-learn">
+            <h2 id="foot-h-learn" class="lab-foot-title">Học &amp; luyện tập</h2>
+            <ul class="lab-foot-list">
+              <li><a href="#/bank" class="lab-foot-link">Luyện tập</a></li>
+              <li><a href="#/exams" class="lab-foot-link">Đề thi</a></li>
+              <li><a href="#/review" class="lab-foot-link">Ôn tập</a></li>
+              <li><a href="#/plan" class="lab-foot-link">Kế hoạch học</a></li>
+              <li><a href="#/mistakes" class="lab-foot-link">Sổ tay lỗi sai</a></li>
+              <li><a href="#/flashcards" class="lab-foot-link">Thẻ ghi nhớ</a></li>
+            </ul>
+          </nav>
+
+          <nav data-foot="tools" aria-labelledby="foot-h-tools">
+            <h2 id="foot-h-tools" class="lab-foot-title">Công cụ</h2>
+            <ul class="lab-foot-list">
+              <li><a href="#/ai-quiz" class="lab-foot-link">Quiz AI</a></li>
+              <li><a href="#/builder" class="lab-foot-link">Trình tạo đề</a></li>
+              <li><a href="#/live" class="lab-foot-link">Đấu trực tiếp</a></li>
+              <li><a href="#/stats" class="lab-foot-link">Thống kê</a></li>
+              <li><a href="#/history" class="lab-foot-link">Lịch sử</a></li>
+            </ul>
+          </nav>
+
+          <nav data-foot="info" aria-labelledby="foot-h-info">
+            <h2 id="foot-h-info" class="lab-foot-title">Thông tin</h2>
+            <ul class="lab-foot-list">
+              <li><a href="#/profile" class="lab-foot-link">Thành tích</a></li>
+              <li><a href="#/about" class="lab-foot-link">Giới thiệu</a></li>
+              <li><a href="#/privacy" class="lab-foot-link">Quyền riêng tư &amp; dữ liệu</a></li>
+            </ul>
+          </nav>
+        </div>
+
+        <div data-foot="bottom" class="lab-foot-bottom">
+          <div class="lab-foot-notes">
+            <p>© <span id="foot-year">2026</span> LabLuyen</p>
+            <p>Đề mẫu biên soạn theo chương trình GDPT 2018, không phải đề chính thức của Bộ GD&amp;ĐT.</p>
+            <p>Dữ liệu học tập được lưu trên thiết bị của bạn và tự đồng bộ lên tài khoản khi đăng nhập.</p>
+          </div>
+          <div class="lab-foot-actions">
+            <button id="foot-customize" type="button" class="lab-foot-btn" data-lay="open" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 7h9M17 7h3M4 17h3M11 17h9"/>
+                <circle cx="15" cy="7" r="2"/>
+                <circle cx="9" cy="17" r="2"/>
+              </svg>
+              <span>Giao diện &amp; cá nhân hóa</span>
+            </button>
+            <button id="foot-top" type="button" class="lab-foot-btn" aria-label="Lên đầu trang">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 19V5M5 12l7-7 7 7"/>
+              </svg>
+              <span>Lên đầu trang</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <p class="mt-5 border-t border-slate-200 pt-4 text-xs text-slate-500"><i class="fa-solid fa-lock mr-1.5" aria-hidden="true"></i>Dữ liệu học tập được lưu trên thiết bị của bạn.</p>
-    </div>
-  </footer>
+    </footer>
 
   <nav id="tabbar" class="tabbar" aria-label="Điều hướng nhanh">
     <a href="#/" data-nav="home" class="tab"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Trang chủ</span></a>
@@ -197,10 +245,17 @@
   <script src="data-math.js"></script>
   <script src="data-english.js"></script>
   <script src="app.js"></script>
+  <!-- Đồng bộ Firestore cho tài khoản đã đăng nhập (bọc Store.clear/wipeLocalData,
+       chỉ nạp SDK Firestore khi thực sự cần). Phải đứng sau app.js. -->
+  <script src="sync.js"></script>
   <script src="boot.js"></script>
   <script src="game.js"></script>
   <script src="theme.js"></script>
   <script src="shell.js"></script>
+  <!-- B+C: "Tùy chỉnh trang này" (ẩn/hiện khối từng trang, chế độ chân trang). Nạp ngay sau shell.js; không phụ thuộc p7.js. -->
+  <script src="layout.js"></script>
+  <!-- D1: bảng "Giao diện & Cá nhân hóa" (mở từ nút sáng/tối ở header, chân trang, Ctrl+K). Nạp SAU theme.js, shell.js, layout.js. -->
+  <script src="personalize.js"></script>
   <!-- P4: hiệu ứng dùng chung (confetti, đếm số, âm thanh, chia sẻ). defer + luôn gọi qua window.LabFx?. nên không ảnh hưởng thứ tự nạp. -->
   <script defer src="fx.js"></script>
   <!-- P6: service worker + banner cài đặt (defer, không chặn). -->

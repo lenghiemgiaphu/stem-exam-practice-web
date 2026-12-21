@@ -29,7 +29,7 @@
       /* ignore */
     }
   };
-  // Quyền điều khiển phòng (hostToken) chỉ lưu trong sessionStorage của đúng tab đã tạo phòng:
+  // Quyền điều khiển phòng (hostToken) chỉ lưu trong sessionStorage của đúng tab đã tạo phòng (không đồng bộ đám mây):
   // đóng tab là mất, không bị rò sang tab/phiên khác. pid của người chơi thì lưu localStorage để vào lại sau khi tải lại trang.
   const readHost = (code) => {
     try {

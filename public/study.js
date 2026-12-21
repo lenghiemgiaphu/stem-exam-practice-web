@@ -27,7 +27,7 @@
         <button type="button" class="p7-markbtn" data-p7s="note" data-q="${esc(qid)}" aria-expanded="${!!m.note}" aria-controls="p7sn-${esc(qid)}">${ICON.note}<span>${m.note ? "Ghi chú của bạn" : "Thêm ghi chú"}</span></button>
         <div class="p7-notebox" id="p7sn-${esc(qid)}" ${m.note ? "" : "hidden"}><label class="p7-sr" for="p7st-${esc(qid)}">Ghi chú cho câu này</label>
           <textarea id="p7st-${esc(qid)}" class="field p7-textarea" rows="2" maxlength="${P.NOTE_MAX}" data-p7s="text" data-q="${esc(qid)}" placeholder="Viết lại điều cần nhớ (tối đa ${P.NOTE_MAX} ký tự)">${esc(m.note)}</textarea>
-          <small class="p7-muted">Chỉ lưu trên thiết bị. Xem lại ở Sổ tay lỗi sai.</small></div>`;
+          <small class="p7-muted">Lưu trên thiết bị; tự đồng bộ khi đăng nhập. Xem lại ở Sổ tay lỗi sai.</small></div>`;
       box.appendChild(wrap);
     });
   }

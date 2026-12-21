@@ -4,8 +4,8 @@
  *  - Điều hướng: có mạng thì lấy mạng; mất mạng thì dùng bản đã lưu hoặc trang offline.html.
  *  - Bản mới KHÔNG tự kích hoạt: trang hiện "Có bản mới – Làm mới", bấm mới gửi SKIP_WAITING.
  * VERSION do scripts/stamp-sw.mjs đóng dấu theo nội dung các tệp trong PRECACHE (chạy ở `pnpm build`). */
-const VERSION = "baad6672c8";
-const PRECACHE = ["/index.html","/offline.html","/manifest.webmanifest","/icon.svg","/icon-192.png","/icon-512.png","/tw.css","/fa.css","/fa/fa-solid.woff2","/fa/fa-regular.woff2","/fa/fa-brands.woff2","/style.css","/theme.css","/shell.css","/live.css","/fx.css","/pages.css","/config.js","/auth.js","/analytics.js","/ai.js","/data.js","/data-extra.js","/data-passages.js","/data-math.js","/data-english.js","/app.js","/boot.js","/export.js","/features.js","/game.js","/game-ui.js","/privacy.js","/live.js","/about.js","/theme.js","/shell.js","/fx.js","/fx-p5.js","/qr.js","/pwa.js","/math.js","/p7.css","/p7.js","/today.js","/mistakes.js","/study.js","/backup.js","/builder.js","/tools.js","/data-elements.js","/cards.js","/plan.js","/tutor.js","/ai-stream.js"];
+const VERSION = "4cb2c741e3";
+const PRECACHE = ["/index.html","/offline.html","/manifest.webmanifest","/icon.svg","/icon-192.png","/icon-512.png","/tw.css","/fa.css","/fa/fa-solid.woff2","/fa/fa-regular.woff2","/fa/fa-brands.woff2","/style.css","/theme.css","/shell.css","/personalize.css","/live.css","/fx.css","/pages.css","/config.js","/auth.js","/analytics.js","/ai.js","/data.js","/data-extra.js","/data-passages.js","/data-math.js","/data-english.js","/app.js","/sync.js","/boot.js","/export.js","/features.js","/game.js","/game-ui.js","/privacy.js","/live.js","/about.js","/prefs-boot.js","/theme.js","/shell.js","/layout.js","/personalize.js","/fx.js","/fx-p5.js","/qr.js","/pwa.js","/math.js","/p7.css","/p7.js","/today.js","/mistakes.js","/study.js","/backup.js","/builder.js","/tools.js","/data-elements.js","/cards.js","/plan.js","/tutor.js","/ai-stream.js"];
 const STATIC_CACHE = `labluyen-static-${VERSION}`;
 const EXT_CACHE = "labluyen-ext-v1"; // KaTeX (jsdelivr) — ít đổi, giữ qua các bản
 // Không bao giờ qua cache: dữ liệu thời gian thực, AI, quản trị, ghi dữ liệu

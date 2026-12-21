@@ -1,0 +1,90 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Cài phụ thuộc (khóa lockfile)
+        run: pnpm install --frozen-lockfile
+
+      - name: tw.css đã được biên dịch lại và khớp (không bị lỗi thời)
+        run: pnpm build:spa-css:check
+
+      - name: Danh sách chuyên đề cho /api/ai-plan khớp ngân hàng câu hỏi
+        run: pnpm topics:check
+
+      - name: Kiểm định ngân hàng câu hỏi (id, đáp án, HTML, $, tự chấm, gần trùng) — lỗi làm CI đỏ
+        run: pnpm validate:questions
+
+      - name: docs/COVERAGE.md khớp ngân hàng câu hỏi (chạy `pnpm coverage` nếu lỗi thời)
+        run: pnpm coverage:check
+
+      - name: Ngân sách JS đồng bộ (gzip) ≤ 200 KB
+        run: pnpm perf:js
+
+      - name: Quét bảo mật tĩnh (XSS/eval/khóa lộ)
+        run: pnpm audit:security
+
+      - name: Kiểm tra kiểu TypeScript
+        run: pnpm typecheck
+
+      - name: Test (node --test)
+        run: pnpm test
+
+      - name: Build Next.js
+        run: pnpm build
+        env:
+          # Build không cần khóa thật; chỉ để route handler không báo thiếu biến khi thu thập dữ liệu trang.
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  # Kiểm thử trình duyệt thật (Playwright): ~140 test, ước tính 6–10 phút/lần chạy (chi phí phút CI). Có thể xóa job này nếu quá tốn;
+  # các job khác không phụ thuộc vào nó. Lưu ý: job này CHƯA được chạy trên GitHub Actions thật ở P8 (chỉ chạy trong môi trường thử).
+  e2e:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Cài Chromium cho Playwright
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Build
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: e2e (tự chạy `pnpm start` ở cổng 3000)
+        run: pnpm e2e
+        env:
+          CI: "true"
+          NEXT_TELEMETRY_DISABLED: "1"
+      - name: Lưu báo cáo axe khi lỗi
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore

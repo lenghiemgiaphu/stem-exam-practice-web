@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next'
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import './landing.css'
+import { GlobalFooter } from '@/components/landing/global-footer'
 
 const sans = Plus_Jakarta_Sans({
   subsets: ['latin', 'vietnamese'],
@@ -80,9 +81,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="vi" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
+        {/* D2: tuỳ chọn "Giao diện & Cá nhân hóa" (public/prefs-boot.js, đồng bộ, cùng origin): đặt data-accent / data-fs / data-radius… lên <html> TRƯỚC khi vẽ.
+            Tệp ngoài nên không đụng tới script inline ở trên; CSP (next.config.mjs) cho phép script-src 'self' nên không cần sửa. */}
+        <script src="/prefs-boot.js" />
       </head>
       <body className="antialiased">
         {children}
+        <GlobalFooter />
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

@@ -930,11 +930,12 @@
         ${avatar}<span class="hidden max-w-[8rem] truncate text-sm font-semibold sm:block">${esc(user.name)}</span><i class="fa-solid fa-chevron-down text-[10px] text-slate-400" aria-hidden="true"></i>
       </button>
       <div id="user-menu" role="menu" class="card absolute right-0 mt-2 hidden w-60 p-1.5 shadow-xl">
-        <div class="border-b border-slate-100 px-3 py-2"><p class="truncate text-sm font-bold">${esc(user.name)}</p><p class="truncate text-xs text-slate-500">${esc(user.email || "")}</p></div>
+        <div class="border-b border-slate-100 px-3 py-2"><p class="truncate text-sm font-bold">${esc(user.name)}</p><p class="truncate text-xs text-slate-500">${esc(user.email || "")}</p><p class="mt-1 truncate text-xs text-slate-500" data-sync-status role="status" aria-live="polite"></p></div>
         <a href="#/history" role="menuitem" class="mt-1 flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-slate-50"><i class="fa-solid fa-clock-rotate-left w-4 text-slate-400" aria-hidden="true"></i>Lịch sử làm bài</a>
         <button type="button" role="menuitem" data-action="logout" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium text-rose-600 hover:bg-rose-50"><i class="fa-solid fa-arrow-right-from-bracket w-4" aria-hidden="true"></i>Đăng xuất</button>
       </div>
     </div>`;
+    if (window.LabSync && window.LabSync.refresh) window.LabSync.refresh();
   }
 
   let authMode = "login";
@@ -944,7 +945,13 @@
     const isLogin = mode === "login";
     openModal(
       `<div class="p-6 sm:p-8">
-        ${modalHeader(isLogin ? "Chào mừng trở lại" : "Tạo tài khoản mới", isLogin ? "Đăng nhập để lưu và đồng bộ lịch sử luyện thi." : "Chỉ mất vài giây để bắt đầu ôn luyện.")}
+        ${modalHeader(
+          isLogin ? "Chào mừng trở lại" : "Tạo tài khoản mới",
+          isLogin
+            ? "Đăng nhập để đồng bộ lịch sử làm bài, chuỗi ngày/XP, sổ tay lỗi sai và thẻ ghi nhớ giữa các thiết bị."
+            : "Tạo tài khoản để đồng bộ lịch sử làm bài, chuỗi ngày/XP, sổ tay lỗi sai và thẻ ghi nhớ."
+        )}
+        <p class="mt-3 rounded-xl bg-slate-50 p-3 text-xs leading-relaxed text-slate-600">Khi đăng nhập, lịch sử làm bài, chuỗi ngày/XP, sổ tay lỗi sai và thẻ ghi nhớ được đồng bộ lên tài khoản để dùng trên thiết bị khác. Ở chế độ khách, dữ liệu chỉ lưu trên trình duyệt này.</p>
         ${
           Auth.enabled
             ? ""
@@ -1471,7 +1478,7 @@
     $("#setup-summary").innerHTML = !types.length
       ? '<i class="fa-solid fa-circle-info mr-1.5 text-slate-400" aria-hidden="true"></i>Hãy chọn ít nhất một dạng bài.'
       : !levels.length
-        ? '<i class="fa-solid fa-circle-info mr-1.5 text-slate-400" aria-hidden="true"></i>Hãy ch���n ít nhất một mức độ khó.'
+        ? '<i class="fa-solid fa-circle-info mr-1.5 text-slate-400" aria-hidden="true"></i>Hãy chọn ít nhất một mức độ khó.'
         : count
           ? `Bạn sẽ làm <strong class="text-slate-900">${count} câu</strong> thuộc ${types.length} dạng bài.`
           : "Không có câu hỏi nào khớp lựa chọn này. Hãy thử mở rộng độ khó.";
@@ -1660,7 +1667,7 @@
   function paletteHtml() {
     return ctx.list
       .map((q, i) => {
-        const status = ctx.checked[q.id] ? "đã ki���m tra" : isAnswered(q, ctx.answers[q.id]) ? "đã làm, chưa kiểm tra" : "chưa làm";
+        const status = ctx.checked[q.id] ? "đã kiểm tra" : isAnswered(q, ctx.answers[q.id]) ? "đã làm, chưa kiểm tra" : "chưa làm";
         return `<button type="button" class="nav-dot ${dotState(q)} ${i === ctx.current ? "is-current" : ""} ${ctx.flagged[q.id] ? "is-flagged" : ""}" data-action="goto-practice-q" data-i="${i}" aria-label="Câu ${i + 1}, ${status}${ctx.flagged[q.id] ? ", đã đánh dấu xem lại" : ""}" ${i === ctx.current ? 'aria-current="step"' : ""}>${i + 1}</button>`;
       })
       .join("");
@@ -2944,7 +2951,7 @@
         break;
       case "filter-review": paintReview(el.dataset.filter); break;
       case "clear-history":
-        openModal(`<div class="p-6 sm:p-7">${modalHeader("Xóa toàn bộ lịch sử?")}<p class="mt-3 text-slate-600">Hành động này không thể hoàn tác.</p>
+        openModal(`<div class="p-6 sm:p-7">${modalHeader("Xóa toàn bộ lịch sử?")}<p class="mt-3 text-slate-600">Hành động này không thể hoàn tác. Thao tác sẽ xóa lịch sử làm bài trên thiết bị này; nếu bạn đang đăng nhập, bản đồng bộ trên đám mây (Firestore) của tài khoản cũng sẽ bị xóa.</p>
           <div class="mt-6 flex justify-end gap-2.5"><button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Hủy</button><button type="button" class="btn btn-danger" data-action="confirm-clear-history">Xóa lịch sử</button></div></div>`);
         break;
       case "confirm-clear-history":

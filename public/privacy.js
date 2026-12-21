@@ -13,8 +13,9 @@
     { id: "game", label: "Tiến độ trò chơi hóa", test: /^labluyen_game_/, note: "XP, cấp độ, chuỗi ngày học, huy hiệu, nhiệm vụ." },
     { id: "mistakes", label: "Sổ tay lỗi sai, ghi chú, đánh dấu ⭐", test: /^labluyen_(mistakes|marks)_/, note: "Câu từng sai, đáp án sai gần nhất (rút gọn), ghi chú bạn tự viết." },
     { id: "cards", label: "Thẻ ghi nhớ", test: /^labluyen_cards_/, note: "Thẻ bạn tạo/nhập và lịch ôn." },
-    { id: "ai", label: "Quiz AI đã tạo & lớp học", test: /^labluyen_(aiquiz|class)_/, note: "Câu hỏi do AI tạo từ nội dung bạn đưa vào; danh sách lớp/học sinh nếu bạn dùng chế độ giáo viên (chỉ trên máy này)." },
+    { id: "ai", label: "Quiz AI đã tạo & lớp học", test: /^labluyen_(aiquiz|class)_/, note: "Câu hỏi do AI tạo từ nội dung bạn đưa vào; danh sách lớp/học sinh nếu bạn dùng chế độ giáo viên (đồng bộ lên Firestore khi đăng nhập)." },
     { id: "profile", label: "Cá nhân hóa, kế hoạch, đề tự tạo, công cụ", test: /^labluyen_(profile|plan|custom_exams|tools)_/, note: "Lớp, môn trọng tâm, ngày thi, mục tiêu ngày, kế hoạch học, đề bạn tự dựng." },
+    { id: "sync", label: "Hàng đợi đồng bộ đám mây", test: /^labluyen_sync_meta_/, note: "Danh sách thay đổi đang chờ đẩy lên Firestore (gồm lệnh xóa) và mốc thời gian đã đồng bộ; chỉ có khi bạn đăng nhập." },
     { id: "live", label: "Đấu trực tiếp (Live)", test: /^labluyen_live_/, note: "Tên hiển thị, mã người chơi theo phòng, thiết lập phòng, âm thanh." },
     { id: "ui", label: "Giao diện & tiện ích", test: /^labluyen_(theme|focus|fontscale|tutor|cmdk_recent|home_intro|install_prompt|sw|ref)$/, note: "Sáng/tối, cỡ chữ, trạng thái khung gia sư, tìm kiếm gần đây, nguồn truy cập (?ref=)." },
     { id: "anon", label: "Mã khách ẩn danh", test: /^labluyen_anon_id$/, note: "Chuỗi ngẫu nhiên (anon_…) dùng làm user_id khi bạn chưa đăng nhập; được gửi cùng thống kê học tập (xem bên dưới)." },
@@ -38,7 +39,7 @@
       <caption class="p7-sr">Dữ liệu LabLuyen lưu trên thiết bị này</caption>
       <thead><tr><th scope="col">Nhóm dữ liệu</th><th scope="col">Nội dung</th><th scope="col">Hiện có</th></tr></thead>
       <tbody>${list.map((s) => `<tr><th scope="row">${esc(s.g.label)}</th><td>${esc(s.g.note)}</td><td>${s.n ? `${s.n} mục · ${esc(fmtKb(s.size))}` : "—"}</td></tr>`).join("")}</tbody></table></div>
-      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Dữ liệu ở nhóm trên <b>không tự rời khỏi thiết bị</b> trừ khi bạn dùng một tính năng ở mục 2 hoặc bấm “Sao lưu”.</p>`;
+      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Có hai luồng dữ liệu rời thiết bị: (1) <b>thống kê học tập</b> gửi tới Supabase của người vận hành khi bạn dùng ứng dụng (kể cả chưa đăng nhập, dùng mã ẩn danh) như mô tả ở mục 2; (2) <b>đồng bộ cá nhân</b> lên Firestore của tài khoản chỉ khi bạn <b>đăng nhập</b> — các nhóm dữ liệu học tập (trừ mục giao diện, Live, mã khách và phiên tạm) được đồng bộ để dùng trên thiết bị khác. Ngoài ra dữ liệu cũng rời thiết bị khi bạn dùng Gia sư AI/Quiz AI hoặc bấm “Sao lưu”.</p>`;
   }
 
   // Mỗi dòng: [tính năng, dữ liệu được gửi, nơi xử lý/lưu & thời hạn, ghi chú xác minh]
@@ -47,6 +48,7 @@
     ["Gia sư AI", "Nội dung câu hỏi và đáp án đúng, đáp án bạn đã chọn, lời giải, và các tin nhắn bạn gõ trong khung chat (kèm lịch sử hội thoại gần nhất).", "Đi qua máy chủ LabLuyen (/api/ai-explain) tới dịch vụ Gemini của Google để sinh câu trả lời. Máy chủ không ghi nội dung hội thoại vào cơ sở dữ liệu (chỉ số liệu ở hàng trên).", "Google xử lý nội dung theo điều khoản của Google — người vận hành cần đọc và nêu rõ."],
     ["Quiz AI", "Văn bản bạn dán, tệp bạn tải lên hoặc liên kết bạn nhập.", "Máy chủ (/api/generate-quiz) có thể tải nội dung liên kết (có chặn địa chỉ nội bộ) rồi gửi nội dung tới mô hình AI để tạo câu hỏi. Kết quả được lưu trên máy bạn.", "Đừng đưa dữ liệu cá nhân của người khác vào."],
     ["Kế hoạch học bằng AI", "Dữ liệu đã tổng hợp: số ngày, ngày thi còn lại, phút/ngày, các chuyên đề yếu/mạnh theo môn.", "Máy chủ (/api/ai-plan) → mô hình AI. Không kèm tên hay mã định danh.", ""],
+    ["Đồng bộ tiến độ (Firestore)", "Các nhóm dữ liệu học tập ở mục 1 (lịch sử, XP, sổ tay lỗi sai, thẻ ghi nhớ, hồ sơ, kế hoạch, đề tự tạo, quiz AI/lớp) dưới dạng chuỗi JSON, kèm uid Firebase và thời điểm cập nhật.", "Firestore của Firebase (Google) — chỉ khi bạn đăng nhập. Mỗi tài khoản một vùng riêng users/{uid}/data; xóa dữ liệu trên thiết bị sẽ đẩy lệnh xóa tương ứng lên vùng này (khi có mạng).", "Không đồng bộ khi dùng với tư cách khách; không gửi mật khẩu hay ID token vào Firestore."],
     ["Đấu trực tiếp (Live)", "Tên hiển thị bạn nhập, mã người chơi, đội (nếu có), đáp án và điểm trong trận.", "Redis (Upstash) của người vận hành; dữ liệu phòng tự hết hạn (TTL 6 giờ, được làm mới khi phòng còn hoạt động).", "Người trong phòng thấy tên hiển thị của bạn — đừng dùng tên thật nếu không muốn."],
     ["Đăng nhập Google", "Việc đăng nhập do Firebase Authentication/Google thực hiện; LabLuyen chỉ nhận uid và gửi kèm mã xác thực (ID token) để máy chủ kiểm tra uid không bị giả.", "Firebase/Google quản lý tên, email, ảnh; trạng thái đăng nhập lưu trong trình duyệt (IndexedDB của Firebase, ngoài các khóa labluyen_*).", "Tùy chọn: bạn dùng được ứng dụng với tư cách khách."],
     ["Giới hạn tốc độ (chống lạm dụng)", "Địa chỉ IP và mã người dùng được dùng làm khóa đếm số lần gọi API.", "Redis hoặc bộ nhớ máy chủ, hết hạn theo cửa sổ giới hạn.", "Người vận hành cần xác nhận cách lưu IP (xem lib/analytics/rate-limit.ts)."],
@@ -54,7 +56,7 @@
 
   const THIRD = [
     ["KaTeX (hiển thị công thức)", "cdn.jsdelivr.net"],
-    ["Firebase SDK (đăng nhập)", "www.gstatic.com, googleapis.com"],
+    ["Firebase SDK (đăng nhập, đồng bộ Firestore)", "www.gstatic.com, googleapis.com"],
     ["Phông chữ", "fonts.googleapis.com, fonts.gstatic.com"],
     ["Đo lượt truy cập trang (Vercel Web Analytics, ở trang giới thiệu /)", "vercel-insights / vercel.com"],
   ];
@@ -74,9 +76,9 @@
 
       <h2 class="p7-h2">Tóm tắt</h2>
       <ul class="p7-bul">
-        <li>Tiến độ học của bạn nằm <b>trên thiết bị này</b>. Bạn xóa được toàn bộ bằng nút ở cuối trang.</li>
-        <li>Một số tính năng gửi dữ liệu lên máy chủ khi bạn dùng chúng (mục 2). Gia sư AI và Quiz AI chuyển nội dung bạn đưa vào tới dịch vụ AI của bên thứ ba.</li>
-        <li>Bạn dùng được ứng dụng mà không cần tài khoản; khi chưa đăng nhập, thống kê dùng mã ẩn danh ngẫu nhiên.</li>
+        <li>Tiến độ học của bạn nằm <b>trên thiết bị này</b>; khi bạn đăng nhập, các nhóm dữ liệu học tập được đồng bộ lên Firestore của tài khoản để dùng trên thiết bị khác. Nút xóa ở cuối trang xóa dữ liệu trên thiết bị và cả bản đồng bộ Firestore của tài khoản (khi có mạng).</li>
+        <li><b>Thống kê học tập</b> được gửi tới Supabase của người vận hành khi bạn dùng ứng dụng (kể cả khi chưa đăng nhập, dùng mã ẩn danh). Gia sư AI và Quiz AI chuyển nội dung bạn đưa vào tới dịch vụ AI của bên thứ ba (mục 2).</li>
+        <li><b>Đồng bộ cá nhân</b> qua Firestore chỉ diễn ra khi bạn đăng nhập; ở chế độ khách dữ liệu học tập chỉ nằm trên trình duyệt này.</li>
       </ul>
 
       <h2 class="p7-h2">1. Dữ liệu lưu trên thiết bị của bạn</h2>
@@ -91,8 +93,8 @@
 
       <h2 class="p7-h2">4. Quyền của bạn và những khoảng trống hiện tại</h2>
       <ul class="p7-bul">
-        <li><b>Có:</b> xem dữ liệu trên thiết bị (mục 1), sao lưu/khôi phục (Thành tích → Sao lưu), xóa toàn bộ dữ liệu trên thiết bị (nút bên dưới).</li>
-        <li><b>Chưa có:</b> chức năng xóa dữ liệu <b>phía máy chủ</b> (thống kê học tập trong Supabase). Hiện chỉ người vận hành xóa được theo yêu cầu: <i>[Chủ dự án điền kênh liên hệ]</i>.</li>
+        <li><b>Có:</b> xem dữ liệu trên thiết bị (mục 1), sao lưu/khôi phục (Thành tích → Sao lưu), xóa toàn bộ dữ liệu trên thiết bị (nút bên dưới); nếu đang đăng nhập, thao tác xóa cũng đẩy lệnh xóa lên bản đồng bộ Firestore của tài khoản (khi có mạng).</li>
+        <li><b>Chưa có:</b> chức năng xóa dữ liệu <b>phía máy chủ</b> cho thống kê học tập trong Supabase. Hiện chỉ người vận hành xóa được theo yêu cầu: <i>[Chủ dự án điền kênh liên hệ]</i>.</li>
         <li><b>Chưa có:</b> công tắc tắt gửi thống kê học tập ẩn danh; thời hạn lưu trữ tự động; xác minh tuổi hay sự đồng ý của phụ huynh/nhà trường.</li>
       </ul>
 

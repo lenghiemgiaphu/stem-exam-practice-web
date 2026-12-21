@@ -463,7 +463,7 @@
   /* ---------- Hộp thoại / tiện ích giao diện ---------- */
   const modalHead = (title, sub = "") => `<div class="p7-mhead"><div><h2 id="modal-title" class="p7-mtitle">${esc(title)}</h2>${sub ? `<p class="p7-msub">${esc(sub)}</p>` : ""}</div>
     <button type="button" class="p7-x" data-action="close-modal" aria-label="Đóng">${ICON.x}</button></div>`;
-  const reduced = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduced = () => (window.LabPrefs && window.LabPrefs.reducedMotion ? window.LabPrefs.reducedMotion() : !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches));
   const typing = (el) => !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
   const live = (msg) => {
     let r = document.getElementById("p7-live");
@@ -514,7 +514,7 @@
     });
     return rows;
   }
-  /** Xóa toàn bộ khóa labluyen_* trên thiết bị này. Trả về danh sách khóa đã xóa. KHÔNG đụng đăng nhập Firebase (IndexedDB) hay dữ liệu máy chủ. */
+  /** Xóa toàn bộ khóa labluyen_* trên thiết bị này. Trả về danh sách khóa đã xóa. KHÔNG đụng đăng nhập Firebase (IndexedDB); khi đang đăng nhập, sync.js ghi tombstone để lệnh xóa lan lên bản đồng bộ Firestore của tài khoản (khi có mạng). */
   function wipeLocalData() {
     const removed = [];
     [typeof localStorage !== "undefined" ? localStorage : null, typeof sessionStorage !== "undefined" ? sessionStorage : null].forEach((st) => {

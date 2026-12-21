@@ -133,16 +133,16 @@
 
     view.innerHTML = `
     <section class="mx-auto max-w-6xl px-4 pt-10">
-      <p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Thành tích</p>
+      <div class="flex flex-wrap items-center gap-3"><p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Thành tích</p><button type="button" class="btn btn-ghost btn-sm" data-lay="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Tùy chỉnh</button></div>
       <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Hành trình học tập của bạn</h1>
       <p class="mt-2 max-w-2xl text-slate-600">Mỗi ngày học, mỗi câu đúng đều được ghi nhận. Giữ chuỗi, tích lũy XP và mở khóa huy hiệu để duy trì thói quen ôn luyện.</p>
 
-      <div class="mt-8 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
-        <div class="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
+      <div class="lay-fit mt-8 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+        <div data-block="profile.level" class="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
           <div class="relative mx-auto h-36 w-36 flex-none">
             <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="Tiến độ lên cấp ${pct}%">
               <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke="#e2e8f0"></circle>
-              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round" stroke="#4f46e5" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"></circle>
+              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round" style="stroke:var(--color-indigo-600,#4f46e5)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"></circle>
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase tracking-wide text-slate-500">Cấp</span><span class="text-4xl font-extrabold text-slate-900">${level}</span></div>
           </div>
@@ -154,7 +154,7 @@
           </div>
         </div>
 
-        <div class="card p-6 sm:p-8">
+        <div data-block="profile.streak" class="card p-6 sm:p-8">
           <div class="flex items-center gap-4">
             <span class="flex h-14 w-14 flex-none items-center justify-center rounded-2xl text-2xl ${streak ? "bg-orange-100 text-orange-500" : "bg-slate-100 text-slate-400"}"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
             <div>
@@ -171,25 +171,29 @@
         </div>
       </div>
 
-      <dl class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <dl data-block="profile.stats" class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         ${[["Bài đã làm", state.stats.attempts], ["Câu đã trả lời", state.stats.questions], ["Độ chính xác", `${accuracy}%`], ["Trận đấu trực tiếp", state.stats.liveGames]]
           .map(([k, v]) => `<div class="card p-4"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">${k}</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${v}</dd></div>`)
           .join("")}
       </dl>
-      <div class="mt-5 grid gap-5 lg:grid-cols-2">${questsHtml(state)}${weeklyHtml(state)}</div>
+      <div class="lay-fit mt-5 grid gap-5 lg:grid-cols-2">
+        <div data-block="profile.quests" class="min-w-0">${questsHtml(state)}</div>
+        <div data-block="profile.weekly" class="min-w-0">${weeklyHtml(state)}</div>
+      </div>
     </section>
 
-    <section class="mx-auto max-w-6xl px-4 pt-12" aria-labelledby="badge-title">
+    <section data-block="profile.badges" class="mx-auto max-w-6xl px-4 pt-12" aria-labelledby="badge-title">
       <div class="flex flex-wrap items-end justify-between gap-2"><h2 id="badge-title" class="text-2xl font-extrabold tracking-tight text-slate-900">Huy hiệu</h2><p class="text-sm font-semibold text-slate-500">${earnedCount}/${BADGES.length} đã mở khóa</p></div>
       <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${badgeCards}</ul>
     </section>
 
-    <section class="mx-auto grid max-w-6xl gap-5 px-4 pt-12 lg:grid-cols-2">
-      <div class="card p-6"><h2 class="text-lg font-extrabold text-slate-900">Cách nhận XP</h2><ul class="mt-2 divide-y divide-slate-100">${xpGuide}</ul></div>
-      <div class="card p-6"><h2 class="text-lg font-extrabold text-slate-900">Hoạt động gần đây</h2><ul class="mt-2 divide-y divide-slate-100">${log}</ul></div>
+    <section class="lay-fit mx-auto grid max-w-6xl gap-5 px-4 pt-12 lg:grid-cols-2">
+      <div data-block="profile.xpguide" class="card p-6"><h2 class="text-lg font-extrabold text-slate-900">Cách nhận XP</h2><ul class="mt-2 divide-y divide-slate-100">${xpGuide}</ul></div>
+      <div data-block="profile.activity" class="card p-6"><h2 class="text-lg font-extrabold text-slate-900">Hoạt động gần đây</h2><ul class="mt-2 divide-y divide-slate-100">${log}</ul></div>
     </section>
     <div id="p7-profile-slot" class="mx-auto max-w-6xl px-4"></div>
-    <p class="mx-auto max-w-6xl px-4 pt-6 text-xs text-slate-500">Dữ liệu lưu trên thiết bị; XP chỉ mang tính khích lệ. Tiến độ được lưu trên trình duyệt này, theo từng tài khoản đăng nhập.</p>`;
+    <p class="mx-auto max-w-6xl px-4 pt-6 text-xs text-slate-500"><span data-sync-status="long" role="status" aria-live="polite"></span> XP chỉ mang tính khích lệ.</p>`;
+    if (window.LabSync && window.LabSync.refresh) window.LabSync.refresh();
     // P7: phần "Cá nhân hóa" và "Sao lưu & khôi phục" nạp lười (p7.js, today.js, backup.js).
     if (App.callHook) App.callHook("profileExtras", ["p7.js", "today.js", "backup.js"]);
   }
