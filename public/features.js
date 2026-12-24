@@ -118,17 +118,11 @@
     let running = null; // { controller, cancel() } khi đang tạo
 
     view.innerHTML = `
-    <section class="mx-auto max-w-4xl px-4 pb-16 pt-10">
-      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Tạo quiz bằng AI</span></nav>
-      <div class="mt-3 flex items-center gap-3">
-        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Tạo quiz bằng AI</h1>
-        <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-emerald-700">Mới</span>
-      </div>
-      <p class="mt-1.5 text-slate-600">Đưa tài liệu vào, AI sẽ tóm tắt nội dung và soạn bộ câu hỏi trắc nghiệm kèm lời giải, phân loại theo chủ đề.</p>
-
-      <form id="ai-form" class="card mt-6 p-5 sm:p-6" novalidate>
-        <div role="tablist" aria-label="Nguồn tài liệu" class="flex flex-wrap gap-2" id="ai-tabs">
-          ${SOURCES.map((s) => `<button type="button" role="tab" id="ai-tab-${s.key}" aria-controls="ai-panel" data-source="${s.key}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition"><i class="fa-solid ${s.icon}" aria-hidden="true"></i>${s.label}</button>`).join("")}
+    <section class="page page-narrow">
+      ${App.pageHead("Tạo quiz bằng AI", "Đưa tài liệu vào, AI tóm tắt và soạn câu hỏi kèm lời giải theo từng chủ đề.")}
+      <form id="ai-form" class="card p-5 sm:p-6" novalidate>
+        <div role="tablist" aria-label="Nguồn tài liệu" class="chip-row" id="ai-tabs">
+          ${SOURCES.map((s) => `<button type="button" role="tab" id="ai-tab-${s.key}" aria-controls="ai-panel" data-source="${s.key}" class="chip"><i class="fa-solid ${s.icon}" aria-hidden="true"></i>${s.label}</button>`).join("")}
         </div>
         <div id="ai-panel" role="tabpanel" tabindex="-1" class="mt-5"></div>
 
@@ -233,7 +227,6 @@
         const on = b.dataset.source === source;
         b.setAttribute("aria-selected", String(on));
         b.tabIndex = on ? 0 : -1;
-        b.className = `inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${on ? "bg-indigo-600 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}`;
       });
       panel.setAttribute("aria-labelledby", `ai-tab-${source}`);
       panel.innerHTML = sourcePanel(source);
@@ -397,9 +390,9 @@
       </li>`;
 
     view.innerHTML = `
-    <section class="mx-auto max-w-4xl px-4 pb-16 pt-10">
+    <section class="page page-narrow">
       <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/ai-quiz" class="hover:text-indigo-600">Tạo quiz bằng AI</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">${esc(clip(quiz.title, 50))}</span></nav>
-      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">${esc(quiz.title)}</h1>
+      <h1 class="page-title mt-3">${esc(quiz.title)}</h1>
       <p class="mt-1.5 text-sm text-slate-500">${quiz.questions.length} câu · ${esc(quiz.sourceLabel)} · ${fmtDate(quiz.createdAt)}</p>
       <div class="mt-5 flex flex-wrap gap-3">
         <a href="#/ai-quiz/${id}/play" class="btn btn-primary btn-lg"><i class="fa-solid fa-play" aria-hidden="true"></i>Làm quiz</a>
@@ -419,9 +412,9 @@
 
       <div class="mt-10 flex flex-wrap items-end justify-between gap-3">
         <h2 class="text-lg font-extrabold text-slate-900">Câu hỏi trong quiz <span id="quiz-shown" class="text-sm font-semibold text-slate-500"></span></h2>
-        <div class="st-chips" role="group" aria-label="Lọc câu hỏi theo chủ đề">
-          <button type="button" class="st-chip" data-filter="all" aria-pressed="true">Tất cả · ${quiz.questions.length}</button>
-          ${[...topics].map(([t, n]) => `<button type="button" class="st-chip" data-filter="${esc(t)}" aria-pressed="false">${esc(clip(t, 28))} · ${n}</button>`).join("")}
+        <div class="chip-row st-chips" role="group" aria-label="Lọc câu hỏi theo chủ đề">
+          <button type="button" class="chip" data-filter="all" aria-pressed="true">Tất cả · ${quiz.questions.length}</button>
+          ${[...topics].map(([t, n]) => `<button type="button" class="chip" data-filter="${esc(t)}" aria-pressed="false">${esc(clip(t, 28))} · ${n}</button>`).join("")}
         </div>
       </div>
       <ol id="quiz-qlist" class="mt-4 grid gap-3">${quiz.questions.map(qItem).join("")}</ol>
@@ -691,7 +684,8 @@
       <ul class="st-hm-key" aria-label="Chú giải bảng nhiệt"><li><i class="st-hm-bad"></i>Dưới 50% · cần hỗ trợ</li><li><i class="st-hm-mid"></i>50–69%</li><li><i class="st-hm-ok"></i>Từ 70% · nắm tốt</li><li><i class="st-hm-none"></i>Chưa làm</li><li class="st-muted">Giá trị là % câu đúng. Hiển thị tối đa 10 chuyên đề có nhiều học sinh làm nhất.</li></ul>`;
   }
 
-  const statsSkeleton = () => `<section class="mx-auto max-w-6xl px-4 pb-16 pt-10" aria-busy="true"><h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Thống kê kiến thức</h1>
+  const STATS_LEAD = "Xem chuyên đề nào hay sai nhất để biết nên ôn gì trước.";
+  const statsSkeleton = () => `<section class="page" aria-busy="true">${App.pageHead("Thống kê kiến thức", STATS_LEAD)}
     <p class="sr-only" role="status">Đang tính toán thống kê…</p>
     <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">${'<div class="st-skel st-skel-card"></div>'.repeat(4)}</div>
     <div class="mt-6 grid gap-4 lg:grid-cols-2"><div class="st-skel st-skel-chart"></div><div class="st-skel st-skel-chart"></div></div>
@@ -719,11 +713,11 @@
     const trend = trendSvg(students, statsState.subject);
 
     const seg = (key, label, icon) =>
-      `<button type="button" data-mode="${key}" aria-pressed="${statsState.mode === key}" class="inline-flex min-h-11 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${statsState.mode === key ? "bg-indigo-600 text-white shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`;
+      `<button type="button" data-mode="${key}" aria-pressed="${statsState.mode === key}" class="chip"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`;
 
     const kpi = (label, value, icon, color) =>
       `<div class="card flex items-center gap-4 p-4"><span class="flex h-11 w-11 flex-none items-center justify-center rounded-xl ${color}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
-        <div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">${label}</p><p class="text-2xl font-extrabold text-slate-900">${value}</p></div></div>`;
+        <div><p class="text-xs font-semibold text-slate-500">${label}</p><p class="text-2xl font-extrabold text-slate-900">${value}</p></div></div>`;
 
     const empty = isClass
       ? `<div class="st-empty"><h2 class="mt-4 text-lg font-extrabold text-slate-900">Chưa có dữ liệu lớp học</h2>
@@ -807,16 +801,10 @@
     }
 
     view.innerHTML = `
-    <section class="st-root mx-auto max-w-6xl px-4 pb-16 pt-10">
+    <section class="st-root page">
       <div class="st-print-head"><h2>Báo cáo ${isClass ? "lớp học" : "cá nhân"} · Thống kê kiến thức LabLuyen</h2><p>Ngày xuất: ${new Date().toLocaleDateString("vi-VN")} · ${students.length} học sinh · Môn: ${statsState.subject === "all" ? "tất cả" : esc(subjOf(statsState.subject).label)}</p></div>
-      <nav aria-label="Breadcrumb" class="st-noprint text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Thống kê kiến thức</span></nav>
-      <div class="mt-3 flex flex-wrap items-center gap-3">
-        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Thống kê kiến thức</h1>
-        <span class="st-noprint rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-emerald-700">Mới</span>
-      </div>
-      <p class="st-noprint mt-1.5 max-w-2xl text-slate-600">Xem chủ đề nào bị sai nhiều nhất để biết chính xác mảng kiến thức cần giảng lại hoặc ôn thêm.</p>
-
-      <div class="st-noprint mt-6 flex flex-wrap items-center justify-between gap-3">
+      ${App.pageHead("Thống kê kiến thức", STATS_LEAD)}
+      <div class="st-noprint flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">${seg("mine", "Của tôi", "fa-user")}${seg("class", "Cả lớp (giáo viên)", "fa-users")}</div>
         <div class="flex flex-wrap items-center gap-2">
           <label for="stats-subject" class="sr-only">Lọc theo môn</label>
@@ -906,11 +894,9 @@
 
   async function renderReview() {
     const A = window.Analytics;
-    const crumbs = `<nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ôn tập ngắt quãng</span></nav>`;
-    const shell = (inner) => `<section class="mx-auto max-w-3xl px-4 pb-16 pt-10">${crumbs}
-      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ôn tập ngắt quãng</h1>
-      <p class="mt-1.5 text-slate-600">Hệ thống nhắc bạn làm lại đúng những câu đã đến lúc dễ quên: làm đúng thì lần ôn sau cách xa hơn (1 → 6 ngày → lâu hơn), làm sai thì được ôn lại sớm vào ngày hôm sau.</p>
-      <div class="mt-6">${inner}</div></section>`;
+    const shell = (inner) => `<section class="page page-narrow">
+      ${App.pageHead("Ôn tập ngắt quãng", "Làm lại đúng những câu sắp quên. Đúng thì lần sau cách xa hơn (1 ngày, 6 ngày rồi lâu hơn), sai thì ôn lại vào hôm sau.")}
+      ${inner}</section>`;
     view.innerHTML = shell('<div class="card p-6" aria-busy="true"><div class="st-skel st-skel-h"></div><div class="st-skel mt-3"></div><div class="st-skel st-skel-s mt-3"></div><p class="sr-only" role="status">Đang tải danh sách câu cần ôn…</p></div>');
 
     if (A && !A.isOptedIn()) {

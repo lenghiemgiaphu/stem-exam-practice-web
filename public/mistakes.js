@@ -13,7 +13,6 @@
   const state = { tab: "all", subject: "", grade: "", topic: "", level: "", status: "open", shown: PAGE };
   let entries = [];
 
-  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><span aria-current="page">Sổ tay lỗi sai</span></nav>`;
 
   function build() {
     const marks = Marks.load().items;
@@ -134,9 +133,8 @@
     build();
     const real = entries.filter((e) => !e.onlyStar);
     const full = App.Store.list().length >= 200;
-    App.view.innerHTML = `<section class="p7-page">${crumbs}
-      <h1 class="p7-h1">Sổ tay lỗi sai</h1>
-      <p class="p7-muted p7-lead">Tự động gom những câu bạn làm sai. Làm đúng 2 lần liên tiếp, câu đó được chuyển sang “đã thuộc” (bạn có thể đổi lại).</p>
+    App.view.innerHTML = `<section class="page">
+      ${App.pageHead("Sổ tay lỗi sai", "Tự gom câu bạn làm sai. Làm đúng 2 lần liên tiếp thì câu chuyển sang “đã thuộc”.")}
       ${full ? '<p class="p7-note-info">Sổ tay dựa trên 200 lần làm gần nhất.</p>' : ""}
       ${overviewHtml()}
       <div class="p7-tabs" role="tablist" aria-label="Loại sổ tay">

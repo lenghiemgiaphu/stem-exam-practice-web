@@ -26,7 +26,7 @@ function applyMode(mode: Mode) {
   h.classList.toggle('dark', dark)
   h.classList.toggle('light', !dark)
   h.style.colorScheme = dark ? 'dark' : 'light'
-  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#0B1020' : '#4f46e5'))
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', dark ? '#17201d' : '#3e5eab'))
   return dark
 }
 

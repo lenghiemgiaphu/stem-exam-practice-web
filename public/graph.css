@@ -1,0 +1,27 @@
+/* Đồ thị kéo được (graph.js). Dùng ở landing (app/landing.css nhập tệp này) và trong lời giải của ứng dụng học (study.js nạp lười). */
+.gp { --gp-up: var(--color-indigo-600); --gp-down: var(--color-orange-600); color: var(--ink); }
+html.dark .gp { --gp-up: var(--color-indigo-300); --gp-down: var(--color-orange-400); }
+.gp-svg { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.gp.is-drag .gp-svg { cursor: grabbing; }
+.gp-svg path, .gp-svg line { fill: none; vector-effect: non-scaling-stroke; }
+.gp-grid { stroke: var(--line); stroke-width: 1; }
+.gp-axis { stroke: var(--faint); stroke-width: 1.5; }
+.gp-ticks text { font: 500 16px var(--font-text); fill: var(--muted); }
+.gp-curve { stroke: var(--line-2); stroke-width: 4; stroke-linecap: round; }
+.gp-run { stroke-width: 5; stroke-linecap: round; }
+.gp-run.is-up { stroke: var(--gp-up); }
+.gp-run.is-down { stroke: var(--gp-down); }
+.gp-tan { stroke: var(--ink); stroke-width: 1.75; }
+.gp-hit { fill: transparent; }
+.gp-dot { fill: var(--color-amber-300); stroke: var(--ink); stroke-width: 2.5; transition: r var(--dur-fast) var(--ease); }
+html.dark .gp-dot { stroke: var(--bg); }
+.gp-svg:hover .gp-dot, .gp.is-drag .gp-dot { r: 11px; }
+.gp-m text { font: italic 700 22px var(--font-head); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 5px; }
+.gp-range { display: block; width: 100%; height: 2.75rem; margin: 0; accent-color: var(--brand); cursor: pointer; background: transparent; }
+.gp-read { margin: 0; min-height: 1.6em; font-size: var(--fs-5); font-weight: 600; font-variant-numeric: tabular-nums; }
+.gp[data-dir="up"] .gp-read { color: var(--gp-up); }
+.gp[data-dir="down"] .gp-read { color: var(--gp-down); }
+.gp-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: .25rem 0 0; font-size: var(--fs-2); color: var(--muted); }
+.gp-key span { display: inline-flex; align-items: center; gap: .45rem; }
+.gp-key i { width: 1.1rem; height: 4px; border-radius: 999px; background: var(--gp-up); }
+.gp-key i.is-down { background: var(--gp-down); }

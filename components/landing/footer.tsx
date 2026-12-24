@@ -50,7 +50,7 @@ export function Footer() {
         <div className="lab-foot-grid">
           <div data-foot="brand" className="lab-foot-brand">
             <p className="lab-foot-logo">
-              Lab<span>Luyen</span>
+              LabLuyen
             </p>
             <p className="lab-foot-desc">Nền tảng luyện thi THPT môn Toán – Vật lí – Hóa học – Sinh học – Tiếng Anh.</p>
           </div>

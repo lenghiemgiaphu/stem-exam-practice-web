@@ -59,7 +59,6 @@
   const THIRD = [
     ["KaTeX (hiển thị công thức)", "cdn.jsdelivr.net"],
     ["Firebase SDK (đăng nhập, đồng bộ Firestore)", "www.gstatic.com, googleapis.com"],
-    ["Phông chữ", "fonts.googleapis.com, fonts.gstatic.com"],
     ["Đo lượt truy cập trang (Vercel Web Analytics, ở trang giới thiệu /)", "vercel-insights / vercel.com"],
   ];
 
@@ -123,8 +122,8 @@
   }
 
   function render() {
-    App.view.innerHTML = `<section class="p7-page p7-privacy" data-p7-privacy>
-      <h1 class="p7-h1" tabindex="-1" id="p7-priv-h">Quyền riêng tư &amp; dữ liệu</h1>
+    App.view.innerHTML = `<section class="page p7-privacy" data-p7-privacy>
+      ${App.pageHead("Quyền riêng tư &amp; dữ liệu", "", "", ' tabindex="-1" id="p7-priv-h"')}
       <div class="p7-draft" role="note"><b>Bản nháp kỹ thuật — cần chủ dự án/tư vấn pháp lý duyệt, đặc biệt vì người dùng có thể dưới 18 tuổi.</b>
         Trang này chỉ mô tả những gì mã nguồn hiện làm; nó <b>không</b> tuyên bố tuân thủ bất kỳ luật hay tiêu chuẩn nào.</div>
 

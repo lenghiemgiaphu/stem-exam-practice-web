@@ -1,22 +1,8 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
-import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import './globals.css'
 import './landing.css'
 import { GlobalFooter } from '@/components/landing/global-footer'
-
-const sans = Plus_Jakarta_Sans({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-sans',
-  display: 'swap',
-})
-const mono = JetBrains_Mono({
-  subsets: ['latin', 'vietnamese'],
-  weight: ['500', '700'],
-  variable: '--font-mono',
-  display: 'swap',
-})
 
 const DESCRIPTION =
   'LabLuyen — nền tảng luyện thi THPT môn Toán, Vật lí, Hóa học, Sinh học, Tiếng Anh: ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, chấm điểm thang 10, gia sư AI và đấu trắc nghiệm trực tiếp.'
@@ -58,8 +44,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   colorScheme: 'light dark',
   themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#4f46e5' },
-    { media: '(prefers-color-scheme: dark)', color: '#0B1020' },
+    { media: '(prefers-color-scheme: light)', color: '#3e5eab' },
+    { media: '(prefers-color-scheme: dark)', color: '#17201d' },
   ],
 }
 
@@ -78,8 +64,11 @@ h.style.colorScheme=d?'dark':'light';
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="vi" suppressHydrationWarning>
       <head>
+        {/* Phông tự lưu, khai báo @font-face trong public/tokens.css */}
+        <link rel="preload" href="/fonts/podkova.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         <script dangerouslySetInnerHTML={{ __html: HEAD_SCRIPT }} />
         {/* D2: tuỳ chọn "Giao diện & Cá nhân hóa" (public/prefs-boot.js, đồng bộ, cùng origin): đặt data-accent / data-fs / data-radius… lên <html> TRƯỚC khi vẽ.
             Tệp ngoài nên không đụng tới script inline ở trên; CSP (next.config.mjs) cho phép script-src 'self' nên không cần sửa. */}

@@ -30,8 +30,7 @@ for (const width of [360, 768, 1280]) {
   }
 }
 
-// Axe không kết luận được tương phản trên nền gradient → tự tính với từng màu mốc trong vùng nút nhìn thấy.
-test('nút chính của landing: chữ đạt ≥ 4,5:1 trên hai màu chính của gradient (sáng và tối)', async ({ page }) => {
+test('nút chính của landing: nền một màu, chữ đạt ≥ 4,5:1 (sáng và tối)', async ({ page }) => {
   for (const theme of ['light', 'dark']) {
     await open(page, '/', 1280, theme)
     const rows = await page.evaluate(() => {
@@ -40,13 +39,13 @@ test('nút chính của landing: chữ đạt ≥ 4,5:1 trên hai màu chính c�
       return [...document.querySelectorAll('.landing .ln-btn-primary')].map((e) => {
         const c = getComputedStyle(e)
         const fg = lum(rgbs(c.color)[0])
-        const ratios = rgbs(c.backgroundImage).slice(0, 2).map((x) => { const bg = lum(x); return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) })
-        return { text: e.textContent.trim(), n: ratios.length, min: Math.min(...ratios) }
+        const bg = lum(rgbs(c.backgroundColor)[0])
+        return { text: e.textContent.trim(), image: c.backgroundImage, alpha: /rgba/.test(c.backgroundColor), min: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) }
       })
     })
-    expect(rows.length).toBeGreaterThanOrEqual(3)
+    expect(rows.length).toBeGreaterThanOrEqual(2)
     for (const r of rows) {
-      expect(r.n, `${theme}: "${r.text}" mất nền gradient`).toBe(2)
+      expect([r.image, r.alpha], `${theme}: "${r.text}" phải có nền đặc một màu`).toEqual(["none", false])
       expect(r.min, `${theme}: "${r.text}"`).toBeGreaterThanOrEqual(4.5)
     }
   }
@@ -57,4 +56,66 @@ test('trang quản trị khi chưa đăng nhập: không vi phạm axe, không t
   const res = await new AxeBuilder({ page }).withTags(TAGS).analyze()
   expect(res.violations.map((v) => v.id)).toEqual([])
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(1)
+})
+
+test('màn đầu: kéo M thì đồ thị được tô và số đọc đổi; bàn phím làm được y như vậy', async ({ page }) => {
+  await open(page, '/', 1280, 'light')
+  const gp = page.locator('.ln-hero .gp')
+  await expect(gp).toHaveAttribute('data-on', '1')
+  const box = await gp.locator('.gp-svg').boundingBox()
+  const dot = await gp.locator('.gp-dot').boundingBox()
+  await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 8 }) // x = 1, đồ thị đang đi xuống
+  await page.mouse.up()
+  await expect(gp.locator('.gp-read')).toContainText('đang đi xuống')
+  expect(Number(await gp.locator('.gp-seen').getAttribute('width'))).toBeGreaterThan(100)
+  // Thay đúng số x đang hiện vào y' = 3x² − 6x phải ra số y' đang hiện (sai số làm tròn 0,005).
+  const [sx, sy] = (await gp.locator('.gp-read').innerText()).replace(/−/g, '-').match(/-?\d+(?:,\d+)?/g).map((s) => Number(s.replace(',', '.')))
+  expect(Math.abs(3 * sx * sx - 6 * sx - sy)).toBeLessThanOrEqual(0.0051)
+  const range = page.getByRole('slider', { name: /Hoành độ điểm M/ })
+  await range.focus()
+  await page.keyboard.press('Home')
+  await expect(range).toHaveAttribute('aria-valuetext', /đang đi lên/)
+  await page.getByRole('button', { name: /A \(0; 2\)/ }).click()
+  await expect(page.locator('.ln-sheet-fb')).toContainText('Chưa đúng')
+  await page.getByRole('button', { name: /B \(−∞; 0\)/ }).click()
+  await expect(page.locator('.ln-sheet-fb')).toContainText('Đúng rồi')
+  await expect(page.getByRole('link', { name: 'Làm tiếp chuyên đề này' })).toBeVisible()
+})
+
+test('điện thoại 360px: kéo M không làm trang trôi, vuốt dọc trên đồ thị vẫn cuộn được', async ({ page }) => {
+  await open(page, '/', 360, 'light')
+  expect(await page.locator('.ln-hero .gp-svg').evaluate((e) => getComputedStyle(e).touchAction)).toBe('pan-y')
+})
+
+test('mọi chuyên đề và số liệu ghi trên landing đều có thật trong ngân hàng', async ({ page }) => {
+  await open(page, '/', 1280, 'light')
+  const hrefs = await page.locator('.ln-topics a, .ln-subj h3 a').evaluateAll((a) => a.map((x) => decodeURIComponent(x.hash)))
+  expect(hrefs.length).toBeGreaterThan(15)
+  const lead = await page.locator('.ln-hero .ln-lead').innerText()
+  await page.goto('/index.html#/bank')
+  const real = await page.evaluate(() => ({
+    routes: questionBank.map((q) => `#/practice/${q.subject}/${q.grade}/${q.topic}`).concat([...new Set(questionBank.map((q) => `#/bank/${q.subject}`))]),
+    total: questionBank.length, exams: mockExams.length, noExplain: questionBank.filter((q) => !String(q.explanation || '').trim()).length,
+    hero: questionBank.find((q) => q.id === 'mat_12_01'),
+  }))
+  expect(hrefs.filter((h) => !real.routes.includes(h))).toEqual([])
+  expect(lead).toContain(`${real.total} câu hỏi`)
+  expect(lead).toContain(`${real.exams} đề`)
+  expect(real.noExplain).toBe(0) // "câu nào cũng có lời giải"
+  expect(real.hero.correctAnswer).toBe('B')
+})
+
+test('landing và ứng dụng không gọi Google Fonts; phông tự lưu nạp được', async ({ page }) => {
+  const hosts = new Set()
+  page.on('request', (r) => hosts.add(new URL(r.url()).host))
+  for (const url of ['/', '/admin/analytics', '/index.html#/bank']) {
+    await page.goto(url)
+    await page.waitForLoadState('load')
+    expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily), url).toMatch(/^"?Onest/)
+    const ok = await page.evaluate(async () => { await document.fonts.ready; return ['400 16px Onest', '700 32px Podkova'].map((f) => document.fonts.check(f, 'Điểm số ậẵữ')) })
+    expect(ok, url).toEqual([true, true])
+  }
+  expect([...hosts].filter((h) => /fonts\.g/.test(h))).toEqual([])
 })

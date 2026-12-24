@@ -1,0 +1,59 @@
+/* diagnose.css — gia sư tìm chỗ hiểu sai (diagnose.js). Màu, cỡ chữ và bo góc lấy từ token chung. */
+.dx { margin-top: 1rem; padding: 1rem; background: var(--surface-2); border-radius: var(--r-lg); color: var(--ink); scroll-margin: 5rem 0 7rem; }
+.dx-hide { display: none !important; }
+.dx-head { display: flex; gap: .75rem; align-items: flex-start; }
+.dx-pal { flex: none; width: 3.25rem; height: auto; }
+.dx-say { flex: 1; min-width: 0; padding: .7rem .9rem; background: var(--surface); border-radius: var(--r-md); font-weight: 600; line-height: 1.55; outline: none; }
+.dx-fix { margin-top: .4rem; font-weight: 400; }
+.dx-probe { margin-top: .9rem; }
+.dx-ask { font-weight: 600; line-height: 1.55; }
+.dx-scene { margin-top: .75rem; padding: .75rem; background: var(--surface); border-radius: var(--r-md); }
+.dx-svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; }
+.dx-note { margin-top: .35rem; text-align: center; font-size: var(--fs-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+.dx-ctl { display: flex; gap: .75rem; align-items: center; justify-content: center; max-width: 30rem; margin: .25rem auto 0; }
+.dx-range { flex: 1; min-width: 0; height: 44px; accent-color: var(--brand); cursor: pointer; }
+.dx-btn { min-height: 44px; padding: 0 1rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font-weight: 600; }
+.dx-opts { display: grid; gap: .5rem; margin-top: .75rem; }
+@media (min-width: 640px) { .dx-opts { grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); } }
+.dx-opt { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 48px; padding: .55rem .9rem; border: 1.5px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); text-align: left; font-weight: 600; }
+.dx-opt:not(:disabled):hover { border-color: var(--brand); }
+.dx-opt.is-ok { border-color: var(--ok); }
+.dx-opt.is-bad { border-color: var(--bad); }
+.dx-tag { flex: none; font-size: var(--fs-1); }
+.dx-why { margin-top: .9rem; font-size: var(--fs-2); line-height: 1.55; }
+.dx-why summary { min-height: 44px; display: flex; align-items: center; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.dx-why ul { display: grid; gap: .5rem; margin: .5rem 0; padding: 0; list-style: none; }
+.dx-why li { display: grid; grid-template-columns: minmax(0, 1fr) 5rem 2.75rem; gap: .6rem; align-items: center; }
+.dx-why b { text-align: right; font-variant-numeric: tabular-nums; }
+.dx-meter { height: 8px; border-radius: var(--r-xs); background: var(--line); overflow: hidden; }
+.dx-meter i { display: block; height: 100%; background: var(--brand); }
+.dx-foot { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .9rem; }
+
+/* Hình */
+.dx-t { fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.dx-on { stroke: none; fill: #fff; font-weight: 700; }
+.dx-axis { stroke: var(--muted); stroke-width: 1.5; }
+.dx-wall { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.dx-coil { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.dx-mass { fill: var(--brand); }
+.dx-eye { fill: #fff; }
+.dx-pupil { fill: #1c2320; }
+.dx-mouth { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; }
+.dx-arrow { fill: none; stroke: var(--bad); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.dx-ring, .dx-box { fill: none; stroke: var(--line); stroke-width: 2; }
+.dx-dash, .dx-loop { fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.dx-dash { stroke-dasharray: 4 4; }
+.dx-gone { stroke-dasharray: 3 4; }
+.dx-dot-b { fill: var(--ink); }
+.dx-track { fill: var(--line); }
+.dx-fill-a { fill: var(--brand); }
+.dx-fill-b { fill: var(--warn); }
+.dx-curve { fill: none; stroke: var(--brand); stroke-width: 3; stroke-linecap: round; }
+.dx-tan { stroke: var(--bad); stroke-width: 2.5; stroke-linecap: round; }
+.dx-area { fill: var(--brand); opacity: .2; }
+.dx-red { fill: var(--color-rose-600); }
+.dx-green { fill: var(--color-emerald-700); }
+@media (prefers-reduced-motion: no-preference) {
+  .dx-pal { animation: dx-bob 2.4s ease-in-out infinite alternate; }
+  @keyframes dx-bob { to { transform: translateY(3px); } }
+}

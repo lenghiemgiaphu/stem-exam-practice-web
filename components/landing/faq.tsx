@@ -13,7 +13,6 @@ export function Faq() {
   return (
     <section id="faq" className="ln-section" aria-labelledby="faq-title">
       <div className="ln-wrap">
-        <p className="ln-eyebrow">Giải đáp</p>
         <h2 id="faq-title" className="ln-h2">
           Câu hỏi thường gặp
         </h2>

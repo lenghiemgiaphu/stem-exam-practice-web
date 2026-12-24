@@ -27,6 +27,10 @@ Web luyện thi THPT. Người dùng gồm học sinh dưới 18 tuổi. Trả l
 - Thứ tự `<script>` trong `public/index.html` có ý nghĩa. Không đổi khi chưa kiểm phụ thuộc.
 
 ## CSS
+- Token (màu, phông, cỡ chữ, bo góc) chỉ sửa ở `public/tokens.css`; landing, SPA và admin dùng chung.
+  Không ghi cứng màu nhấn, `border-radius`, `font-size` (`tests/tokens.test.mjs` chặn).
+- Hướng giao diện: màu phẳng, không gradient trang trí, không bóng màu, không nhãn viết hoa trên tiêu đề.
+  Phông tự lưu trong `public/fonts/`, không gọi Google Fonts.
 - SPA: sửa `styles/spa.css` rồi chạy `pnpm build:spa-css`. KHÔNG sửa tay `public/tw.css`.
 - KHÔNG dùng `@layer` trong CSS của SPA. Màu v3 nằm ở `styles/spa-v3-colors.css`.
 - Class Tailwind trong SPA viết nguyên văn. Không ghép chuỗi (`"bg-" + c`); nếu buộc phải động,

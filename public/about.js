@@ -37,10 +37,9 @@
   function renderAbout() {
     view.innerHTML = `
     <section class="hero-bg">
-      <div class="mx-auto max-w-6xl px-4 pb-14 pt-14">
-        <p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Giới thiệu LabLuyen</p>
-        <h1 class="mt-3 max-w-3xl text-4xl font-extrabold leading-tight tracking-tight text-slate-900 sm:text-5xl">Nền tảng ôn thi Toán, Lý, Hóa, Sinh, Anh giúp học đều, hiểu sâu và thấy rõ tiến bộ</h1>
-        <p class="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">LabLuyen kết hợp ngân hàng câu hỏi theo chương trình THPT, đề thi bấm giờ, trợ lý AI và yếu tố trò chơi hóa để học sinh luyện tập mỗi ngày, còn giáo viên nắm được lớp mình đang vướng ở đâu.</p>
+      <div class="mx-auto max-w-6xl px-4 pb-4 pt-8">
+        <h1 class="page-title">Về LabLuyen</h1>
+        <p class="mt-3 max-w-2xl text-lg leading-relaxed text-slate-600">LabLuyen kết hợp ngân hàng câu hỏi theo chương trình THPT, đề thi bấm giờ, trợ lý AI và yếu tố trò chơi hóa để học sinh luyện tập mỗi ngày, còn giáo viên nắm được lớp mình đang vướng ở đâu.</p>
         <div class="mt-7 flex flex-wrap gap-3"><a href="#/bank" class="btn btn-primary btn-lg">Bắt đầu luyện tập</a><a href="#/live" class="btn btn-secondary btn-lg"><i class="fa-solid fa-gamepad" aria-hidden="true"></i>Thử đấu trực tiếp</a></div>
       </div>
     </section>

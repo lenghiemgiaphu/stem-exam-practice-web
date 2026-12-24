@@ -55,12 +55,12 @@
     return `<div class="card p-6" data-p7-weekly>
       <h2 class="text-lg font-extrabold text-slate-900">Tuần này so với tuần trước</h2>
       <div class="mt-2 overflow-x-auto"><table class="w-full text-sm"><caption class="sr-only">So sánh XP, số câu và độ chính xác của tuần này với tuần trước</caption>
-        <thead><tr class="text-xs uppercase tracking-wide text-slate-500"><th scope="col" class="pb-1 text-left"><span class="sr-only">Chỉ số</span></th><th scope="col" class="pb-1 pr-3 text-left">Tuần này</th><th scope="col" class="pb-1 pr-3 text-left">Tuần trước</th><th scope="col" class="pb-1 text-left">Chênh lệch</th></tr></thead>
+        <thead><tr class="text-xs text-slate-500"><th scope="col" class="pb-1 text-left"><span class="sr-only">Chỉ số</span></th><th scope="col" class="pb-1 pr-3 text-left">Tuần này</th><th scope="col" class="pb-1 pr-3 text-left">Tuần trước</th><th scope="col" class="pb-1 text-left">Chênh lệch</th></tr></thead>
         <tbody>${row("XP", cur.xp, prev.xp, n, "")}${row("Số câu", cur.questions, prev.questions, n, "")}${row("Chính xác", acc(cur), acc(prev), (v) => `${v}%`, "%")}</tbody></table></div>
       <p class="mt-2 text-xs text-slate-500">Chỉ so sánh với chính bạn, không có bảng xếp hạng. Tuần bắt đầu từ Thứ 2.</p>
     </div>`;
   }
-  const freezeHtml = (state) => `<p class="mt-3 flex items-center gap-2 text-sm text-slate-600"><span class="rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-700">❄ ${state.freezes}/${FREEZE_MAX}</span>băng giữ chuỗi. Nhận thêm 1 băng khi chuỗi đạt 7, 14, 21… ngày; băng tự dùng khi bạn bỏ lỡ đúng 1 ngày.</p>`;
+  const freezeHtml = (state) => `<p class="mt-3 flex items-start gap-2 text-sm text-slate-600"><span class="shrink-0 whitespace-nowrap rounded-full bg-sky-100 px-2 py-0.5 text-xs font-bold text-sky-700">❄ ${state.freezes}/${FREEZE_MAX}</span><span>băng giữ chuỗi. Nhận thêm 1 băng khi chuỗi đạt 7, 14, 21… ngày; băng tự dùng khi bạn bỏ lỡ đúng 1 ngày.</span></p>`;
 
   function refreshQuests() {
     const state = load();
@@ -132,19 +132,16 @@
       .join("");
 
     view.innerHTML = `
-    <section class="mx-auto max-w-6xl px-4 pt-10">
-      <div class="flex flex-wrap items-center gap-3"><p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Thành tích</p><button type="button" class="btn btn-ghost btn-sm" data-lay="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Tùy chỉnh</button></div>
-      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">Hành trình học tập của bạn</h1>
-      <p class="mt-2 max-w-2xl text-slate-600">Mỗi ngày học, mỗi câu đúng đều được ghi nhận. Giữ chuỗi, tích lũy XP và mở khóa huy hiệu để duy trì thói quen ôn luyện.</p>
-
-      <div class="lay-fit mt-8 grid gap-5 lg:grid-cols-[1.2fr_1fr]">
+    <section class="page">
+      ${LabApp.pageHead("Thành tích", "Mỗi ngày học, mỗi câu đúng đều được ghi nhận thành chuỗi ngày, XP và huy hiệu.", `<button type="button" class="btn btn-ghost btn-sm" data-lay="open" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Tùy chỉnh</button>`)}
+      <div class="lay-fit grid gap-5 lg:grid-cols-[1.2fr_1fr]">
         <div data-block="profile.level" class="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:p-8">
           <div class="relative mx-auto h-36 w-36 flex-none">
             <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="Tiến độ lên cấp ${pct}%">
-              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke="#e2e8f0"></circle>
-              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round" style="stroke:var(--color-indigo-600,#4f46e5)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"></circle>
+              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" style="stroke:var(--line)"></circle>
+              <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round" style="stroke:var(--color-indigo-600)" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}"></circle>
             </svg>
-            <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold uppercase tracking-wide text-slate-500">Cấp</span><span class="text-4xl font-extrabold text-slate-900">${level}</span></div>
+            <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-xs font-bold text-slate-500">Cấp</span><span class="text-4xl font-extrabold text-slate-900">${level}</span></div>
           </div>
           <div class="min-w-0 flex-1">
             <p class="text-xl font-extrabold text-slate-900">${esc(titleOf(level))}</p>
@@ -173,7 +170,7 @@
 
       <dl data-block="profile.stats" class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
         ${[["Bài đã làm", state.stats.attempts], ["Câu đã trả lời", state.stats.questions], ["Độ chính xác", `${accuracy}%`], ["Trận đấu trực tiếp", state.stats.liveGames]]
-          .map(([k, v]) => `<div class="card p-4"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">${k}</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${v}</dd></div>`)
+          .map(([k, v]) => `<div class="card p-4"><dt class="text-xs font-semibold text-slate-500">${k}</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${v}</dd></div>`)
           .join("")}
       </dl>
       <div class="lay-fit mt-5 grid gap-5 lg:grid-cols-2">

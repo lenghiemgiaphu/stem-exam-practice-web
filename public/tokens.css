@@ -1,0 +1,101 @@
+/* =====================================================================
+ * LabLuyen — tokens.css: NGUỒN DUY NHẤT cho màu, bóng, bo góc, cỡ chữ và nhịp chuyển động của cả ba vùng:
+ *   - Ứng dụng học: public/index.html nạp tệp này đầu tiên.
+ *   - Landing và admin: app/globals.css @import tệp này.
+ * Muốn đổi màu thương hiệu, độ bo hay thang chữ thì sửa ở ĐÂY. Các tệp khác chỉ dùng var(--…), không ghi giá trị cứng cho màu
+ * nhấn, bo góc và cỡ chữ (tests/tokens.test.mjs kiểm). Bảng màu đầy đủ (--color-slate-*, --color-rose-*…) ở styles/spa-v3-colors.css.
+ * ===================================================================== */
+
+/* ---------- 1. Dải màu nhấn ----------
+ * --color-indigo-* là "màu nhấn" (tên theo Tailwind nên bg-indigo-600… cũng đổi theo). Mặc định là chàm trầm của vải chàm, không phải tím sáng.
+ * Người học đổi màu nhấn → html[data-accent] ghi đè dải → mọi nơi đổi theo, không cần JS.
+ * Giao diện dùng màu PHẲNG: nút và mảng nền chỉ có một màu, không gradient, không bóng màu.
+ * Chữ trắng trên bậc 600 đạt WCAG AA ở cả năm màu (tests/tokens.test.mjs đo). */
+/* Chàm: màu vải chàm, mặc định */
+:root {
+  --color-indigo-50: #f2f6fe; --color-indigo-100: #e3ecfe; --color-indigo-200: #c8d8fa; --color-indigo-300: #a5bef1; --color-indigo-400: #84a2e2; --color-indigo-500: #5a7ac5; --color-indigo-600: #3e5eab; --color-indigo-700: #2d4784; --color-indigo-800: #243868; --color-indigo-900: #1c2c51; --color-indigo-950: #121d36;
+}
+/* Xanh ngọc */
+html[data-accent="teal"] {
+  --color-indigo-50: #f1f7f7; --color-indigo-100: #e1efee; --color-indigo-200: #c3dfdc; --color-indigo-300: #9cc8c3; --color-indigo-400: #77b0aa; --color-indigo-500: #448b85; --color-indigo-600: #1e706a; --color-indigo-700: #125651; --color-indigo-800: #104340; --color-indigo-900: #103532; --color-indigo-950: #0b2321;
+}
+/* Tím mực */
+html[data-accent="purple"] {
+  --color-indigo-50: #f8f4fc; --color-indigo-100: #f2e7f9; --color-indigo-200: #e3cff1; --color-indigo-300: #cfb0e3; --color-indigo-400: #b891d1; --color-indigo-500: #9567b1; --color-indigo-600: #7a4a96; --color-indigo-700: #5e3674; --color-indigo-800: #4a2b5b; --color-indigo-900: #392247; --color-indigo-950: #26162f;
+}
+/* Hổ phách */
+html[data-accent="amber"] {
+  --color-indigo-50: #fbf4ef; --color-indigo-100: #f7e9de; --color-indigo-200: #ecd3be; --color-indigo-300: #dcb595; --color-indigo-400: #c8986f; --color-indigo-500: #a66f3d; --color-indigo-600: #8b5318; --color-indigo-700: #6b3e0d; --color-indigo-800: #54310d; --color-indigo-900: #42270c; --color-indigo-950: #2b1909;
+}
+/* Hồng */
+html[data-accent="rose"] {
+  --color-indigo-50: #fef2f4; --color-indigo-100: #fee4e8; --color-indigo-200: #facad1; --color-indigo-300: #efa7b3; --color-indigo-400: #de8596; --color-indigo-500: #bd576e; --color-indigo-600: #a13753; --color-indigo-700: #7d273e; --color-indigo-800: #622031; --color-indigo-900: #4c1a26; --color-indigo-950: #331119;
+}
+
+/* ---------- 2. Token ngữ nghĩa ----------
+ * Sáng = trang giấy, tối = bảng phấn. Xám của cả hai ngả nhẹ sang xanh lá nên không lạnh như xám xanh mặc định của Tailwind. */
+:root {
+  --bg: #f5f6f3; --surface: #ffffff; --surface-2: #ebede8; --surface-3: #dee1da;
+  --ink: #1c2320; --ink-2: #4a524d; --line: #dee1da; --line-2: #c6cbc3;
+  --muted: #5d6660; /* chữ phụ: ≥ 4,5:1 trên ba nền đầu */
+  --faint: #7d867f;  /* dấu nhắc, biểu tượng phụ; không dùng cho câu chữ cần đọc */
+  --brand: var(--color-indigo-600); --brand-ink: var(--color-indigo-700);
+  --brand-fill: var(--color-indigo-600); --brand-fill-hover: var(--color-indigo-700); /* nền nút, chữ trắng ở cả hai giao diện */
+  --board: #24423a; --chalk: #eef2ea; /* bảng phấn: phòng đấu trực tiếp, tối ở cả hai giao diện */
+  --marker: #ffe08a; /* bút dạ quang: chỗ đang được chú ý */
+  --accent: var(--color-sky-600); --ok: var(--color-emerald-500); --warn: var(--color-amber-500); --bad: var(--color-rose-500);
+
+  --shadow-1: 0 1px 2px rgba(28,35,32,.05);
+  --shadow-2: 0 2px 8px -2px rgba(28,35,32,.10);
+  --shadow-3: 0 18px 40px -18px rgba(28,35,32,.30), 0 2px 8px -2px rgba(28,35,32,.10);
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--color-indigo-500) 18%, transparent);
+
+  /* Phông tự lưu (public/fonts, giấy phép OFL): Podkova cho tiêu đề và con số lớn, Onest cho mọi thứ còn lại. */
+  --font-text: "Onest", "Onest Fallback", system-ui, sans-serif;
+  --font-head: "Podkova", "Podkova Fallback", Rockwell, Georgia, serif;
+  --font-num: var(--font-text); /* đồng hồ, điểm số: đi cùng font-variant-numeric: tabular-nums */
+
+  /* Bo góc: xs vạch/ô nhỏ · sm nhãn · md nút, ô nhập · lg thẻ · xl hộp thoại, khối lớn. Viên thuốc: 999px. */
+  --r-xs: 3px; --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px;
+
+  /* Cỡ chữ: 8 bậc. Không có chữ nào dưới 12px. */
+  --fs-1: .75rem; --fs-2: .8125rem; --fs-3: .875rem; --fs-4: .9375rem;
+  --fs-5: 1rem; --fs-6: 1.125rem; --fs-7: 1.25rem; --fs-8: 1.5rem;
+  --fs-title: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem); /* h1 của trang trong ứng dụng */
+
+  --dur-fast: 120ms; --dur-base: 220ms; --dur-slow: 560ms;
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+html.dark {
+  color-scheme: dark;
+  --bg: #17201d; --surface: #1f2a26; --surface-2: #293530; --surface-3: #33413b;
+  --ink: #eaeee7; --ink-2: #c3cdc5; --muted: #a2afa7; --faint: #8c9a92; --line: #35433d; --line-2: #4a5b53;
+  --brand: var(--color-indigo-400); --brand-ink: var(--color-indigo-200);
+  --board: #1b302a; --marker: #6b5a1e;
+  --accent: var(--color-sky-400); --ok: var(--color-emerald-400); --warn: var(--color-amber-400); --bad: var(--color-rose-400);
+  --shadow-1: 0 1px 2px rgba(0,0,0,.25);
+  --shadow-2: 0 4px 12px -4px rgba(0,0,0,.4);
+  --shadow-3: 0 24px 48px -16px rgba(0,0,0,.6);
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--color-indigo-400) 26%, transparent);
+}
+
+/* ---------- 2b. Phông ---------- */
+@font-face { font-family: "Onest"; font-style: normal; font-weight: 400 800; font-display: swap; src: url("/fonts/onest.woff2") format("woff2"); }
+@font-face { font-family: "Podkova"; font-style: normal; font-weight: 500 700; font-display: swap; src: url("/fonts/podkova.woff2") format("woff2"); }
+/* Phông thay thế đã chỉnh số đo cho gần bằng phông thật → chữ không nhảy khi phông tải xong. */
+@font-face { font-family: "Onest Fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 103.4%; ascent-override: 93.8%; descent-override: 29.5%; line-gap-override: 0%; }
+@font-face { font-family: "Podkova Fallback"; src: local("Arial"), local("Liberation Sans"); size-adjust: 101%; ascent-override: 85%; descent-override: 24.7%; line-gap-override: 0%; }
+
+/* ---------- 3. Lựa chọn của người học (thuộc tính do prefs-boot.js đặt trước khi vẽ) ----------
+ * --radius-* là thang bo góc của Tailwind (rounded-lg, rounded-2xl…), đổi cùng tỉ lệ. */
+html[data-radius="sharp"] {
+  --r-xs: 1px; --r-sm: 2px; --r-md: 4px; --r-lg: 5px; --r-xl: 7px;
+  --radius-md: .1125rem; --radius-lg: .15rem; --radius-xl: .225rem; --radius-2xl: .3rem; --radius-3xl: .45rem;
+}
+html[data-radius="round"] {
+  --r-xs: 6px; --r-sm: 12px; --r-md: 18px; --r-lg: 24px; --r-xl: 36px;
+  --radius-md: .5625rem; --radius-lg: .75rem; --radius-xl: 1.125rem; --radius-2xl: 1.5rem; --radius-3xl: 2.25rem;
+}
+html[data-fs="sm"] { font-size: 93.75%; }
+html[data-fs="lg"] { font-size: 112.5%; }

@@ -55,13 +55,13 @@ export const DEFAULT_PREFS: Prefs = {
 
 export const ACCENT_ORDER: Accent[] = ['indigo', 'teal', 'purple', 'amber', 'rose']
 export const ACCENT_LABELS: Record<Accent, string> = { indigo: 'Chàm', teal: 'Xanh ngọc', purple: 'Tím', amber: 'Hổ phách', rose: 'Hồng' }
-// Màu thương hiệu (nút chính) và màu thứ hai của gradient — cùng bảng hex với D1 (personalize.css).
-export const ACCENT_SWATCH: Record<Accent, [string, string]> = {
-  indigo: ['#4f46e5', '#7c3aed'],
-  teal: ['#0f766e', '#0e7490'],
-  purple: ['#9333ea', '#c026d3'],
-  amber: ['#b45309', '#c2410c'],
-  rose: ['#e11d48', '#db2777'],
+// Màu thương hiệu cho ô chọn màu: cùng giá trị với --color-indigo-600 trong public/tokens.css.
+export const ACCENT_SWATCH: Record<Accent, string> = {
+  indigo: '#3e5eab',
+  teal: '#1e706a',
+  purple: '#7a4a96',
+  amber: '#8b5318',
+  rose: '#a13753',
 }
 
 /** Trang dùng cho `hide` của landing (SPA dùng khóa "home", "profile"… nên không trùng). */

@@ -18,7 +18,6 @@ Chỉ giá trị đúng `1` mới bật chặn (`true`, `0`, để trống đề
 | `cdn.jsdelivr.net` | KaTeX (công thức) — script, CSS, phông; cả cửa sổ in/xuất đề | `script-src`, `style-src`, `font-src` |
 | `www.gstatic.com` | Firebase SDK (script đồng bộ trong `index.html`) | `script-src` |
 | `apis.google.com` | Firebase Auth nạp `gapi` khi đăng nhập bằng cửa sổ (popup) | `script-src` |
-| `fonts.googleapis.com`, `fonts.gstatic.com` | Phông chữ (landing dùng `next/font`; SPA nạp CSS phông) | `style-src`, `font-src` |
 | `*.googleapis.com` (`identitytoolkit`, `securetoken`…) | API của Firebase Auth | `connect-src` |
 | `*.firebaseapp.com` (đúng `authDomain` của bạn) | Khung ẩn và trang xử lý đăng nhập | `connect-src`, `frame-src` |
 | `accounts.google.com` | Cửa sổ đăng nhập Google | `frame-src` |
@@ -31,6 +30,9 @@ Trình duyệt **không** gọi trực tiếp Supabase, Gemini/AI Gateway hay Up
 - `https://www.googletagmanager.com` — không có thẻ Google Tag Manager/Analytics nào trong mã.
 - `https://*.supabase.co` ở `connect-src` — trình duyệt không gọi Supabase.
 
+### Đã gỡ ở P11
+- `https://fonts.googleapis.com`, `https://fonts.gstatic.com` — phông đã tự lưu trong `public/fonts/`.
+
 ### Đã bổ sung (bản P7 còn thiếu — bật chặn nguyên trạng sẽ làm hỏng đăng nhập Google)
 - `frame-src https://*.firebaseapp.com https://accounts.google.com`
 - `script-src … https://apis.google.com`
@@ -40,8 +42,8 @@ Trình duyệt **không** gọi trực tiếp Supabase, Gemini/AI Gateway hay Up
 ```
 default-src 'self';
 script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://va.vercel-scripts.com;
-style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
-font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net;
+style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net;
+font-src 'self' data: https://cdn.jsdelivr.net;
 img-src 'self' data: blob: https:;
 connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://vitals.vercel-insights.com https://va.vercel-scripts.com;
 frame-src https://*.firebaseapp.com https://accounts.google.com;

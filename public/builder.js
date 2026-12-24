@@ -220,9 +220,9 @@
     return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 1 · Chọn môn và cấu trúc</h2>
       <fieldset class="p7-fieldset"><legend class="p7-label">Môn học</legend><div class="p7-choices">${Object.keys(SUBJ).map((k) => `<label class="p7-choice"><input type="radio" name="subject" value="${k}" ${W.subject === k ? "checked" : ""}/><span>${esc(SUBJ[k].label)}</span></label>`).join("")}</div></fieldset>
       <fieldset class="p7-fieldset"><legend class="p7-label">Mẫu cấu trúc</legend><div class="p7-choices p7-col">
-        <label class="p7-choice"><input type="radio" name="template" value="free" ${W.template === "free" ? "checked" : ""}/><span><b>Tự do</b> — bạn tự chọn từng câu</span></label>
-        <label class="p7-choice"><input type="radio" name="template" value="thpt" ${W.template === "thpt" ? "checked" : ""}/><span><b>Cấu trúc THPT (tham khảo)</b> — ${esc(Object.entries(TEMPLATES.thpt[W.subject].counts).map(([t, n]) => `${QT[t].label} ${n}`).join(" · "))}</span></label>
-        <label class="p7-choice"><input type="radio" name="template" value="topic" ${W.template === "topic" ? "checked" : ""}/><span><b>Theo chuyên đề</b> — chỉ lấy câu từ các chuyên đề bạn chọn</span></label></div></fieldset>
+        <label class="p7-choice"><input type="radio" name="template" value="free" ${W.template === "free" ? "checked" : ""}/><span><b>Tự do</b><small>Bạn tự chọn từng câu</small></span></label>
+        <label class="p7-choice"><input type="radio" name="template" value="thpt" ${W.template === "thpt" ? "checked" : ""}/><span><b>Cấu trúc THPT (tham khảo)</b><small>${esc(Object.entries(TEMPLATES.thpt[W.subject].counts).map(([t, n]) => `${n} câu ${QT[t].label}`).join(", "))}</small></span></label>
+        <label class="p7-choice"><input type="radio" name="template" value="topic" ${W.template === "topic" ? "checked" : ""}/><span><b>Theo chuyên đề</b><small>Chỉ lấy câu từ các chuyên đề bạn chọn</small></span></label></div></fieldset>
       ${W.template === "thpt" ? '<p class="p7-note-info">Cấu trúc tham khảo, có thể thay đổi theo từng năm. Bạn vẫn chỉnh số câu ở bước sau. Nếu ngân hàng không đủ câu, ứng dụng sẽ báo thiếu và không lặp câu.</p>' : ""}
       ${W.template === "topic" ? `<fieldset class="p7-fieldset"><legend class="p7-label">Chuyên đề (chọn nhiều)</legend><div class="p7-choices">${topics.map((t) => `<label class="p7-choice"><input type="checkbox" name="topics" value="${esc(t)}" ${W.topics.includes(t) ? "checked" : ""}/><span>${esc(t)}</span></label>`).join("")}</div></fieldset>` : ""}`;
   }
@@ -319,7 +319,7 @@
   function render(focus = true) {
     const body = W.step === 1 ? step1() : W.step === 2 ? step2() : W.step === 3 ? step3() : stepDone();
     const nav = W.step === 4 ? "" : `<div class="p7-actions"><button type="button" class="btn btn-secondary" data-b="prev" ${W.step === 1 ? "disabled" : ""}>Quay lại</button><button type="button" class="btn btn-primary" data-b="next">${W.step === 3 ? "Lưu đề" : "Tiếp tục"}</button></div>`;
-    App.view.innerHTML = `<section class="p7-page p7-builder" data-p7-builder>${crumbs("Trình tạo đề")}<h1 class="p7-h1">Trình tạo đề</h1><p class="p7-muted p7-lead">Tạo đề từ ngân hàng câu hỏi, xuất nhiều mã đề để in, hoặc chia sẻ bằng liên kết. Đề lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
+    App.view.innerHTML = `<section class="page p7-builder" data-p7-builder>${App.pageHead("Trình tạo đề", "Tạo đề từ ngân hàng câu hỏi, in nhiều mã đề hoặc chia sẻ bằng liên kết. Đề lưu trên thiết bị này; tự đồng bộ khi đăng nhập.")}
       ${W.step === 4 ? "" : stepper()}<form class="p7-card p7-bform" onsubmit="return false" novalidate>${body}<p id="p7b-err" class="p7-err" role="alert" hidden></p>${nav}</form></section>`;
     if (focus) document.getElementById("p7b-h")?.focus({ preventScroll: true });
   }

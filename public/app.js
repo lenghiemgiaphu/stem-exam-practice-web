@@ -942,7 +942,7 @@
     return examSections(list)
       .map(
         (sec) => `<section class="paper-section" aria-label="${sec.title}">
-          <h2 class="text-sm font-extrabold uppercase tracking-wide text-slate-900">${sec.title}. <span class="font-semibold normal-case text-slate-600">${sec.desc}</span> <span class="ml-1 whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold normal-case text-slate-600">${sec.questions.length} câu</span></h2>
+          <h2 class="text-sm font-extrabold text-slate-900">${sec.title}. <span class="font-semibold normal-case text-slate-600">${sec.desc}</span> <span class="ml-1 whitespace-nowrap rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold normal-case text-slate-600">${sec.questions.length} câu</span></h2>
           ${blocksHtml(sec.questions, "exam")}
         </section>`
       )
@@ -1008,7 +1008,7 @@
         <button type="button" data-action="google-login" class="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-[1.5px] border-slate-200 bg-white text-[.95rem] font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
           ${GOOGLE_LOGO}<span>Tiếp tục với Google</span>
         </button>
-        <div class="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>hoặc dùng email<span class="h-px flex-1 bg-slate-200"></span></div>
+        <div class="my-5 flex items-center gap-3 text-xs font-semibold text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>hoặc dùng email<span class="h-px flex-1 bg-slate-200"></span></div>
 
         <div class="seg mb-4 grid w-full grid-cols-2" role="tablist" aria-label="Chế độ">
           <label><input class="sr-only" type="radio" name="auth-tab" value="login" ${isLogin ? "checked" : ""} data-auth-tab><span class="t w-full text-center">Đăng nhập</span></label>
@@ -1121,6 +1121,9 @@
     if (needsTodayModule()) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"], () => $("#p7-today[aria-busy]")?.remove());
   }
 
+  /* Đầu trang dùng chung: mọi trang trong thanh mục phụ có cùng cỡ chữ, lề và vị trí tiêu đề. title/lead/actions là HTML đã thoát. */
+  const pageHead = (title, lead = "", actions = "", attrs = "") => `<header class="page-head"><div class="page-head-t"><h1 class="page-title"${attrs}>${title}</h1>${lead ? `<p class="page-lead">${lead}</p>` : ""}</div>${actions ? `<div class="page-actions">${actions}</div>` : ""}</header>`;
+
   /* =====================================================================
    * Question bank + search
    * ===================================================================== */
@@ -1132,23 +1135,18 @@
     let query = "";
     let shownQuestions = [];
 
-    const chipCls = (on) =>
-      `rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${on ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}`;
-
     const subjectChips = Object.entries(SUBJECTS)
       .map(([key, sub]) => {
         const active = key === subject;
-        return `<a href="#/bank/${key}" aria-current="${active ? "page" : "false"}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold transition ${active ? sub.solid + " shadow-sm" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}"><i class="fa-solid ${sub.icon}" aria-hidden="true"></i>${sub.label}</a>`;
+        return `<a href="#/bank/${key}" aria-current="${active ? "page" : "false"}" class="chip"><i class="fa-solid ${sub.icon}" aria-hidden="true"></i>${sub.label}</a>`;
       })
       .join("");
 
-    const row = (label, id, content) => `<div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-      <span class="w-20 flex-none text-xs font-extrabold uppercase tracking-wider text-slate-500">${label}</span>
-      <div id="${id}" class="flex flex-wrap gap-2">${content}</div></div>`;
+    const row = (label, id, content) => `<div class="filter-row"><span id="${id}-l" class="filter-label">${label}</span><div id="${id}" class="chip-row" role="group" aria-labelledby="${id}-l">${content}</div></div>`;
 
     const gradeChipsHtml = () =>
       [["all", "Tất cả lớp"], ...GRADES.map((g) => [String(g), `Lớp ${g}`])]
-        .map(([v, l]) => `<button type="button" data-bank-grade="${v}" aria-pressed="${bankFilter.grade === v}" class="${chipCls(bankFilter.grade === v)}">${l}</button>`)
+        .map(([v, l]) => `<button type="button" data-bank-grade="${v}" aria-pressed="${bankFilter.grade === v}" class="chip">${l}</button>`)
         .join("");
 
     const levelChipsHtml = () =>
@@ -1156,31 +1154,28 @@
         .sort((a, b) => a[1].order - b[1].order)
         .map(([k, d]) => {
           const on = bankFilter.levels.includes(k);
-          return `<button type="button" data-bank-level="${k}" aria-pressed="${on}" class="inline-flex items-center gap-2 ${chipCls(on)}"><span class="h-2 w-2 rounded-full ${d.dot}" aria-hidden="true"></span>${d.sub}</button>`;
+          return `<button type="button" data-bank-level="${k}" aria-pressed="${on}" class="chip"><span class="h-2 w-2 rounded-full ${d.dot}" aria-hidden="true"></span>${d.sub}</button>`;
         })
         .join("");
 
     view.innerHTML = `
-    <section id="bank-body" class="mx-auto max-w-6xl px-4 pt-10">
-      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ngân hàng câu hỏi</span></nav>
-      <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ngân hàng câu hỏi</h1>
-      <p class="mt-1.5 text-slate-600">Lọc theo môn, lớp và mức độ tư duy; luyện tập tức thì hoặc xuất đề ra PDF/Word để in.</p>
-
-      <div class="card mt-6 grid gap-4 p-5">
+    <section id="bank-body" class="page">
+      ${pageHead("Ngân hàng câu hỏi", "Chọn chuyên đề để luyện ngay, hoặc xuất đề ra PDF/Word để in.")}
+      <div class="filters">
         ${row("Môn học", "bank-subjects", subjectChips)}
         ${row("Lớp", "bank-grades", gradeChipsHtml())}
         ${row("Mức độ", "bank-levels", levelChipsHtml())}
       </div>
 
-      <div class="relative mt-5 w-full sm:max-w-md">
+      <div class="relative mt-4 w-full sm:max-w-md">
         <label for="topic-search" class="sr-only">Tìm chuyên đề</label>
         <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
         <input id="topic-search" type="search" autocomplete="off" class="field !pl-10" placeholder="Tìm trong ${s.label}: điện li, dao động...">
       </div>
 
-      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="mt-3 flex items-center justify-between gap-3">
         <p id="bank-status" class="text-sm text-slate-500" aria-live="polite"></p>
-        <button type="button" id="bank-export-all" data-bank-export="all" class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span id="bank-export-label">Xuất đề theo bộ lọc</span></button>
+        <button type="button" id="bank-export-all" data-bank-export="all" class="btn btn-ghost btn-sm flex-none"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span id="bank-export-label">Xuất đề</span></button>
       </div>
       <div id="bank-results" class="mt-4 grid gap-8"></div>
     </section>`;
@@ -1221,14 +1216,13 @@
                     .join("");
                   const attrs = `data-subject="${esc(subject)}" data-grade="${grade}" data-topic="${esc(topic)}"`;
                   return `<article class="card card-hover flex flex-col p-5">
-                    <span class="inline-flex w-fit rounded-md px-2 py-0.5 text-xs font-bold ${s.badge}">Lớp ${grade}</span>
-                    <h3 class="mt-3 text-lg font-bold leading-snug text-slate-900">${highlight(topic, query)}</h3>
+                    <h3 class="text-lg font-bold leading-snug text-slate-900">${highlight(topic, query)}</h3>
                     <p class="mt-1 text-sm text-slate-500">${questions.length} câu hỏi${byContent ? " · khớp trong nội dung câu hỏi" : ""}</p>
                     <div class="mt-3 flex flex-wrap gap-1.5">${types}</div>
                     <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1">${levels}</div>
                     <div class="mt-auto grid grid-cols-2 gap-2 pt-5">
-                      <button type="button" data-action="open-practice-setup" ${attrs} class="btn btn-secondary btn-sm">Luyện tập</button>
-                      <button type="button" data-bank-export="topic" ${attrs} class="btn btn-secondary btn-sm"><i class="fa-solid fa-file-export text-xs" aria-hidden="true"></i>Xuất đề</button>
+                      <button type="button" data-action="open-practice-setup" ${attrs} class="btn btn-soft btn-sm">Luyện tập</button>
+                      <button type="button" data-bank-export="topic" ${attrs} class="btn btn-ghost btn-sm"><i class="fa-solid fa-file-export text-xs" aria-hidden="true"></i>Xuất đề</button>
                     </div>
                   </article>`;
                 })
@@ -1237,7 +1231,7 @@
 
           return `<section aria-labelledby="grade-${grade}">
             <div class="mb-3 flex flex-wrap items-center gap-3">
-              <h2 id="grade-${grade}" class="rounded-lg px-3 py-1 text-sm font-extrabold ${s.solid}">Lớp ${grade}</h2>
+              <h2 id="grade-${grade}" class="text-lg font-extrabold text-slate-900">Lớp ${grade}</h2>
               <span class="text-sm font-semibold text-slate-500">${topics.length} chuyên đề · ${gradeCount} câu</span>
             </div>
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>
@@ -1253,7 +1247,7 @@
           : `Không tìm thấy chuyên đề nào phù hợp với “${query.trim()}”.`
         : `${topicsShown} chuyên đề · ${shownQuestions.length} câu hỏi trong ${scope}.`;
       $("#bank-export-all").disabled = !shownQuestions.length;
-      $("#bank-export-label").textContent = shownQuestions.length ? `Xuất đề theo bộ lọc (${shownQuestions.length} câu)` : "Xuất đề theo bộ lọc";
+      $("#bank-export-label").textContent = shownQuestions.length ? `Xuất ${shownQuestions.length} câu` : "Xuất đề";
     };
 
     paint();
@@ -1618,6 +1612,7 @@
     $("#practice-stage").innerHTML = practiceStageHtml(q);
     paintPracticeChrome();
     paintTimers();
+    callHook("diagnose", DIAGNOSE); // gia sư tìm chỗ hiểu sai: tự gắn khi câu vừa kiểm tra bị sai (diagnose.js)
   }
 
   function gotoQuestion(i) {
@@ -1763,7 +1758,6 @@
     const history = Store.list();
     const kinds = [["all", "Tất cả"], ["mock", "Đề thi thử"], ["real", "Đề mẫu theo cấu trúc THPT"]];
     const subjects = [["all", "Mọi môn"], ...Object.entries(SUBJECTS).map(([k, sub]) => [k, sub.label])];
-    const chip = (active) => `rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${active ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}`;
 
     // Chỉ hiển thị nhóm đề đang bật (hiện là "subject"); đề chuẩn hóa ĐGNL/TSA/HSA sẽ mở ở giai đoạn sau.
     const exams = mockExams.filter(
@@ -1793,7 +1787,7 @@
             return `<article class="card card-hover flex flex-col p-5">
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${subj ? subj.badge : "bg-indigo-100 text-indigo-700"}"><i class="fa-solid ${subj ? subj.icon : "fa-shapes"}" aria-hidden="true"></i>${subj ? subj.label : "Tổng hợp"}</span>
-                <span class="text-xs font-bold uppercase tracking-wide ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề mẫu" : "Đề thi thử"}</span>
+                <span class="text-xs font-bold ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề mẫu" : "Đề thi thử"}</span>
               </div>
               <h2 class="mt-3 text-lg font-bold leading-snug text-slate-900">${esc(e.title)}</h2>
               <p class="mt-2 flex items-center gap-4 text-sm text-slate-500"><span><i class="fa-regular fa-clipboard mr-1" aria-hidden="true"></i>${qs.length} câu</span><span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${e.defaultTimeMinutes} phút</span></p>
@@ -1808,13 +1802,12 @@
       : `<p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">Không có đề thi phù hợp bộ lọc.</p>`;
 
     view.innerHTML = `
-    <section class="mx-auto max-w-6xl px-4 pt-10">
-      <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Đề thi</h1>
-      <p class="mt-1.5 text-slate-600">Đề thi hiển thị toàn bộ câu hỏi theo dạng cuộn dọc như đề giấy, bạn tự đặt thời gian làm bài.</p>
-      <div class="mt-6">${resume}</div>
-      <div class="flex flex-wrap gap-x-6 gap-y-3" role="group" aria-label="Bộ lọc đề thi">
-        <div class="flex flex-wrap gap-2">${kinds.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="kind" data-value="${k}" aria-pressed="${examFilter.kind === k}" class="${chip(examFilter.kind === k)}">${l}</button>`).join("")}</div>
-        <div class="flex flex-wrap gap-2">${subjects.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="subject" data-value="${k}" aria-pressed="${examFilter.subject === k}" class="${chip(examFilter.subject === k)}">${l}</button>`).join("")}</div>
+    <section class="page">
+      ${pageHead("Đề thi", "Cuộn dọc như đề giấy, tự đặt thời gian làm bài.")}
+      ${resume}
+      <div class="filters filters-plain" role="group" aria-label="Bộ lọc đề thi">
+        <div class="chip-row">${kinds.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="kind" data-value="${k}" aria-pressed="${examFilter.kind === k}" class="chip">${l}</button>`).join("")}</div>
+        <div class="chip-row">${subjects.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="subject" data-value="${k}" aria-pressed="${examFilter.subject === k}" class="chip">${l}</button>`).join("")}</div>
       </div>
       <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>
     </section>`;
@@ -1918,13 +1911,13 @@
     <div class="mx-auto grid ${wide} items-start gap-6 px-4 py-6 lg:grid-cols-[1fr_17rem]">
       <article class="paper" aria-label="Đề thi">
         <header class="text-center">
-          <h1 class="text-xl font-extrabold uppercase tracking-wide text-slate-900 sm:text-2xl">${esc(exam.title)}</h1>
+          <h1 class="text-xl font-extrabold text-slate-900 sm:text-2xl">${esc(exam.title)}</h1>
           <p class="mt-2 text-sm text-slate-600">Thời gian làm bài: <strong>${Math.round(session.durationSec / 60)} phút</strong> · Số câu: <strong>${list.length}</strong></p>
           <p class="mt-4 text-left text-sm text-slate-700">Họ và tên thí sinh: ${user ? `<strong>${esc(user.name)}</strong>` : '<span class="inline-block w-56 border-b border-dotted border-slate-400">&nbsp;</span>'}</p>
         </header>
         <div id="exam-questions">${cardsHtml(list)}</div>
         <div class="mt-8 flex flex-col items-center gap-3 border-t-2 border-slate-900 pt-6 text-center">
-          <p class="text-sm font-semibold uppercase tracking-wide text-slate-500">— Hết —</p>
+          <p class="text-sm font-semibold text-slate-500">— Hết —</p>
           <button type="button" class="btn btn-primary btn-lg" data-action="submit-exam"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Nộp bài</button>
         </div>
       </article>
@@ -2154,12 +2147,9 @@
       .join("");
 
     view.innerHTML = `
-    <section class="mx-auto max-w-4xl px-4 pt-10">
-      <p class="text-sm font-bold uppercase tracking-wide text-indigo-600">${attempt.type === "exam" ? "Kết quả bài thi" : "Kết quả luyện tập"}</p>
-      <h1 class="mt-1 text-3xl font-extrabold tracking-tight text-slate-900">${esc(attempt.title)}</h1>
-      <p class="mt-1 text-sm text-slate-500">${fmtDate(attempt.createdAt)}${attempt.spentSec ? ` · Thời gian làm: ${fmtDuration(attempt.spentSec)}` : ""}</p>
-
-      <div class="card mt-6 grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
+    <section class="mx-auto max-w-4xl px-4 pt-8">
+      ${pageHead(esc(attempt.title), `${attempt.type === "exam" ? "Kết quả bài thi" : "Kết quả luyện tập"} · ${fmtDate(attempt.createdAt)}${attempt.spentSec ? ` · Thời gian làm: ${fmtDuration(attempt.spentSec)}` : ""}`)}
+      <div class="card grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
         <div class="relative mx-auto h-40 w-40">
           <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="Điểm ${fmtScore(attempt.score)} trên 10">
             <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" class="ring-bg"></circle>
@@ -2192,7 +2182,7 @@
       <div class="mt-10 flex flex-wrap items-end justify-between gap-3">
         <div><h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Xem lại bài làm</h2><p class="text-sm text-slate-500">Bấm “Hỏi AI lý do” dưới mỗi câu để được giải thích thêm.</p></div>
         <div class="flex gap-2" role="group" aria-label="Lọc câu hỏi">
-          ${[["all", "Tất cả"], ["wrong", "Chưa đúng"], ["right", "Đúng"]].map(([k, l]) => `<button type="button" data-action="filter-review" data-filter="${k}" aria-pressed="${k === "all"}" class="rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${k === "all" ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}">${l}</button>`).join("")}
+          ${[["all", "Tất cả"], ["wrong", "Chưa đúng"], ["right", "Đúng"]].map(([k, l]) => `<button type="button" data-action="filter-review" data-filter="${k}" aria-pressed="${k === "all"}" class="chip">${l}</button>`).join("")}
         </div>
       </div>
       <div id="review-list" class="mt-5 grid gap-4"></div>
@@ -2217,7 +2207,6 @@
     $$("[data-action='filter-review']").forEach((btn) => {
       const active = btn.dataset.filter === filter;
       btn.setAttribute("aria-pressed", String(active));
-      btn.className = `rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${active ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}`;
     });
   }
 
@@ -2232,8 +2221,8 @@
       : `<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 text-sm text-slate-600"><span><i class="fa-regular fa-circle-user mr-1.5 text-slate-400" aria-hidden="true"></i>Bạn đang dùng với tư cách khách. Đăng nhập để lưu lịch sử theo tài khoản.</span><button type="button" class="btn btn-primary btn-sm" data-action="open-auth" data-mode="login">Đăng nhập</button></div>`;
 
     if (!list.length) {
-      view.innerHTML = `<section class="mx-auto max-w-4xl px-4 pt-10">
-        <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Lịch sử làm bài</h1><div class="mt-6">${banner}</div>
+      view.innerHTML = `<section class="page">
+        ${pageHead("Lịch sử làm bài")}${banner}
         <div class="card flex flex-col items-center px-6 py-16 text-center">
           <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-600"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
           <h2 class="mt-4 text-xl font-bold text-slate-900">Chưa có lượt làm bài nào</h2>
@@ -2247,7 +2236,7 @@
     const best = Math.max(...list.map((a) => a.score));
     const recent = list.slice(0, 10).reverse();
 
-    const stat = (label, value, icon) => `<div class="card p-4"><p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500"><i class="fa-solid ${icon} text-indigo-500" aria-hidden="true"></i>${label}</p><p class="mt-1.5 text-2xl font-extrabold text-slate-900">${value}</p></div>`;
+    const stat = (label, value, icon) => `<div class="card p-4"><p class="flex items-center gap-2 text-xs font-semibold text-slate-500"><i class="fa-solid ${icon} text-indigo-500" aria-hidden="true"></i>${label}</p><p class="mt-1.5 text-2xl font-extrabold text-slate-900">${value}</p></div>`;
 
     const rows = list
       .map((a) => {
@@ -2269,10 +2258,9 @@
       .join("");
 
     view.innerHTML = `
-    <section class="mx-auto max-w-4xl px-4 pt-10">
-      <div class="flex flex-wrap items-end justify-between gap-3"><div><h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Lịch sử làm bài</h1><p class="mt-1.5 text-slate-600">${list.length} lượt làm gần đây của bạn.</p></div>
-        <button type="button" class="btn btn-ghost btn-sm text-rose-700 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button></div>
-      <div class="mt-6">${banner}</div>
+    <section class="page">
+      ${pageHead("Lịch sử làm bài", `${list.length} lượt làm gần đây của bạn.`, `<button type="button" class="btn btn-ghost btn-sm text-rose-700 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button>`)}
+      ${banner}
       <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
         ${stat("Lượt làm", list.length, "fa-list-check")}${stat("Điểm trung bình", fmtScore(avg("score")), "fa-chart-line")}${stat("Chính xác TB", fmtPercent(avg("accuracy")), "fa-bullseye")}${stat("Điểm cao nhất", fmtScore(best), "fa-trophy")}
       </div>
@@ -2479,6 +2467,7 @@
   const LAZY = { mistakes: ["p7.js", "mistakes.js"], flashcards: ["p7.js", "cards.js"], plan: ["p7.js", "plan.js"], builder: ["p7.js", "builder.js"], "exam-share": ["p7.js", "builder.js"],
     // P8·B: các tệp từng nạp đồng bộ, nay nạp theo route
     "ai-quiz": ["features.js"], review: ["features.js"], stats: ["features.js"], live: ["live.js"], about: ["about.js"], privacy: ["p7.js", "privacy.js"], profile: ["game-ui.js"] };
+  const DIAGNOSE = ["diagnose.css", "diagnose-core.js", "diagnose-data.js", "diagnose.js"];
   const lazyCache = {};
   const loadAsset = (src) =>
     lazyCache[src] ||
@@ -2909,7 +2898,7 @@
   window.addEventListener("pagehide", savePractice);
 
   window.LabApp = {
-    $, $$, view, esc, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
+    $, $$, view, esc, pageHead, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
     subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
     practiceInProgress, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };

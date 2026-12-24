@@ -159,8 +159,7 @@
     view.innerHTML = `
     <section class="hero-bg ar-hero">
       <div class="ar-wrap">
-        <span class="ar-pill"><span class="ar-dot"></span>Trực tiếp</span>
-        <h1 class="ar-h1">Đấu trắc nghiệm thời gian thực ngay tại lớp học</h1>
+        <h1 class="page-title">Đấu trực tiếp cả lớp</h1>
         <p class="ar-lead">Giáo viên mở phòng, học sinh nhập mã bằng điện thoại. Mỗi câu hỏi có đồng hồ đếm ngược, trả lời càng nhanh càng nhiều điểm và bảng xếp hạng cập nhật liên tục.</p>
         <div class="ar-cols">
           <form id="live-join-form" class="ar-card" novalidate>
@@ -841,7 +840,7 @@
     const me = s && s.me;
     if (!me) return;
     try {
-      await document.fonts?.load?.('800 64px "Plus Jakarta Sans"');
+      await Promise.all(['800 64px "Onest"', '700 64px "Podkova"'].map((f) => document.fonts?.load?.(f)));
     } catch {
       /* dùng font hệ thống */
     }
@@ -850,11 +849,8 @@
     c.width = W;
     c.height = H;
     const g = c.getContext("2d");
-    const font = (w, px, mono) => `${w} ${px}px ${mono ? '"JetBrains Mono", ui-monospace, monospace' : '"Plus Jakarta Sans", system-ui, sans-serif'}`;
-    const bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#312E81");
-    bg.addColorStop(1, "#5B21B6");
-    g.fillStyle = bg;
+    const font = (w, px, head) => `${w} ${px}px ${head ? '"Podkova", Georgia, serif' : '"Onest", system-ui, sans-serif'}`;
+    g.fillStyle = "#24423a"; // bảng phấn, như phòng đấu
     g.fillRect(0, 0, W, H);
     g.globalAlpha = 0.1;
     g.fillStyle = "#fff";
@@ -864,7 +860,7 @@
     g.textAlign = "center";
     g.fillStyle = "#fff";
     g.font = font(800, 54);
-    g.fillText("LabLuyen · Đấu trực tiếp", W / 2, 150);
+    g.fillText("LabLuyen, đấu trực tiếp", W / 2, 150);
     g.font = font(600, 40);
     g.globalAlpha = 0.85;
     g.fillText(trunc(s.title, 44), W / 2, 230);
@@ -873,7 +869,7 @@
     card(110, 380, 860, 330);
     g.fillStyle = "#FDE68A";
     g.font = font(800, 56);
-    g.fillText("HẠNG", W / 2, 470);
+    g.fillText("Hạng", W / 2, 470);
     g.fillStyle = "#fff";
     g.font = font(800, 210, true);
     g.fillText(`${me.rank}`, W / 2, 640);

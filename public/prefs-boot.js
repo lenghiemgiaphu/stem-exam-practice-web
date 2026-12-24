@@ -42,10 +42,9 @@
   var PAGE_RE = /^[a-z0-9][a-z0-9-]{0,29}$/;
   var ID_RE = /^[A-Za-z0-9][\w.:-]{0,59}$/;
   var MAX_PAGES = 40, MAX_IDS = 60;
-  // Màu thương hiệu (nút chính) và màu thứ hai (đầu kia của gradient) — bảng hex đầy đủ nằm trong personalize.css / personalize.js.
-  var BRAND = { indigo: "#4f46e5", teal: "#0f766e", purple: "#9333ea", amber: "#b45309", rose: "#e11d48" };
-  var BRAND2 = { indigo: "#7c3aed", teal: "#0e7490", purple: "#c026d3", amber: "#c2410c", rose: "#db2777" };
-  var META_DARK = "#0B1020";
+  // Màu thương hiệu cho <canvas>, thẻ meta và ô chọn màu; dải đầy đủ nằm trong tokens.css (tests/tokens.test.mjs kiểm hai nơi khớp nhau).
+  var BRAND = { indigo: "#3e5eab", teal: "#1e706a", purple: "#7a4a96", amber: "#8b5318", rose: "#a13753" };
+  var META_DARK = "#17201d";
 
   var isObj = function (v) { return v && typeof v === "object" && !Array.isArray(v); };
   var oneOf = function (v, list, d) { return list.indexOf(v) >= 0 ? v : d; };
@@ -239,6 +238,7 @@
     reducedMotion: reducedMotion,
     metaColor: function (dark) { return dark ? META_DARK : BRAND[state.accent]; },
     syncMeta: syncMeta,
-    accentColors: function () { return { brand: BRAND[state.accent], brand2: BRAND2[state.accent] }; }
+    ACCENTS: ACCENTS.reduce(function (o, a) { o[a] = { brand: BRAND[a] }; return o; }, {}),
+    accentColors: function () { return { brand: BRAND[state.accent] }; }
   };
 })();

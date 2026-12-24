@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react'
 import { Menu, X } from 'lucide-react'
 import { AppLink } from './app-link'
+import { LogoMark } from './logo'
 import { PersonalizeMenu } from './personalize-menu'
 
 const LINKS = [
+  { href: '#mon-hoc', label: 'Môn học' },
   { href: '#tinh-nang', label: 'Tính năng' },
   { href: '#dau-truc-tiep', label: 'Đấu trực tiếp' },
   { href: '#faq', label: 'Câu hỏi thường gặp' },
@@ -32,18 +34,9 @@ export function Navbar() {
   return (
     <header className="ln-nav" data-scrolled={scrolled || open}>
       <nav className="ln-wrap ln-nav-in" aria-label="Điều hướng chính" style={{ position: 'relative' }}>
-        <a href="#noi-dung" className="ln-logo" aria-label="LabLuyen — về đầu trang" onClick={() => setOpen(false)}>
-          <span className="ln-logo-mark" aria-hidden="true">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-              <circle cx="12" cy="12" r="1.8" fill="currentColor" />
-              <ellipse cx="12" cy="12" rx="10" ry="4" />
-              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)" />
-              <ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)" />
-            </svg>
-          </span>
-          <span>
-            Lab<span style={{ color: 'var(--brand)' }}>Luyen</span>
-          </span>
+        <a href="#noi-dung" className="ln-logo" aria-label="LabLuyen, về đầu trang" onClick={() => setOpen(false)}>
+          <LogoMark className="ln-logo-mark" />
+          LabLuyen
         </a>
         <div className="ln-nav-links">
           {LINKS.map((l) => (

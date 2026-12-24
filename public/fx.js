@@ -8,10 +8,10 @@
   const reduced = () => (window.LabPrefs && window.LabPrefs.reducedMotion ? window.LabPrefs.reducedMotion() : reduceMq.matches);
   // Công tắc người dùng (mặc định bật). Thiếu LabPrefs → coi như bật.
   const enabled = (k) => !(window.LabPrefs && window.LabPrefs.opt && window.LabPrefs.opt(k) === false);
-  // Hai màu đầu theo màu nhấn đang chọn (chàm mặc định = #4F46E5 / #7C3AED như cũ).
+  // Màu đầu theo màu nhấn đang chọn, còn lại là các màu phẳng của bảng màu.
   const confettiColors = () => {
     const a = window.LabPrefs && window.LabPrefs.accentColors ? window.LabPrefs.accentColors() : null;
-    return [a ? a.brand : "#4F46E5", a ? a.brand2 : "#7C3AED", "#0EA5E9", "#F59E0B", "#10B981", "#F43F5E"];
+    return [a ? a.brand : "#3e5eab", "#FFD970", "#2F7D5B", "#C9562F", "#4C8DB8", "#C24A63"];
   };
 
   /* ---------- Confetti canvas: tự viết, tự dừng sau `duration` ms, tắt khi reduced-motion hoặc người dùng tắt pháo hoa ---------- */

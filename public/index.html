@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#3e5eab" />
   <script>
     /* Đặt class "dark" TRƯỚC khi paint để không bị nháy (khóa: labluyen_theme = light | dark | system). */
     (function () {
@@ -14,7 +14,7 @@
         if (d) h.classList.add("dark");
         h.style.colorScheme = d ? "dark" : "light";
         var t = document.querySelector('meta[name="theme-color"]');
-        if (t && d) t.setAttribute("content", "#0B1020");
+        if (t && d) t.setAttribute("content", "#17201d");
       } catch (e) {}
     })();
   </script>
@@ -42,9 +42,9 @@
   <meta name="twitter:description" content="Ngân hàng câu hỏi theo chuyên đề, đề thi thử có bấm giờ, gia sư AI và đấu trắc nghiệm trực tiếp." />
   <meta name="twitter:image" content="https://labluyen.vercel.app/opengraph-image" />
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <!-- Phông tự lưu (khai báo trong tokens.css): không gọi Google Fonts, dùng được khi mất mạng. -->
+  <link rel="preload" href="/fonts/onest.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/podkova.woff2" as="font" type="font/woff2" crossorigin />
   <!-- Font Awesome: subset tự lưu (fa.css ~10 KB gồm cả phông) thay cho all.min.css từ cdnjs (~100 KB CSS + ~120 KB phông). -->
   <link rel="preload" href="fa/fa-solid.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="fa.css" />
@@ -56,6 +56,7 @@
   <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
   <script defer crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
   <script defer src="math.js"></script>
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="style.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="shell.css" />
@@ -87,10 +88,8 @@
   <header id="site-header" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur">
     <nav class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4" aria-label="Điều hướng chính">
       <a href="#/" class="flex flex-none items-center gap-2.5 font-extrabold tracking-tight text-slate-900" aria-label="LabLuyen – Hôm nay">
-        <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
-          <i class="fa-solid fa-atom" aria-hidden="true"></i>
-        </span>
-        <span class="logo-text text-lg">Lab<span class="text-indigo-600">Luyen</span></span>
+        <svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--brand-fill)"/><path d="M6 25C11 3 15 7 17.5 15S23 27 27 9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/><circle cx="12.3" cy="9.4" r="3.6" fill="#ffd970" stroke="var(--brand-fill)" stroke-width="1.6"/></svg>
+        <span class="logo-text">LabLuyen</span>
       </a>
 
       <ul id="main-nav" class="ml-3 hidden items-center gap-0.5 lg:flex">
@@ -136,7 +135,7 @@
         <div class="lab-foot-grid">
           <div data-foot="brand" class="lab-foot-brand">
             <p class="lab-foot-logo">
-              <a href="#/" style="color:inherit;text-decoration:none">Lab<span>Luyen</span></a>
+              <a href="#/" style="color:inherit;text-decoration:none">LabLuyen</a>
             </p>
             <p class="lab-foot-desc">Nền tảng luyện thi THPT môn Toán – Vật lí – Hóa học – Sinh học – Tiếng Anh.</p>
           </div>

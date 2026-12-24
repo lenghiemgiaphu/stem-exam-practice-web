@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from 'react'
 import { AppLink } from './app-link'
-import { PauseWhenHidden } from './pause'
 import { EXAM_DATE } from '@/lib/landing-stats'
 
 function daysUntil(iso: string): number | null {
@@ -23,31 +22,26 @@ export function CtaBand() {
   return (
     <section className="ln-section" aria-labelledby="cta-title">
       <div className="ln-wrap">
-        <PauseWhenHidden>
-          <div className="ln-cta">
-            <div className="ln-cta-in">
-              {days !== null && (
-                <p className="ln-countdown">
-                  Còn <b>{days}</b> ngày đến kỳ thi
-                </p>
-              )}
-              <h2 id="cta-title" className="ln-h2" style={{ marginTop: 0 }}>
-                Sẵn sàng làm đề đầu tiên?
-              </h2>
-              <p className="ln-lead" style={{ marginInline: 'auto' }}>
-                Không cần đăng ký. Mở lên là luyện được ngay.
+        <div className="ln-cta">
+          <div>
+            {days !== null && (
+              <p className="ln-countdown">
+                Còn <b>{days}</b> ngày đến kỳ thi
               </p>
-              <div style={{ marginTop: '1.75rem', display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '.75rem' }}>
-                <AppLink route="" className="ln-btn ln-btn-primary ln-btn-lg">
-                  Vào học ngay
-                </AppLink>
-                <AppLink route="exams" className="ln-btn ln-btn-ghost ln-btn-lg">
-                  Xem các đề thi thử
-                </AppLink>
-              </div>
-            </div>
+            )}
+            <h2 id="cta-title" className="ln-h2">
+              Làm thử một câu ngay bây giờ
+            </h2>
           </div>
-        </PauseWhenHidden>
+          <div className="ln-actions">
+            <AppLink route="bank" className="ln-btn ln-btn-lg ln-btn-chalk">
+              Bắt đầu luyện tập
+            </AppLink>
+            <AppLink route="exams" className="ln-btn ln-btn-lg ln-btn-line">
+              Làm đề thi thử
+            </AppLink>
+          </div>
+        </div>
       </div>
     </section>
   )

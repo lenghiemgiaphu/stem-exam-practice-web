@@ -268,19 +268,17 @@
   async function shareResult() {
     const f = resultFacts();
     if (!Number.isFinite(f.score)) return;
-    try { await document.fonts?.load?.('800 64px "Plus Jakarta Sans"'); } catch { /* font hệ thống */ }
+    try { await Promise.all(['800 64px "Onest"', '700 64px "Podkova"'].map((f) => document.fonts?.load?.(f))); } catch { /* font hệ thống */ }
     const W = 1080, H = 1350;
     const c = mk("canvas");
     c.width = W; c.height = H;
     const g = c.getContext("2d");
-    const font = (w, px, mono) => `${w} ${px}px ${mono ? '"JetBrains Mono", ui-monospace, monospace' : '"Plus Jakarta Sans", system-ui, sans-serif'}`;
-    const bg = g.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, "#4F46E5"); bg.addColorStop(0.55, "#7C3AED"); bg.addColorStop(1, "#0EA5E9");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const font = (w, px, head) => `${w} ${px}px ${head ? '"Podkova", Georgia, serif' : '"Onest", system-ui, sans-serif'}`;
+    g.fillStyle = window.LabPrefs?.accentColors?.().brand || "#3e5eab"; g.fillRect(0, 0, W, H);
     g.textAlign = "center"; g.fillStyle = "#fff";
-    g.font = font(800, 56); g.fillText("LabLuyen", W / 2, 140);
+    g.font = font(700, 72, true); g.fillText("LabLuyen", W / 2, 140);
     g.font = font(600, 34); g.globalAlpha = 0.85;
-    const kicker = $("section p.uppercase")?.textContent.trim() || "Kết quả";
+    const kicker = $("section .page-lead")?.textContent.split(" · ")[0].trim() || "Kết quả";
     g.fillText(kicker, W / 2, 200);
     const title = ($("section h1")?.textContent || "").trim();
     g.fillText(title.length > 46 ? `${title.slice(0, 45)}…` : title, W / 2, 252); g.globalAlpha = 1;

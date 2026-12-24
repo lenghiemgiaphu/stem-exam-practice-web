@@ -1,6 +1,7 @@
 /* study.js — P7: lớp quan sát DOM cho màn luyện tập / làm đề / kết quả (nạp lười bởi fx.js, KHÔNG sửa app.js).
  *  - M1.4: nút ⭐ và ô ghi chú (≤500 ký tự) dưới phần giải thích của mỗi câu (luyện tập sau khi kiểm tra, trang kết quả).
  *  - M1.3: liên kết "Xem sổ tay lỗi sai" ở trang kết quả; sửa liên kết "Luyện lại" của bài luyện từ sổ tay.
+ *  - P11: nút "Mở đồ thị" cho câu có hàm số đa thức; graph.js và graph.css nạp khi bấm. Chỉ hiện sau khi đã có lời giải.
  *  - M2.3: nút "Công cụ" (máy tính, bảng tuần hoàn, hằng số) — tools.js nạp khi bấm.
  * Mỗi bước idempotent (đánh dấu data-p7). Bỏ tệp này thì app vẫn chạy bình thường. */
 (() => {
@@ -29,7 +30,37 @@
           <textarea id="p7st-${esc(qid)}" class="field p7-textarea" rows="2" maxlength="${P.NOTE_MAX}" data-p7s="text" data-q="${esc(qid)}" placeholder="Viết lại điều cần nhớ (tối đa ${P.NOTE_MAX} ký tự)">${esc(m.note)}</textarea>
           <small class="p7-muted">Lưu trên thiết bị; tự đồng bộ khi đăng nhập. Xem lại ở Sổ tay lỗi sai.</small></div>`;
       box.appendChild(wrap);
+      if (POLY.test(App.bankById.get(qid).questionText || "") && !/nguyên hàm/i.test(App.bankById.get(qid).questionText)) {
+        const g = document.createElement("div");
+        g.className = "p7-graph";
+        g.innerHTML = `<button type="button" class="btn btn-secondary btn-sm" data-p7s="graph" data-q="${esc(qid)}" aria-expanded="false">Mở đồ thị và kéo thử</button><div data-p7="graph" hidden></div>`;
+        box.insertBefore(g, wrap);
+      }
     });
+  }
+  // Lọc nhanh "$y = đa thức theo x$" để khỏi nạp graph.js cho câu khác; LabGraph.parse mới là nơi quyết định.
+  const POLY = /\$\s*(?:y|f\(x\))\s*=\s*[-+0-9x^.,{}\s]*x[-+0-9x^.,{}\s]*\$/;
+  async function toggleGraph(btn, qid) {
+    const slot = btn.nextElementSibling;
+    if (!slot.firstChild) {
+      btn.disabled = true;
+      try {
+        await App.loadModules(["graph.css", "graph.js"]);
+      } catch {
+        btn.disabled = false;
+        App.toast("Không tải được đồ thị. Hãy kiểm tra kết nối mạng.", "error");
+        return;
+      }
+      btn.disabled = false;
+      const c = window.LabGraph.parse(App.bankById.get(qid).questionText);
+      if (!c) { btn.parentElement.remove(); return; }
+      slot.innerHTML = `<p class="p7-muted">Kéo điểm M dọc đồ thị của ${window.LabGraph.name(c)}. Tiếp tuyến và y′ đổi theo.</p>${window.LabGraph.html(c, { id: `g-${qid}` })}`;
+      window.LabGraph.mount(slot);
+    }
+    slot.hidden = !slot.hidden;
+    btn.setAttribute("aria-expanded", String(!slot.hidden));
+    btn.textContent = slot.hidden ? "Mở đồ thị và kéo thử" : "Đóng đồ thị";
+    if (!slot.hidden) slot.scrollIntoView({ block: "nearest" }); // đồ thị thường nằm dưới mép màn hình
   }
 
   /* ---------- Trang kết quả ---------- */
@@ -135,6 +166,7 @@
       App.toast("Đã xóa đề", "success");
       return;
     }
+    if (t.dataset.p7s === "graph") { toggleGraph(t, qid); return; }
     if (t.dataset.p7s === "star") {
       const next = !Marks.get(qid).star;
       Marks.set(qid, { star: next });

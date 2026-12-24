@@ -1,15 +1,11 @@
-/* LabLuyen — personalize.js (D1): bảng "Giao diện & Cá nhân hóa" ở header (+ chân trang, Ctrl+K) và "Skin" đổi màu nhấn / bo góc lúc chạy.
- * Nạp SAU theme.js, shell.js, layout.js (index.html). Dữ liệu và hợp đồng nằm trong prefs-boot.js (window.LabPrefs); file này CHỈ là giao diện + Skin.
+/* LabLuyen — personalize.js (D1): bảng "Giao diện & Cá nhân hóa" ở header (+ chân trang, Ctrl+K).
+ * Nạp SAU theme.js, shell.js, layout.js (index.html). Dữ liệu và hợp đồng nằm trong prefs-boot.js (window.LabPrefs); file này CHỈ là giao diện.
  *
  * Thứ tự nạp: prefs-boot.js (head, đồng bộ) → theme.js dựng nút #theme-toggle (chưa có bảng) → ... → personalize.js bổ sung
  * LabPrefs.openPanel / togglePanel / closePanel. Nút của theme.js chỉ gọi togglePanel LÚC BẤM nên không phụ thuộc thứ tự; nếu file này
  * không nạp được thì nút rơi về "bấm để đổi Sáng → Tối → Theo hệ thống".
  *
- * Skin: màu nhấn của Tailwind (--color-indigo-*) và token --brand* đã do personalize.css đổi bằng biến. Còn lại là màu GHI CỨNG trong
- * style.css, theme.css, shell.css, p7.css, fx.css, pages.css, live.css (hex #4f46e5…, rgba(99,102,241,…)) và góc bo ghi cứng bằng px/rem.
- * Khi người dùng chọn màu nhấn khác Chàm hoặc bo góc khác "Vừa", Skin quét các bảng kiểu cùng origin và CHÈN NGAY SAU mỗi luật có màu/góc đó
- * một bản sao (cùng bộ chọn, cùng độ ưu tiên) chỉ chứa các khai báo đã đổi → thứ tự cascade giữ nguyên. Về mặc định thì gỡ sạch bản sao.
- * Mặc định (Chàm + Vừa) Skin KHÔNG làm gì → không đổi một pixel. */
+ * Màu nhấn, cỡ chữ, bo góc là token trong tokens.css, đổi theo thuộc tính data-* trên <html>; file này không đụng tới bảng kiểu. */
 (() => {
   "use strict";
   const P = window.LabPrefs;
@@ -18,175 +14,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* =====================================================================
-   * 1. Bảng màu (sinh từ một nguồn: dải 50…950 của màu nhấn; S = màu thứ hai thay "tím" ở đầu kia gradient)
-   * ===================================================================== */
-  const RAMPS = {"P":{"indigo":{"50":"#eef2ff","100":"#e0e7ff","200":"#c7d2fe","300":"#a5b4fc","400":"#818cf8","500":"#6366f1","600":"#4f46e5","700":"#4338ca","800":"#3730a3","900":"#312e81","950":"#1e1b4b"},"teal":{"50":"#f0fdfa","100":"#ccfbf1","200":"#99f6e4","300":"#5eead4","400":"#2dd4bf","500":"#0d9488","600":"#0f766e","700":"#115e59","800":"#134e4a","900":"#0f3d3a","950":"#042f2e"},"purple":{"50":"#faf5ff","100":"#f3e8ff","200":"#e9d5ff","300":"#d8b4fe","400":"#c084fc","500":"#a855f7","600":"#9333ea","700":"#7e22ce","800":"#6b21a8","900":"#581c87","950":"#3b0764"},"amber":{"50":"#fffbeb","100":"#fef3c7","200":"#fde68a","300":"#fcd34d","400":"#fbbf24","500":"#d97706","600":"#b45309","700":"#92400e","800":"#78350f","900":"#451a03","950":"#2a1002"},"rose":{"50":"#fff1f2","100":"#ffe4e6","200":"#fecdd3","300":"#fda4af","400":"#fb7185","500":"#f43f5e","600":"#e11d48","700":"#be123c","800":"#9f1239","900":"#881337","950":"#4c0519"}},"S":{"indigo":{"400":"#a78bfa","500":"#8b5cf6","600":"#7c3aed","700":"#6d28d9"},"teal":{"400":"#22d3ee","500":"#06b6d4","600":"#0e7490","700":"#155e75"},"purple":{"400":"#e879f9","500":"#d946ef","600":"#c026d3","700":"#a21caf"},"amber":{"400":"#fb923c","500":"#f97316","600":"#c2410c","700":"#9a3412"},"rose":{"400":"#f472b6","500":"#ec4899","600":"#db2777","700":"#be185d"}}};
   const ACCENT_LABELS = { indigo: "Chàm", teal: "Xanh ngọc", purple: "Tím", amber: "Hổ phách", rose: "Hồng" };
   const ACCENT_ORDER = ["indigo", "teal", "purple", "amber", "rose"];
-
-  /* =====================================================================
-   * 2. Skin: đổi màu / góc bo ghi cứng trong các bảng kiểu
-   * ===================================================================== */
-  const Skin = (() => {
-    const toRgb = (h) => { h = h.replace("#", ""); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
-    const toHex = (a) => "#" + a.map((n) => Math.max(0, Math.min(255, n)).toString(16).padStart(2, "0")).join("");
-    const key = (r, g, b) => `${r},${g},${b}`;
-    const NO_SCAN = /\/(?:tw|fa|personalize)\.css(?:\?|$)/;
-    const SKIP_PROP = /^(?:content|font-family|src|quotes)$/;
-    const RADIUS_PROP = /^border(?:-(?:top|bottom)-(?:left|right)|-(?:start|end)-(?:start|end))?-radius$/;
-    const COLOR_RE = /#([0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3})(?![0-9a-zA-Z_-])|rgba?\(\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*[,\s]\s*(\d{1,3})\s*(?:[,/]\s*([\d.]+%?)\s*)?\)/gi;
-    const QUICK_COLOR = /#[0-9a-fA-F]{3}|rgba?\(/;
-
-    let want = { accent: "indigo", radius: "md" };
-    let tables = null; // { P: Map(rgbKey → [r,g,b]), S: Map(...) } cho màu nhấn hiện tại
-    let inserted = [];
-    let done = new WeakSet();
-    const mine = new WeakSet();
-
-    function buildTables(accent) {
-      const base = RAMPS.P.indigo, to = RAMPS.P[accent];
-      const mp = new Map(), ms = new Map();
-      Object.keys(base).forEach((n) => mp.set(key(...toRgb(base[n])), toRgb(to[n])));
-      // hai màu cứng của gradient thương hiệu ở chế độ tối (theme.css) nằm giữa dải 500 và 600
-      mp.set(key(...toRgb("#5b54e8")), toRgb(to[600]));
-      mp.set(key(...toRgb("#6a63f0")), toRgb(to[500]));
-      Object.keys(RAMPS.S.indigo).forEach((n) => ms.set(key(...toRgb(RAMPS.S.indigo[n])), toRgb(RAMPS.S[accent][n])));
-      return { P: mp, S: ms };
-    }
-
-    function parseColor(m, hex, r, g, b, a) {
-      if (hex) {
-        let h = hex.toLowerCase();
-        if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-        return { rgb: toRgb(h.slice(0, 6)), alpha: h.length === 8 ? h.slice(6) : "", hex: true };
-      }
-      return { rgb: [+r, +g, +b], alpha: a == null ? "" : a, hex: false };
-    }
-    function mapColors(value) {
-      if (!tables || !QUICK_COLOR.test(value)) return value;
-      let hasP = false;
-      value.replace(COLOR_RE, (m, hex, r, g, b, a) => { const c = parseColor(m, hex, r, g, b, a); if (tables.P.has(key(...c.rgb))) hasP = true; return m; });
-      return value.replace(COLOR_RE, (m, hex, r, g, b, a) => {
-        const c = parseColor(m, hex, r, g, b, a);
-        const k = key(...c.rgb);
-        // Màu thứ hai (tím) chỉ đổi khi đi cùng màu chàm trong cùng giá trị: gradient / bóng của nút chính. Tím đứng riêng (vd. màu môn học) giữ nguyên.
-        const to = tables.P.get(k) || (hasP ? tables.S.get(k) : null);
-        if (!to) return m;
-        if (c.hex) return toHex(to) + c.alpha;
-        return c.alpha === "" ? `rgb(${to.join(", ")})` : `rgba(${to.join(", ")}, ${c.alpha})`;
-      });
-    }
-    const FACTOR = { sharp: 0.3, round: 1.5 };
-    function scaleRadius(value) {
-      const k = FACTOR[want.radius];
-      if (!k || /var\(|calc\(/.test(value)) return value;
-      return value.replace(/(-?\d*\.?\d+)(px|rem|em)\b/g, (m, num, unit) => {
-        const v = parseFloat(num);
-        const px = unit === "px" ? v : v * 16;
-        if (!(px > 0) || px > 40) return m; // 0, âm và viên thuốc (999px…) giữ nguyên
-        return `${Math.round(v * k * 1000) / 1000}${unit}`;
-      });
-    }
-
-    function splitDecls(text) {
-      const out = [];
-      let depth = 0, q = "", cur = "";
-      for (const ch of text) {
-        if (q) { cur += ch; if (ch === q) q = ""; continue; }
-        if (ch === '"' || ch === "'") { q = ch; cur += ch; continue; }
-        if (ch === "(") depth++; else if (ch === ")") depth--;
-        if (ch === ";" && depth === 0) { if (cur.trim()) out.push(cur.trim()); cur = ""; } else cur += ch;
-      }
-      if (cur.trim()) out.push(cur.trim());
-      return out;
-    }
-    function transformDecl(decl) {
-      const i = decl.indexOf(":");
-      if (i < 1) return null;
-      const name = decl.slice(0, i).trim();
-      if (SKIP_PROP.test(name)) return null;
-      const val = decl.slice(i + 1).trim();
-      let nv = val;
-      if (tables) nv = mapColors(nv);
-      if (FACTOR[want.radius] && RADIUS_PROP.test(name)) nv = scaleRadius(nv);
-      return nv === val ? null : `${name}: ${nv}`;
-    }
-
-    function walk(list, parent) {
-      for (let i = list.length - 1; i >= 0; i--) {
-        const r = list[i];
-        if (!r || mine.has(r)) continue;
-        const isStyle = r.selectorText !== undefined && r.style;
-        if (isStyle) {
-          if (r.cssRules && r.cssRules.length) continue; // CSS lồng nhau: bỏ qua
-          let text = "";
-          try { text = r.style.cssText; } catch { continue; }
-          if (!text || !((tables && QUICK_COLOR.test(text)) || (FACTOR[want.radius] && /radius/.test(text)))) continue;
-          const changed = splitDecls(text).map(transformDecl).filter(Boolean);
-          if (!changed.length) continue;
-          try {
-            parent.insertRule(`${r.selectorText}{${changed.join(";")}}`, i + 1);
-            const added = parent.cssRules[i + 1];
-            mine.add(added);
-            inserted.push({ parent, rule: added });
-          } catch { /* luật không hợp lệ: bỏ qua */ }
-        } else if (r.type === 3 && r.styleSheet) {
-          sheet(r.styleSheet);
-        } else if (r.cssRules && typeof r.insertRule === "function" && r.type !== 7) {
-          walk(r.cssRules, r); // @media, @supports, @layer…
-        }
-      }
-    }
-    function eligible(s) {
-      if (!s || s.disabled || done.has(s)) return false;
-      if (s.href) {
-        let u;
-        try { u = new URL(s.href, location.href); } catch { return false; }
-        if (u.origin !== location.origin || NO_SCAN.test(u.pathname + u.search)) return false;
-      }
-      const media = s.media && s.media.mediaText;
-      return !media || media === "all" || media === "screen";
-    }
-    function sheet(s) {
-      if (!eligible(s)) return;
-      done.add(s);
-      let rules;
-      try { rules = s.cssRules; } catch { return; } // bảng kiểu khác origin
-      if (rules) walk(rules, s);
-    }
-    function clear() {
-      const byParent = new Map();
-      inserted.forEach(({ parent, rule }) => { if (!byParent.has(parent)) byParent.set(parent, new Set()); byParent.get(parent).add(rule); });
-      byParent.forEach((set, parent) => {
-        try { for (let i = parent.cssRules.length - 1; i >= 0; i--) if (set.has(parent.cssRules[i])) parent.deleteRule(i); } catch { /* bỏ qua */ }
-      });
-      inserted = [];
-      done = new WeakSet();
-    }
-    const active = () => want.accent !== "indigo" || want.radius !== "md";
-    function scanAll() { Array.from(document.styleSheets).forEach(sheet); }
-
-    function sync(p) {
-      const next = { accent: p.accent, radius: p.radius };
-      if (next.accent === want.accent && next.radius === want.radius) return;
-      clear();
-      want = next;
-      tables = want.accent !== "indigo" ? buildTables(want.accent) : null;
-      if (active()) scanAll();
-    }
-    // Bảng kiểu nạp lười (live.css, fx.css, pages.css: media="print" → "all" khi tải xong; p7.css…): xử lý khi tải xong.
-    document.addEventListener("load", (e) => {
-      const t = e.target;
-      if (active() && t && t.tagName === "LINK" && t.sheet) setTimeout(() => sheet(t.sheet), 0);
-    }, true);
-
-    return { sync, active };
-  })();
-  // Nội bộ dùng cho kiểm thử/gỡ lỗi: LabPrefs._skin.active()
-  P._skin = Skin;
-  Skin.sync(P.get());
-  P.subscribe((snap) => Skin.sync(snap));
 
   /* =====================================================================
    * 3. Bảng "Giao diện & Cá nhân hóa"
@@ -247,7 +76,7 @@
     const mode = window.LabTheme ? window.LabTheme.get() : "system";
     panelPage = pageKey();
     const title = PAGE_TITLES[panelPage] || "Trang hiện tại";
-    const sw = (a) => `<label class="pz-sw"><input type="radio" name="pz-accent" value="${a}"${p.accent === a ? " checked" : ""} /><span class="pz-dot" style="--c1:${RAMPS.P[a][600]};--c2:${RAMPS.S[a][600]}">${ICON_CHECK}</span><span class="pz-sw-name">${ACCENT_LABELS[a]}</span></label>`;
+    const sw = (a) => `<label class="pz-sw"><input type="radio" name="pz-accent" value="${a}"${p.accent === a ? " checked" : ""} /><span class="pz-dot" style="--c1:${P.ACCENTS[a].brand}">${ICON_CHECK}</span><span class="pz-sw-name">${ACCENT_LABELS[a]}</span></label>`;
     const fa = (id) => `<i class="fa-solid ${id}" aria-hidden="true"></i>`;
     const shape = (r) => `<i class="pz-sq" style="border-top-left-radius:${r}" aria-hidden="true"></i>`;
     const fgDisabled = p.footer === "hidden";

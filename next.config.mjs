@@ -11,8 +11,8 @@ const CSP_POLICY = [
   "default-src 'self'",
   // jsDelivr: KaTeX · gstatic: Firebase SDK · apis.google.com: Firebase Auth (gapi, đăng nhập popup) · va.vercel-scripts.com: Vercel Analytics (landing)
   "script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.gstatic.com https://apis.google.com https://va.vercel-scripts.com",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net",
-  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+  "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net",
+  "font-src 'self' data: https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:",
   // *.googleapis.com: identitytoolkit/securetoken (Firebase Auth); *.firebaseapp.com: authDomain; vitals: Vercel Analytics. Trình duyệt KHÔNG gọi Supabase/Gemini/Upstash trực tiếp.
   "connect-src 'self' https://*.googleapis.com https://*.firebaseapp.com https://vitals.vercel-insights.com https://va.vercel-scripts.com",

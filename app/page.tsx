@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { Navbar } from '@/components/landing/navbar'
 import { Hero } from '@/components/landing/hero'
-import { Marquee } from '@/components/landing/marquee'
 import { Bento } from '@/components/landing/bento'
 import { Steps } from '@/components/landing/steps'
 import { Subjects } from '@/components/landing/subjects'
@@ -59,17 +58,14 @@ export default function Page() {
         <Hero />
         {/* Mỗi khối bọc bằng .ln-blk (display: contents → không đổi bố cục) + data-block để người dùng ẩn/hiện từ bảng "Giao diện & Cá nhân hóa".
             Ẩn bằng CSS theo thuộc tính data-hide-landing trên <html> (đặt trước khi vẽ) nên không nháy, không lệch hydration. Hero luôn hiển thị. */}
-        <div className="ln-blk" data-block="landing.marquee">
-          <Marquee />
+        <div className="ln-blk" data-block="landing.subjects">
+          <Subjects />
         </div>
         <div className="ln-blk" data-block="landing.bento">
           <Bento />
         </div>
         <div className="ln-blk" data-block="landing.steps">
           <Steps />
-        </div>
-        <div className="ln-blk" data-block="landing.subjects">
-          <Subjects />
         </div>
         <div className="ln-blk" data-block="landing.arena">
           <Arena />

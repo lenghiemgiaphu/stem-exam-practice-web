@@ -18,7 +18,7 @@ const STEPS = [
   [3, 260], [4, 300], [2, 140], [4, 120], [1, 90], [0, 60], [3, 110], [2, 200],
 ] as const
 
-export function Leaderboard({ count = 5, dark = false }: { count?: number; dark?: boolean }) {
+export function Leaderboard({ count = 5 }: { count?: number }) {
   const reduced = usePrefersReduced()
   const [ref, active] = useActive<HTMLUListElement>()
   const [players, setPlayers] = useState<P[]>(START)
@@ -42,7 +42,7 @@ export function Leaderboard({ count = 5, dark = false }: { count?: number; dark?
 
   const sorted = [...players].sort((a, b) => b.score - a.score).slice(0, count)
   return (
-    <ul ref={ref} className="ln-lb" aria-hidden="true" data-dark={dark || undefined}>
+    <ul ref={ref} className="ln-lb" aria-hidden="true">
       {sorted.map((p, i) => (
         <motion.li key={p.name} layout={!reduced} transition={{ type: 'spring', stiffness: 420, damping: 34 }}>
           <span className="rk">{i + 1}</span>

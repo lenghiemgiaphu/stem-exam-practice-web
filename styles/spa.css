@@ -32,10 +32,10 @@ option { padding: 1px 2px; }
 @import "./spa-v3-colors.css";
 
 @theme {
-  /* Xóa thang phông mặc định của Tailwind: nó phát `--font-mono` ở :root và đè biến cùng tên của theme.css (JetBrains Mono).
+  /* Xóa thang phông mặc định của Tailwind; phông thật khai báo trong tokens.css.
    * `font-mono` được định nghĩa lại bên dưới bằng giá trị của Tailwind v3, đúng như hành vi cũ. */
   --font-*: initial;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: var(--font-text);
 
   /* Giữ giá trị của Tailwind v3 (v4 đổi tên thang đo: shadow-sm→xs, rounded-sm→xs, blur-sm→xs) */
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);

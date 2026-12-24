@@ -387,7 +387,6 @@
     const d = P.parseDay(key);
     return d ? `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : key;
   };
-  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><span aria-current="page">Kế hoạch học</span></nav>`;
   const ui = { busy: false, mode: "14", minutes: 30, notice: "" };
 
   const subjChip = (key) => (SUBJ[key] ? `<span class="p7-chip-subj ${SUBJ[key].badge}">${esc(SUBJ[key].label)}</span>` : "");
@@ -480,9 +479,9 @@
     if (document.body.dataset.view !== "plan") return;
     const plan = load();
     const today = P.dayKey();
-    let html = `<section class="p7-page p7pl-page">${crumbs}<h1 class="p7-h1" tabindex="-1">Kế hoạch học</h1>`;
+    let html = `<section class="page p7pl-page">${App.pageHead("Kế hoạch học", "Chia nhỏ việc ôn thi thành nhiệm vụ từng ngày, ưu tiên chuyên đề bạn còn yếu. Mọi thứ tính ngay trên máy của bạn; AI chỉ là tùy chọn.", "", ' tabindex="-1"')}`;
     if (!plan) {
-      html += `<p class="p7-muted p7-lead">Chia nhỏ việc ôn thi thành nhiệm vụ từng ngày — ưu tiên chuyên đề bạn còn yếu. Mọi thứ tính ngay trên máy của bạn; AI chỉ là tùy chọn.</p>${setupForm(null)}`;
+      html += setupForm(null);
     } else {
       if (autoDetect(plan)) save(plan);
       const idx = topicIndex();

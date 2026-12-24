@@ -35,10 +35,9 @@ import {
 
 /** Khối của trang chủ landing có thể ẩn (khớp data-block trong app/page.tsx). Hero luôn hiển thị. Nhãn đặt theo tên component. */
 const BLOCKS: { id: string; label: string }[] = [
-  { id: 'landing.marquee', label: 'Dải chạy ngang dưới banner' },
+  { id: 'landing.subjects', label: 'Các môn học' },
   { id: 'landing.bento', label: 'Tính năng nổi bật' },
   { id: 'landing.steps', label: 'Các bước sử dụng' },
-  { id: 'landing.subjects', label: 'Các môn học' },
   { id: 'landing.arena', label: 'Đấu trực tiếp' },
   { id: 'landing.audience', label: 'Dành cho ai' },
   { id: 'landing.gamification', label: 'Điểm thưởng và thành tích' },
@@ -336,7 +335,7 @@ export function PersonalizeMenu() {
                       {ACCENT_ORDER.map((a) => (
                         <label key={a} className="pz-sw">
                           <input type="radio" name="pz-accent" value={a} checked={prefs.accent === a} onChange={() => setPrefs({ accent: a })} />
-                          <span className="pz-dot" style={{ '--c1': ACCENT_SWATCH[a][0], '--c2': ACCENT_SWATCH[a][1] } as CSSProperties}>
+                          <span className="pz-dot" style={{ '--c1': ACCENT_SWATCH[a] } as CSSProperties}>
                             <Check aria-hidden="true" strokeWidth={3.2} />
                           </span>
                           <span className="pz-sw-name">{ACCENT_LABELS[a]}</span>
@@ -350,9 +349,9 @@ export function PersonalizeMenu() {
                     value={prefs.fontSize}
                     onChange={(v) => setPrefs({ fontSize: v })}
                     options={[
-                      { value: 'sm', label: 'Nhỏ', pre: <span className="pz-aa" style={{ fontSize: '.8rem' }}>Aa</span> },
-                      { value: 'md', label: 'Vừa', pre: <span className="pz-aa" style={{ fontSize: '.95rem' }}>Aa</span> },
-                      { value: 'lg', label: 'Lớn', pre: <span className="pz-aa" style={{ fontSize: '1.15rem' }}>Aa</span> },
+                      { value: 'sm', label: 'Nhỏ', pre: <span className="pz-aa" style={{ fontSize: 'var(--fs-2)' }}>Aa</span> },
+                      { value: 'md', label: 'Vừa', pre: <span className="pz-aa" style={{ fontSize: 'var(--fs-4)' }}>Aa</span> },
+                      { value: 'lg', label: 'Lớn', pre: <span className="pz-aa" style={{ fontSize: 'var(--fs-6)' }}>Aa</span> },
                     ]}
                   />
                   <Seg
