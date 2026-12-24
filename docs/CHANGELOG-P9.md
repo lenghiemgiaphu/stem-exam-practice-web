@@ -39,6 +39,6 @@ Số đo dưới đây lấy trên máy Windows 11 của chủ dự án, bản `
 
 - Gộp ba bên: `labluyen_sync_base_<uid>` giữ mã băm từng mục để phân biệt "đã xóa ở máy này" với "mới thêm ở máy kia". Mất base thì chỉ hợp, không xóa.
 - Test: `tests/sync.test.mjs`, `tests/sync-merge.test.mjs` (luật giao hoán/kết hợp/lặp lại với 400 bộ ba mỗi nhóm; 40 kịch bản ngẫu nhiên với 3 thiết bị, mất mạng, mất phản hồi, sai giờ). Firestore trong test là bản giả lập.
-- Đã thử thêm bằng Firestore Emulator với `firestore.rules` (script tạm, SDK 13 trên Node, không nằm trong repo). **Chưa kiểm:** Firestore thật, SDK 10.14.1 của ứng dụng và hai thiết bị thật.
+- Đã thử thêm bằng Firestore Emulator với `firestore.rules` (script tạm, SDK 13 trên Node, không nằm trong repo). Chủ dự án thử trên bản production ngày 24/12/2026 với iPad và máy tính: iPad nộp bài khi mất mạng, máy tính nộp bài khác, có mạng lại thì hai máy cùng lịch sử và cùng XP (một kịch bản, thử tay). **Chưa kiểm trên thiết bị thật:** các kịch bản còn lại trong bộ test.
 - **Giới hạn:** XP đã mất trước bản này không khôi phục được; hai máy cùng offline có thể cùng nhận thưởng chuỗi ngày hoặc cùng một nhiệm vụ; chuỗi ngày lấy theo máy học gần nhất, không ghép ngày học của hai máy; hai máy cùng sửa một đề tự tạo thì chỉ giữ một bản; "Thay thế" từ bản sao lưu không hạ được XP đã có trên đám mây.
 - **Tác giả:** hàm gộp và phần sửa `sync.js` do Claude viết theo yêu cầu của chủ dự án.
