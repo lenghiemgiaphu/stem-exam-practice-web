@@ -344,8 +344,8 @@
         v: 1, at: Date.now(), ids: ctx.list.map((q) => q.id), meta: ctx.meta, heading: ctx.heading, startedAt: ctx.startedAt,
         answers: ctx.answers, checked: ctx.checked, flagged: ctx.flagged, qTime: ctx.qTime, current: ctx.current, analyticsId: ctx.analyticsId || null,
       }));
-      // Sổ tay lỗi sai / ôn ngắt quãng không có URL cho danh sách câu cụ thể → chuyển sang URL tiếp tục để tải lại không mất bài.
-      if ((ctx.meta.mistakes || ctx.meta.spacedReview) && location.hash !== RESUME_HASH) history.replaceState(null, "", RESUME_HASH);
+      // Sổ tay lỗi sai, ôn ngắt quãng, bài có câu chèn thêm: không có URL cho danh sách câu cụ thể → chuyển sang URL tiếp tục để tải lại không mất bài.
+      if ((ctx.meta.mistakes || ctx.meta.spacedReview || ctx.meta.added) && location.hash !== RESUME_HASH) history.replaceState(null, "", RESUME_HASH);
     } catch (_) {
       /* bộ nhớ đầy/bị chặn: vẫn làm bài bình thường, chỉ là không khôi phục được */
     }
@@ -1663,7 +1663,7 @@
     $("#practice-stage").innerHTML = practiceStageHtml(q);
     paintPracticeChrome();
     paintTimers();
-    callHook("diagnose", DIAGNOSE); // gia sư tìm chỗ hiểu sai: tự gắn khi câu vừa kiểm tra bị sai (diagnose.js)
+    if (TUTORED.has(q.subject)) callHook("diagnose", DIAGNOSE); // gia sư tìm chỗ hiểu sai: tự gắn khi câu vừa kiểm tra bị sai (diagnose.js)
   }
 
   function gotoQuestion(i) {
@@ -1677,6 +1677,18 @@
     const stage = $("#practice-stage");
     const samePassage = before && before === passageOf(ctx.list[i]);
     if (!samePassage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" });
+  }
+
+  // Cho gia sư (diagnose.js): các câu chưa kiểm tra trong phiên đang mở, và đi tới một câu (chưa có trong phiên thì chèn ngay sau câu hiện tại).
+  const practiceTodo = () => (ctx.mode === "practice" ? ctx.list.filter((q) => !ctx.checked[q.id]).map((q) => q.id) : []);
+  function practiceGo(qid) {
+    const q = bankById.get(qid);
+    if (ctx.mode !== "practice" || !q) return;
+    if (!ctx.list.includes(q)) {
+      ctx.list = [...ctx.list.slice(0, ctx.current + 1), q, ...ctx.list.slice(ctx.current + 1)]; // bản sao: danh sách gốc có thể dùng chung
+      ctx.meta = { ...ctx.meta, added: true };
+    }
+    gotoQuestion(ctx.list.indexOf(q));
   }
 
   function toggleFlag() {
@@ -1728,6 +1740,8 @@
     ctx.tickAt = Date.now();
     ddSel = null;
     paintPractice();
+    const stage = $("#practice-stage"); // nút "Làm lại" nằm cuối thẻ: đưa đề bài trở lại tầm mắt
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" });
   }
 
   function resetPractice() {
@@ -2558,7 +2572,8 @@
   const LAZY = { mistakes: ["p7.js", "mistakes.js"], flashcards: ["p7.js", "cards.js"], plan: ["p7.js", "plan.js"], builder: ["p7.js", "builder.js"], "exam-share": ["p7.js", "builder.js"],
     // P8·B: các tệp từng nạp đồng bộ, nay nạp theo route
     "ai-quiz": ["features.js"], review: ["features.js"], stats: ["features.js"], live: ["live.js"], about: ["about.js"], privacy: ["p7.js", "privacy.js"], profile: ["game-ui.js"] };
-  const DIAGNOSE = ["diagnose.css", "diagnose-core.js", "diagnose-data.js", "diagnose.js"];
+  const DIAGNOSE = ["diagnose.css", "diagnose-core.js", "diagnose-errors.js", "diagnose-data.js", "diagnose-scenes.js", "diagnose.js"];
+  const TUTORED = new Set(["Math", "Physics"]); // các môn có mô hình lỗi: chỉ hai môn này mới tải gia sư
   const lazyCache = {};
   const loadAsset = (src) =>
     lazyCache[src] ||
@@ -2991,7 +3006,7 @@
   window.LabApp = {
     $, $$, view, esc, pageHead, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
     subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
-    practiceInProgress, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
+    practiceInProgress, practiceTodo, practiceGo, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };
   window.dispatchEvent(new Event("labapp:ready"));
 
