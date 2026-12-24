@@ -188,12 +188,12 @@ export async function askGemini(ctx: TutorContext, history: ChatMessage[], opts:
 
 /** Lỗi kèm `code` (ví dụ `ai/http-429`) để client ánh xạ sang thông báo, giống AITutor.errorMessage. */
 export class GeminiError extends HttpError {
-  constructor(
-    status: number,
-    public code: string,
-    message: string,
-  ) {
+  code: string
+
+  // Gán tường minh thay cho parameter property: test và scripts/ai-eval nạp tệp này ở chế độ chỉ bỏ kiểu.
+  constructor(status: number, code: string, message: string) {
     super(status, message)
+    this.code = code
   }
 }
 

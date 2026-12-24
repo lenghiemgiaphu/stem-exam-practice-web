@@ -1,0 +1,40 @@
+{
+  "design": {
+    "runId": "pilot-1",
+    "model": "gemini-3.5-flash-lite",
+    "subject": "Physics",
+    "seed": "labluyen-2026",
+    "offset": 0,
+    "limit": 10,
+    "repeats": 1,
+    "conditions": [
+      "key_correct",
+      "key_none",
+      "key_wrong",
+      "product"
+    ],
+    "userTurn": "Giải thích chi tiết từng bước",
+    "tutorOpts": {
+      "level": "normal",
+      "suggest": true
+    },
+    "maxOutputTokens": 1024,
+    "poolSize": 164,
+    "questionIds": [
+      "phy_11_68",
+      "phy_11_261",
+      "phy_11_169",
+      "phy_11_10",
+      "phy_11_89",
+      "phy_11_108",
+      "phy_11_77",
+      "phy_10_05",
+      "phy_11_73",
+      "phy_11_167"
+    ],
+    "promptsSha256": "b27fe6103be0d25262ed36fb415f44a5dcc3154415d85089300017ad7a2dd899"
+  },
+  "startedAt": "2026-12-24T11:03:21.708Z",
+  "node": "v26.13.1",
+  "commit": "48d850701b5e1b4dc2a11dd3510d713bbe571d49 (có thay đổi chưa commit)"
+}
