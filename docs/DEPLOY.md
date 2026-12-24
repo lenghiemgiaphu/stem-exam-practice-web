@@ -17,7 +17,7 @@ Thêm cho cả *Production* và *Preview*, rồi **Redeploy** (biến chỉ có 
 | Biến | Bắt buộc? | Bật tính năng | Lấy ở đâu / ghi chú |
 |---|---|---|---|
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Tùy chọn | Thống kê học tập (`/api/analytics/*`), trang quản trị | Mục 3. Thiếu → analytics tự tắt, app vẫn chạy |
-| `GEMINI_API_KEY` (+ `GEMINI_MODEL`, mặc định `gemini-2.5-flash`) | Tùy chọn | Gia sư AI, “Viết lại kế hoạch bằng AI” | aistudio.google.com/apikey. Thiếu → gia sư báo “chưa được bật” |
+| `GEMINI_API_KEY` (+ `GEMINI_MODEL`, mặc định `gemini-3.5-flash-lite`) | Tùy chọn | Gia sư AI, “Viết lại kế hoạch bằng AI” | aistudio.google.com/apikey. Thiếu → gia sư báo “chưa được bật” |
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` *hoặc* `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Tùy chọn (**bắt buộc cho Đấu trực tiếp**) | Live; giới hạn tần suất bền vững | Mục 4. Thiếu → Live trả thông báo 503 thân thiện |
 | `AI_GATEWAY_API_KEY` (chạy trên Vercel thì thường không cần) , `QUIZ_MODEL` | Tùy chọn | Quiz AI (`/api/generate-quiz`) | Bật AI Gateway cho dự án; lần đầu dùng model trả phí có thể cần gắn thẻ |
 | `ADMIN_ANALYTICS_SECRET` | Tùy chọn | Trang `/admin/analytics` | Chuỗi ngẫu nhiên ≥ 12 ký tự (ví dụ `openssl rand -hex 32`). Đổi giá trị = đăng xuất mọi phiên quản trị |

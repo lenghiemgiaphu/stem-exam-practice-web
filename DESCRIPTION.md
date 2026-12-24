@@ -328,7 +328,7 @@ QUIZ_MODEL=google/gemini-3.8-flash
 SUPABASE_URL=...
 SUPABASE_SERVICE_ROLE_KEY=...        # server only, never NEXT_PUBLIC_
 GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 ADMIN_ANALYTICS_SECRET=...           # ≥ 12 chars; protects /admin/analytics and /api/admin/*
 
 # Live battles — either naming scheme is accepted

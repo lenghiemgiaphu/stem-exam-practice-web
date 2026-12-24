@@ -59,7 +59,7 @@ Vào **SQL Editor** (biểu tượng `>_`) → **New query**. Với **từng fil
    SUPABASE_URL=https://abcdxyz.supabase.co
    SUPABASE_SERVICE_ROLE_KEY=<khóa ở bước 3>
    GEMINI_API_KEY=<tạo tại https://aistudio.google.com/apikey>
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ADMIN_ANALYTICS_SECRET=<chuỗi bí mật ≥ 12 ký tự, ví dụ: openssl rand -hex 32>
    ```
 
@@ -105,7 +105,7 @@ Lấy `user_id` của bạn nếu cần: mở F12 → Console → gõ `Analytics
 | `SUPABASE_URL` | ✅ | Project URL ở bước 3. |
 | `SUPABASE_SERVICE_ROLE_KEY` | ✅ | Khóa bí mật ở bước 3. **Không** đặt `NEXT_PUBLIC_`. |
 | `GEMINI_API_KEY` | ✅ | Khóa Gemini (gia sư AI qua server). |
-| `GEMINI_MODEL` | khuyến nghị | `gemini-2.5-flash` (mặc định nếu bỏ trống). |
+| `GEMINI_MODEL` | khuyến nghị | `gemini-3.5-flash-lite` (mặc định nếu bỏ trống). |
 | `ADMIN_ANALYTICS_SECRET` | ✅ | ≥ 12 ký tự, chuỗi ngẫu nhiên dài. |
 | `GEMINI_PRICE_INPUT_PER_M`, `GEMINI_PRICE_OUTPUT_PER_M` | tùy chọn | Đơn giá USD/1 triệu token nếu dùng model không có trong bảng giá mặc định (ước tính chi phí). |
 | `QUIZ_MODEL` | tùy chọn | Model cho tính năng tạo quiz bằng AI (có sẵn từ trước). |

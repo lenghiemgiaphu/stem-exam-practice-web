@@ -65,7 +65,7 @@ export async function run(o, { fetchImpl = fetch, wait = sleep, log = console.lo
   if (!Object.hasOwn(labels, o.subject)) throw new Error(`Môn lạ: ${o.subject}`);
   const { poolSize, questions } = sampleQuestions(get("questionBank"), o);
   if (questions.length < o.limit) throw new Error(`Chỉ còn ${questions.length} câu từ vị trí ${o.offset} (tổng ${poolSize}), không đủ ${o.limit}`);
-  const model = (env.GEMINI_MODEL || "gemini-2.5-flash").trim();
+  const model = (env.GEMINI_MODEL || tutor.DEFAULT_MODEL).trim();
   if (!/^[A-Za-z0-9._-]+$/.test(model)) throw new Error("GEMINI_MODEL có ký tự không hợp lệ");
   const maxOutputTokens = tutor.maxTokensFor(TUTOR_OPTS.level);
   const calls = planCalls(questions, o).map((c) => {

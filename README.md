@@ -73,7 +73,7 @@ All external services degrade gracefully when unconfigured. Copy `.env.example` 
 ```bash
 # AI Tutor & AI Quiz Generator
 GEMINI_API_KEY=...
-GEMINI_MODEL=gemini-2.5-flash
+GEMINI_MODEL=gemini-3.5-flash-lite
 QUIZ_MODEL=google/gemini-3.8-flash
 
 # Live Quiz Battles (Upstash Redis)

@@ -79,11 +79,12 @@ export function buildSystemPrompt(ctx: TutorContext, opts: TutorOptions = {}) {
  * Có thể ghi đè bằng GEMINI_PRICE_INPUT_PER_M / GEMINI_PRICE_OUTPUT_PER_M.
  */
 const PRICING_PER_MILLION: Record<string, { input: number; output: number }> = {
+  'gemini-3.5-flash-lite': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash': { input: 0.3, output: 2.5 },
   'gemini-2.5-flash-lite': { input: 0.1, output: 0.4 },
   'gemini-2.5-pro': { input: 1.25, output: 10 },
 }
-const FALLBACK_PRICING = PRICING_PER_MILLION['gemini-2.5-flash']
+const FALLBACK_PRICING = PRICING_PER_MILLION['gemini-3.5-flash-lite']
 
 function priceFor(model: string) {
   const envIn = Number(process.env.GEMINI_PRICE_INPUT_PER_M)
@@ -101,10 +102,13 @@ export function estimateCostUsd(model: string, usage: GeminiUsage) {
   return Math.round(cost * 1e6) / 1e6
 }
 
+/** Từ 12/2026 Google trả 404 cho `gemini-2.5-flash` với tài khoản mới và chỉ định model này thay thế. */
+export const DEFAULT_MODEL = 'gemini-3.5-flash-lite'
+
 export function resolveModel() {
-  const model = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim()
+  const model = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim()
   // Model được ghép vào URL → chỉ cho phép ký tự an toàn.
-  return /^[A-Za-z0-9._-]+$/.test(model) ? model : 'gemini-2.5-flash'
+  return /^[A-Za-z0-9._-]+$/.test(model) ? model : DEFAULT_MODEL
 }
 
 export const hasGeminiKey = () => {
