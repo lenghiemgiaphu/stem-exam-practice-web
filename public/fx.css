@@ -223,3 +223,28 @@ html.dark .fx-badge::after { background: radial-gradient(10rem circle at var(--m
 
 /* ≤480px: không còn chỗ cho khối tên đề + "Đã làm x/y câu" trên thanh đề thi (bị nén thành cột 14px). Tên đề vẫn nằm đầu trang đề. */
 @media (max-width: 480px) { .exam-header .mx-auto > .min-w-0 { display: none; } }
+
+/* --- P9.1: luyện tập trên điện thoại — đề bài phải nằm trong màn hình đầu tiên ---
+ * Trước đó ở 360×780 câu hỏi bắt đầu tại y=615, đúng mép thanh điều hướng dưới (y=614), nên mở bài ra không thấy đề.
+ * Chỉ ẩn phần lặp lại: tiến độ đã có ở thanh mảnh mép trên + "Câu n/N" + dải số câu; thời gian từng câu ở thẻ câu hỏi.
+ * Chữ của nút chỉ-hiện-biểu-tượng vẫn nằm trong DOM (font-size: 0) nên trình đọc màn hình vẫn đọc được tên nút. */
+@media (max-width: 640px) {
+  body[data-view="practice"] #view > section { padding-top: .75rem; }
+  body[data-view="practice"] #view nav[aria-label="Breadcrumb"],
+  body[data-view="practice"] .fx-pbar h1 + div,
+  body[data-view="practice"] .fx-pbar + div,
+  body[data-view="practice"] .fx-hostbar > .timer-pill,
+  body[data-view="practice"] #practice-stage .q-num + span,
+  body[data-view="practice"] .fx-dock .fx-legend { display: none; }
+  body[data-view="practice"] .fx-pbar { margin-top: 0; gap: .5rem; }
+  body[data-view="practice"] .fx-pbar h1 { margin-top: .25rem; font-size: 1.15rem; line-height: 1.35; }
+  body[data-view="practice"] .fx-hostbar { width: 100%; flex-wrap: nowrap; gap: .35rem; }
+  body[data-view="practice"] .fx-hostbar [data-action="finish-practice"] { margin-left: auto; white-space: nowrap; }
+  body[data-view="practice"] .fx-hostbar .fx-btn[data-fx="focus"],
+  body[data-view="practice"] .fx-hostbar [data-action="reset-practice"],
+  body[data-view="practice"] .fx-hostbar #p7-tools-open { width: 2.75rem; min-width: 2.75rem; padding: 0; gap: 0; justify-content: center; font-size: 0; }
+  body[data-view="practice"] .fx-hostbar [data-action="reset-practice"] i { font-size: .9rem; }
+  body[data-view="practice"] .fx-hostbar #p7-tools-open svg { width: 1.1rem; height: 1.1rem; }
+  body[data-view="practice"] .fx-pgrid { margin-top: .75rem; }
+  body[data-view="practice"] #practice-stage .card > div:first-child { padding-top: .5rem; padding-bottom: .5rem; }
+}

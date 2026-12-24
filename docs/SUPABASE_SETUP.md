@@ -72,6 +72,8 @@ Vào **SQL Editor** (biểu tượng `>_`) → **New query**. Với **từng fil
 
 Mở Supabase **Table Editor** ở một tab riêng và bấm **Refresh** sau mỗi thao tác. Dùng ứng dụng như người học thật:
 
+> **Từ P9 thống kê tắt mặc định.** Trước khi làm các bước dưới đây, mở `#/privacy` và bật *Cho phép gửi thống kê học tập của tôi*; chưa bật thì các bảng sẽ không có dữ liệu.
+
 | # | Thao tác trên web | Kết quả cần thấy trong Supabase |
 | :---: | :--- | :--- |
 | 1 | Mở <http://localhost:3000> | **`learner_profiles`**: 1 dòng mới `user_id = anon_…`, `cohort_tag = general`, `referral_source = direct`. Thử thêm `?ref=facebook` ở một trình duyệt ẩn danh để thấy nguồn `facebook`. |
@@ -87,7 +89,7 @@ Mở Supabase **Table Editor** ở một tab riêng và bấm **Refresh** sau m�
 | 11 | **Ôn tập ngắt quãng.** Câu vừa làm hẹn ngày mai nên chưa đến hạn. Để thử ngay: SQL Editor chạy `update public.spaced_repetition set next_review_at = now() - interval '1 hour';` rồi mở tab **Ôn tập** trên web | Trang hiện "N câu đang chờ ôn". Bấm **Bắt đầu ôn tập**, làm vài câu: `study_sessions` có phiên `spaced_review`; `question_attempts` có `attempt_context = spaced_review`, `was_scheduled_on_time = true`; lịch trong `spaced_repetition` được cập nhật (`last_reviewed_at`, `next_review_at` lùi xa hơn khi làm đúng). |
 | 12 | **Thử `retest`** (làm lại sau 7–14 ngày): trong SQL Editor chạy `update public.question_attempts set created_at = now() - interval '10 days';` rồi làm lại một câu cũ ở **phiên luyện tập mới** | Dòng `question_attempts` mới của câu đó có `attempt_context = retest`. |
 
-Lấy `user_id` của bạn nếu cần: mở F12 → Console → gõ `Analytics.getUserId()`. Kiểm tra API câu đến hạn: <http://localhost:3000/api/analytics/due-review?userId=anon_…>.
+Lấy `user_id` của bạn nếu cần: mở F12 → Console → gõ `Analytics.getUserId()`. Kiểm tra câu đến hạn: gõ `await Analytics.getDueReview()` trong Console (từ P9 API này chỉ nhận `POST`).
 
 **Mở trang quản trị:** <http://localhost:3000/admin/analytics> → nhập `ADMIN_ANALYTICS_SECRET` → xem 4 nhóm chỉ số, thử các bộ lọc (7/30/90 ngày, tùy chọn, môn, chuyên đề, loại phiên, loại người dùng) và nút **CSV / JSON**.
 

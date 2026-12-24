@@ -3,6 +3,8 @@
  * Rà soát bảo mật tĩnh (chỉ dùng thư viện chuẩn của Node): `pnpm audit:security`
  *  1. Client component ('use client') không import module chỉ dành cho server và không đọc process.env.
  *  2. Thư mục public/ (gửi nguyên cho trình duyệt) không chứa khóa/secret/process.env.
+ *     Ngoại lệ DUY NHẤT: firebase.apiKey trong public/config.js — mã định danh công khai của Firebase Web, không phải bí mật.
+ *     Khóa Google đặt ở bất kỳ chỗ nào khác (kể cả chỗ khác trong config.js) vẫn là lỗi.
  *  3. Không có biến NEXT_PUBLIC_* nào mang khóa bí mật.
  *  4. Mọi API quản trị (trừ login/logout) đều gọi requireAdmin().
  *  5. lib/supabase/server chỉ được import từ code server.
@@ -51,6 +53,12 @@ for (const f of code) {
 }
 
 // 2. public/
+/** Bỏ đúng một `apiKey` nằm trực tiếp trong khối `firebase: { … }` có authDomain của Firebase. */
+function withoutFirebaseWebKey(text) {
+  return text.replace(/\bfirebase\s*:\s*\{[^{}]*\}/, (block) =>
+    /authDomain\s*:\s*["'][\w.-]+\.firebaseapp\.com["']/.test(block) ? block.replace(/(\bapiKey\s*:\s*["'])AIza[0-9A-Za-z_-]{35}(["'])/, '$1$2') : block,
+  )
+}
 const SECRET_PATTERNS = [
   [/SUPABASE_SERVICE_ROLE_KEY|ADMIN_ANALYTICS_SECRET/, 'tên biến bí mật'],
   [/sb_secret_[A-Za-z0-9_-]{10,}/, 'Supabase secret key'],
@@ -59,7 +67,7 @@ const SECRET_PATTERNS = [
   [/process\.env/, 'process.env'],
 ]
 for (const f of files.filter((f) => rel(f).startsWith('public/') && /\.(js|html|json|css)$/.test(f))) {
-  const text = read(f)
+  const text = rel(f) === 'public/config.js' ? withoutFirebaseWebKey(read(f)) : read(f)
   for (const [re, label] of SECRET_PATTERNS) if (re.test(text)) problems.push(`${rel(f)}: public/ chứa ${label}`)
 }
 

@@ -2,15 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import http from "node:http";
-import { createRequire } from "node:module";
-import { ROOT } from "./helpers/load-app.mjs";
-import path from "node:path";
+import { importTs } from "./helpers/load-ts.mjs";
 
-// safe-fetch.ts dùng parameter property trong HttpError → nạp bằng chế độ transform và thay import './errors' bằng bản gốc.
-const { stripTypeScriptTypes } = createRequire(import.meta.url)("node:module");
-const errorsSrc = stripTypeScriptTypes(fs.readFileSync(path.join(ROOT, "lib/quiz/errors.ts"), "utf8"), { mode: "transform" });
-const src = stripTypeScriptTypes(fs.readFileSync(path.join(ROOT, "lib/quiz/safe-fetch.ts"), "utf8"), { mode: "transform" }).replace(/import \{ HttpError \} from '\.\/errors'/, "");
-const S = await import("data:text/javascript;base64," + Buffer.from(errorsSrc + "\n" + src).toString("base64"));
+const S = await importTs(["lib/quiz/errors.ts", "lib/quiz/safe-fetch.ts"]);
 
 test("isPrivateIp: chặn loopback, riêng tư, link-local/metadata cloud, CGNAT, IPv6 bọc IPv4, chuỗi lạ", () => {
   for (const ip of ["127.0.0.1", "127.8.8.8", "10.0.0.1", "172.16.5.4", "172.31.255.255", "192.168.1.1", "169.254.169.254", "100.64.0.1", "0.0.0.0", "224.0.0.1", "255.255.255.255",

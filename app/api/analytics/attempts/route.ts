@@ -60,9 +60,8 @@ export async function POST(req: Request) {
     if (!supabase) return disabledResponse()
 
     const body = bodySchema.parse(await readJson(req, 128 * 1024))
-    await enforceRateLimit(req, 'attempts', body.userId, { ip: 240, user: 60 })
-    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
     await checkIdentity(req, body.userId)
+    await enforceRateLimit(req, 'attempts', body.userId, { ip: 240, user: 60 })
 
     const userId = body.userId
     const sessionId = body.sessionId ?? null

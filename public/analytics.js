@@ -3,6 +3,7 @@
  *
  * Gửi thống kê học tập tới các API route /api/analytics/* (ghi vào Supabase ở server).
  *
+ * TẮT MẶC ĐỊNH: không gửi gì cho tới khi người học tự bật ở #/privacy hoặc #/review.
  * NGUYÊN TẮC: hoàn toàn "non-blocking". Mọi hàm công khai
  *   - không bao giờ ném lỗi và không bao giờ làm gián đoạn việc học;
  *   - trả về null / [] khi lỗi mạng, khi server chưa cấu hình Supabase, hoặc khi
@@ -22,7 +23,7 @@ const Analytics = (() => {
   const REQUEST_TIMEOUT_MS = 15000;
   const ATTEMPT_CHUNK = 200; // khớp giới hạn của POST /api/analytics/attempts
 
-  const state = { disabled: false, identifiedSig: "" };
+  const state = { disabled: false, identifiedSig: "", lastToken: "" };
 
   /* ---------- Lưu trữ an toàn (localStorage có thể bị chặn / đầy) ---------- */
   const memory = {};
@@ -44,7 +45,28 @@ const Analytics = (() => {
         /* bỏ qua: vẫn dùng được bản trong bộ nhớ trong phiên này */
       }
     },
+    remove(key) {
+      delete memory[key];
+      try {
+        localStorage.removeItem(key);
+      } catch (_) {
+        /* bỏ qua */
+      }
+    },
   };
+  /**
+   * Thống kê TẮT MẶC ĐỊNH (P9.2): chỉ gửi khi người học tự bật. Lưu riêng cho từng tài khoản/khách, để trên máy dùng chung
+   * người này bật không kéo theo dữ liệu của người khác. Xóa dữ liệu trên thiết bị cũng xóa lựa chọn này → trở về tắt.
+   */
+  const authUid = () => {
+    try {
+      return (typeof Auth !== "undefined" && Auth && Auth.user && Auth.user.uid) || null;
+    } catch (_) {
+      return null;
+    }
+  };
+  const consentKey = () => `labluyen_analytics_${authUid() || "guest"}`;
+  const optedIn = () => store.get(consentKey()) === "on";
 
   /* ---------- Định danh người dùng ---------- */
   function uuid() {
@@ -75,14 +97,8 @@ const Analytics = (() => {
 
   /** Ưu tiên Firebase uid khi đã đăng nhập; nếu không dùng mã khách `anon_<uuid>`. */
   function currentUser() {
-    try {
-      if (typeof Auth !== "undefined" && Auth && Auth.user && Auth.user.uid) {
-        return { id: String(Auth.user.uid), provider: "firebase" };
-      }
-    } catch (_) {
-      /* rơi xuống khách ẩn danh */
-    }
-    return { id: anonId(), provider: "anonymous" };
+    const uid = authUid();
+    return uid ? { id: String(uid), provider: "firebase" } : { id: anonId(), provider: "anonymous" };
   }
 
   /* ---------- Nguồn truy cập tự nhiên (referral_source, first-touch) ---------- */
@@ -140,6 +156,7 @@ const Analytics = (() => {
     try {
       if (typeof Auth !== "undefined" && Auth && Auth.user && typeof Auth.getIdToken === "function") {
         const token = await Auth.getIdToken();
+        state.lastToken = token || "";
         if (token) return { Authorization: `Bearer ${token}` };
       }
     } catch (_) {
@@ -150,10 +167,17 @@ const Analytics = (() => {
 
   /* ---------- Gửi request (không bao giờ ném lỗi) ---------- */
   async function post(path, payload, options) {
-    if (state.disabled) return null;
     const opts = options || {};
+    if (state.disabled || (!optedIn() && !opts.always)) return null;
     try {
       const body = JSON.stringify(payload);
+      const signedIn = currentUser().provider === "firebase";
+      if (opts.beacon && signedIn) {
+        // sendBeacon không gửi được header xác thực; trang đang đóng nên cũng không kịp chờ token mới → dùng token gần nhất.
+        if (!state.lastToken) return null;
+        fetch(path, { method: "POST", keepalive: true, body, headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.lastToken}` } }).catch(() => {});
+        return { ok: true, beacon: true };
+      }
       if (opts.beacon && typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
         const queued = navigator.sendBeacon(path, new Blob([body], { type: "application/json" }));
         if (queued) return { ok: true, beacon: true };
@@ -172,16 +196,6 @@ const Analytics = (() => {
       } finally {
         if (timer) clearTimeout(timer);
       }
-    } catch (_) {
-      return null;
-    }
-  }
-
-  async function get(path, params) {
-    if (state.disabled) return null;
-    try {
-      const response = await fetch(`${path}?${new URLSearchParams(params).toString()}`, { method: "GET", cache: "no-store", headers: await authHeaders() });
-      return await readResponse(response);
     } catch (_) {
       return null;
     }
@@ -377,9 +391,9 @@ const Analytics = (() => {
     try {
       const o = options || {};
       const params = { userId: currentUser().id };
-      if (int(o.limit)) params.limit = String(int(o.limit));
+      if (int(o.limit)) params.limit = int(o.limit);
       if (text(o.subject)) params.subject = text(o.subject);
-      const result = await get("/api/analytics/due-review", params);
+      const result = await post("/api/analytics/due-review", params);
       return result && result.ok && Array.isArray(result.questionIds) ? result.questionIds : [];
     } catch (_) {
       return [];
@@ -396,10 +410,36 @@ const Analytics = (() => {
     }
   }
 
+  /** Người học (danh tính hiện tại) bật/tắt gửi thống kê. Tắt có hiệu lực ngay; dữ liệu đã gửi trước đó vẫn còn cho tới khi eraseServerData(). */
+  function setOptIn(on) {
+    if (on) {
+      store.set(consentKey(), "on");
+      detectReferral();
+      identify(true);
+    } else {
+      store.remove(consentKey());
+      store.remove(KEY.ref);
+    }
+  }
+
+  /**
+   * Xóa thống kê phía máy chủ của danh tính hiện tại (tài khoản đang đăng nhập, hoặc mã khách của trình duyệt này), rồi tắt thống kê.
+   * @returns {Promise<{status:'done', deleted:object, erasedAt:string}|{status:'disabled'}|{status:'error'}>}
+   */
+  async function eraseServerData() {
+    const user = currentUser();
+    const result = await post("/api/analytics/erase", { userId: user.id, confirm: true }, { always: true });
+    if (!result) return { status: state.disabled ? "disabled" : "error" };
+    if (result.disabled) return { status: "disabled" };
+    setOptIn(false);
+    if (user.provider === "anonymous") store.remove(KEY.anon); // mã khách cũ không còn dữ liệu nào; nếu bật lại sẽ có mã mới
+    return { status: "done", deleted: result.deleted || {}, erasedAt: result.erasedAt };
+  }
+
   /* ---------- Khởi động ---------- */
   function init() {
     try {
-      detectReferral();
+      if (optedIn()) detectReferral();
       if (typeof Auth !== "undefined" && Auth && typeof Auth.onChange === "function") {
         // Auth phát sự kiện khi Firebase xác định xong trạng thái đăng nhập (hoặc ngay lập tức
         // ở chế độ khách khi chưa cấu hình Firebase). Nhờ vậy hồ sơ luôn gắn đúng uid/anon.
@@ -419,7 +459,10 @@ const Analytics = (() => {
     getUserId: () => currentUser().id,
     getAuthProvider: () => currentUser().provider,
     getReferralSource: () => store.get(KEY.ref) || "direct",
-    isEnabled: () => !state.disabled,
+    isEnabled: () => !state.disabled && optedIn(),
+    isOptedIn: optedIn,
+    setOptIn,
+    eraseServerData,
     identify,
     startSession,
     completeSession,

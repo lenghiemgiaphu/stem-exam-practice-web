@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, failure, NO_STORE, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
-import { checkIdentity } from '@/lib/analytics/identity'
+import { checkIdentity, firebaseProjectId } from '@/lib/analytics/identity'
 import { REQUERY_WINDOW_MINUTES } from '@/lib/analytics/constants'
 import { idText, optionalText, sessionIdSchema, userIdSchema } from '@/lib/analytics/schemas'
 import { HttpError } from '@/lib/quiz/errors'
@@ -55,6 +55,8 @@ const bodySchema = z.object({
   stream: z.boolean().optional(),
   level: z.enum(['basic', 'normal', 'deep']).optional(),
   suggest: z.boolean().optional(),
+  /** true = người học đã tự bật thống kê. Thiếu/false (kể cả client cũ) → vẫn trả lời nhưng không ghi `ai_interactions`. */
+  stats: z.boolean().optional(),
 })
 
 const MAX_HISTORY_MESSAGES = 20
@@ -89,16 +91,18 @@ export async function POST(req: Request) {
         { status: 503, headers: NO_STORE },
       )
     }
+    // Máy chủ chưa có FIREBASE_PROJECT_ID thì không xác minh được tài khoản nào: vẫn trả lời, nhưng không ghi thống kê dưới uid tự khai.
+    const canVerify = firebaseProjectId() !== ''
+    if (canVerify) await checkIdentity(req, body.userId)
     await enforceRateLimit(req, 'ai-explain', body.userId, { ip: 90, user: 12 })
-    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
-    await checkIdentity(req, body.userId)
+    const keepStats = body.stats === true && (canVerify || body.userId.startsWith('anon_'))
 
     const history = prepareHistory(body.history)
     if (!history.length || history[history.length - 1].role !== 'user') {
       return NextResponse.json({ error: 'Dữ liệu gửi lên không hợp lệ.', code: 'ai/bad-request' }, { status: 400, headers: NO_STORE })
     }
 
-    const supabase = getSupabaseAdmin()
+    const supabase = keepStats ? getSupabaseAdmin() : null
     const questionId = body.questionId ?? null
     const opts = { level: body.level, suggest: !!body.suggest }
 

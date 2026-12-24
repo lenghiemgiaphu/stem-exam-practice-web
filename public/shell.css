@@ -145,7 +145,7 @@ html.dark #site-footer.lab-foot {
   color: color-mix(in srgb, currentColor 66%, transparent);
 }
 .lab-foot-notes p { margin: 0; }
-.lab-foot-actions { display: flex; flex: none; flex-wrap: wrap; gap: .5rem; }
+.lab-foot-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: .5rem; min-width: 0; }
 .lab-foot-btn {
   display: inline-flex;
   align-items: center;

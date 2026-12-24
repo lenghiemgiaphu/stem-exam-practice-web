@@ -1,7 +1,7 @@
-// Duyệt mọi route SPA: không lỗi JS, không tràn ngang, không rơi vào "không tìm thấy" — 390px/1280px × sáng/tối.
+// Duyệt mọi route SPA: không lỗi JS, không tràn ngang, không rơi vào "không tìm thấy" — 360px/390px/1280px × sáng/tối.
 import { test, expect, openApp, settle, seedHistory, ROUTES } from './fixtures.mjs'
 
-const VIEWPORTS = [{ name: '390', width: 390, height: 844 }, { name: '1280', width: 1280, height: 800 }]
+const VIEWPORTS = [{ name: '360', width: 360, height: 780 }, { name: '390', width: 390, height: 844 }, { name: '1280', width: 1280, height: 800 }]
 for (const vp of VIEWPORTS) {
   for (const theme of ['light', 'dark']) {
     test.describe(`${vp.name}px · ${theme}`, () => {

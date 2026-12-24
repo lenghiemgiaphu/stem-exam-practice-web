@@ -2027,7 +2027,7 @@ const mockExams = [
   },
   {
     examId: "exam_che_real_01",
-    title: "Đề minh họa Hóa học – Cấu trúc THPT Quốc gia",
+    title: "Đề mẫu Hóa học – theo cấu trúc THPT (rút gọn)",
     defaultTimeMinutes: 50,
     kind: "real",
     examCategory: "subject",
@@ -2040,7 +2040,7 @@ const mockExams = [
   },
   {
     examId: "exam_bio_real_01",
-    title: "Đề minh họa Sinh học – Cấu trúc THPT Quốc gia",
+    title: "Đề mẫu Sinh học – theo cấu trúc THPT (rút gọn)",
     defaultTimeMinutes: 90,
     kind: "real",
     examCategory: "subject",

@@ -1,32 +1,32 @@
 import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
-import { dbError, disabledResponse, failure, json } from '@/lib/analytics/http'
+import { assertSameOrigin, dbError, disabledResponse, failure, json, readJson } from '@/lib/analytics/http'
 import { enforceRateLimit } from '@/lib/analytics/rate-limit'
 import { checkIdentity } from '@/lib/analytics/identity'
 import { optionalText, userIdSchema } from '@/lib/analytics/schemas'
 
 export const dynamic = 'force-dynamic'
 
-const querySchema = z.object({
+const bodySchema = z.object({
   userId: userIdSchema,
   limit: z.coerce.number().int().min(1).max(200).default(50),
   subject: optionalText(32),
 })
 
 /**
- * GET /api/analytics/due-review?userId=...[&limit=50][&subject=Math]
+ * POST /api/analytics/due-review { userId, limit?, subject? } — dùng POST để mã người học không nằm trong URL/nhật ký truy cập.
  * Danh sách câu hỏi đã đến hạn ôn tập ngắt quãng (next_review_at <= now), câu quá hạn lâu nhất trước.
  */
-export async function GET(req: Request) {
+export async function POST(req: Request) {
   try {
+    assertSameOrigin(req)
     // Chưa cấu hình Supabase → 200 { disabled: true, questionIds: [] } ngay (xem ghi chú ở identify/route.ts).
     const supabase = getSupabaseAdmin()
     if (!supabase) return disabledResponse({ count: 0, questionIds: [], items: [] })
 
-    const params = querySchema.parse(Object.fromEntries(new URL(req.url).searchParams))
-    await enforceRateLimit(req, 'due-review', params.userId, { ip: 240, user: 30 })
-    // P7·M6: nếu client gửi Firebase ID token hợp lệ thì user_id khai báo không được là của người khác (thiếu token vẫn chạy như cũ).
+    const params = bodySchema.parse(await readJson(req))
     await checkIdentity(req, params.userId)
+    await enforceRateLimit(req, 'due-review', params.userId, { ip: 240, user: 30 })
 
     let query = supabase
       .from('spaced_repetition')

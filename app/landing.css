@@ -5,7 +5,7 @@
 @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 
 .landing {
-  --bg: #F8FAFC; --surface: #FFFFFF; --surface-2: #F1F5F9; --ink: #0F172A; --muted: #64748B; --line: #E2E8F0;
+  --bg: #F8FAFC; --surface: #FFFFFF; --surface-2: #F1F5F9; --ink: #0F172A; --muted: #64748B; --muted-strong: #475569; --line: #E2E8F0;
   --brand: #4F46E5; --brand-ink: #4338CA; --brand-2: #7C3AED; --accent: #0EA5E9; --ok: #10B981; --warn: #F59E0B; --bad: #F43F5E;
   --grad: linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #0EA5E9 130%);
   --shadow-1: 0 1px 2px rgba(15,23,42,.06);
@@ -18,7 +18,7 @@
   overflow-x: clip;
 }
 html.dark .landing {
-  --bg: #0B1020; --surface: #111936; --surface-2: #182044; --ink: #E6EAF7; --muted: #94A3B8; --line: #243056;
+  --bg: #0B1020; --surface: #111936; --surface-2: #182044; --ink: #E6EAF7; --muted: #94A3B8; --muted-strong: #94A3B8; --line: #243056;
   --brand: #818CF8; --brand-ink: #C7D2FE; --accent: #38BDF8;
   --shadow-1: 0 1px 2px rgba(0,0,0,.4); --shadow-2: 0 8px 20px -6px rgba(0,0,0,.55);
   --shadow-3: 0 30px 60px -18px rgba(0,0,0,.75), 0 0 0 1px rgba(129,140,248,.10);
@@ -26,8 +26,9 @@ html.dark .landing {
 html.dark { background: #0B1020; }
 html.light { background: #F8FAFC; }
 .landing *, .landing *::before, .landing *::after { box-sizing: border-box; }
-.landing a { color: inherit; text-decoration: none; }
-.landing button { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
+/* :where() giữ độ ưu tiên bằng một class, để .ln-btn-primary… khai báo phía dưới còn thắng (trước P9 chữ CTA bị đen trên nền tím). */
+.landing :where(a) { color: inherit; text-decoration: none; }
+.landing :where(button) { font: inherit; color: inherit; cursor: pointer; background: none; border: 0; }
 .landing :focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; border-radius: 6px; }
 .landing ::selection { background: rgba(79,70,229,.25); }
 html.dark .landing ::selection { background: rgba(129,140,248,.4); color: #fff; }
@@ -122,7 +123,7 @@ html.dark [data-s="English"] { --ci: #FDA4AF; }
 .ln-stage { position: relative; margin-inline: auto; width: 100%; max-width: 27rem; padding-block: 1.5rem; }
 .ln-paper { position: relative; border: 1px solid var(--line); border-radius: var(--r3); background: var(--surface); box-shadow: var(--shadow-3); padding: 1.35rem; min-height: 25.5rem; }
 html.dark .ln-paper { background: #12182F; }
-.ln-timer { display: inline-flex; align-items: center; gap: .4rem; border-radius: 10px; background: color-mix(in srgb, var(--warn) 18%, transparent); color: #B45309; padding: .3rem .65rem; font-size: .82rem; font-weight: 700; }
+.ln-timer { display: inline-flex; align-items: center; gap: .4rem; border-radius: 10px; background: color-mix(in srgb, var(--warn) 18%, transparent); color: #92400E; padding: .3rem .65rem; font-size: .82rem; font-weight: 700; }
 html.dark .ln-timer { color: #FCD34D; }
 .ln-prog { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .ln-prog > i { display: block; height: 100%; border-radius: inherit; background: var(--grad); transition: width 500ms var(--ease); }
@@ -144,7 +145,7 @@ html.dark .ln-opt { background: rgba(255,255,255,.03); }
 .ln-float-card { position: absolute; z-index: 2; display: flex; align-items: center; gap: .6rem; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow-2); padding: .6rem .85rem; font-size: .8rem; }
 .ln-bob { animation: ln-bob 4.5s ease-in-out infinite; }
 @keyframes ln-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-.ln-badge-demo { display: inline-flex; align-items: center; border-radius: 6px; background: var(--surface-2); padding: .15rem .5rem; font-size: .68rem; font-weight: 700; color: var(--muted); }
+.ln-badge-demo { display: inline-flex; align-items: center; border-radius: 6px; background: var(--surface-2); padding: .15rem .5rem; font-size: .68rem; font-weight: 700; color: var(--muted-strong); }
 
 /* ---------- Marquee ---------- */
 .ln-marquee { position: relative; overflow: hidden; padding-block: 1.25rem; border-block: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 60%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
@@ -244,7 +245,7 @@ html.dark .ln-msg.u { background: #5B54E8; }
 
 /* ---------- Tab Học sinh / Giáo viên ---------- */
 .ln-seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 999px; background: var(--surface-2); padding: .25rem; }
-.ln-seg button { position: relative; min-height: 44px; border-radius: 999px; padding: 0 1.4rem; font-weight: 700; font-size: .92rem; color: var(--muted); transition: color 220ms; }
+.ln-seg button { position: relative; min-height: 44px; border-radius: 999px; padding: 0 1.4rem; font-weight: 700; font-size: .92rem; color: var(--muted-strong); transition: color 220ms; }
 .ln-seg button[aria-selected="true"] { color: #fff; }
 .ln-seg .pill { position: absolute; inset: 0; z-index: 0; border-radius: 999px; background: var(--grad); box-shadow: 0 6px 14px -4px rgba(79,70,229,.6); }
 .ln-seg button > span { position: relative; z-index: 1; }

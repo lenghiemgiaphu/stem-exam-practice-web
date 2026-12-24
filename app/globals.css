@@ -282,7 +282,7 @@ html[data-hide-landing~="landing.cta"] [data-block="landing.cta"] { display: non
 .lab-foot-bottom { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); }
 .lab-foot-notes { display: grid; flex: 1 1 24rem; gap: .35rem; min-width: 0; font-size: .8rem; color: color-mix(in srgb, currentColor 66%, transparent); }
 .lab-foot-notes p { margin: 0; }
-.lab-foot-actions { display: flex; flex: none; flex-wrap: wrap; gap: .5rem; }
+.lab-foot-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; gap: .5rem; min-width: 0; }
 .lab-foot-btn { display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: 0 .9rem; border: 1.5px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: calc(var(--radius, .625rem) * 1.2); background: transparent; color: inherit; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; transition: border-color .12s, color .12s; }
 .lab-foot-btn:hover { border-color: var(--lab-brand); color: var(--lab-brand); }
 

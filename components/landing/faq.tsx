@@ -1,8 +1,8 @@
 import { ChevronDown } from 'lucide-react'
 
 const ITEMS = [
-  { q: 'Tôi có cần đăng ký tài khoản không?', a: 'Không. Khách có thể luyện tập, làm đề thi thử và dùng các tính năng cơ bản ngay. Đăng nhập chỉ để tách riêng tiến độ giữa các tài khoản trên cùng một thiết bị.' },
-  { q: 'Tiến độ học của tôi được lưu ở đâu?', a: 'Lịch sử làm bài, XP và huy hiệu được lưu ngay trong trình duyệt trên thiết bị của bạn. Nếu xóa dữ liệu trình duyệt hoặc đổi sang thiết bị khác, bạn sẽ không thấy lại các dữ liệu này.' },
+  { q: 'Tôi có cần đăng ký tài khoản không?', a: 'Không. Khách có thể luyện tập, làm đề thi thử và dùng các tính năng cơ bản ngay. Đăng nhập giúp tách riêng tiến độ của từng tài khoản và đồng bộ tiến độ lên tài khoản đó.' },
+  { q: 'Tiến độ học của tôi được lưu ở đâu?', a: 'Lịch sử làm bài, XP và huy hiệu được lưu trong trình duyệt trên thiết bị của bạn. Khi bạn đăng nhập, dữ liệu này còn được đồng bộ lên tài khoản. Nếu dùng chế độ khách mà xóa dữ liệu trình duyệt hoặc đổi thiết bị, bạn sẽ không thấy lại tiến độ.' },
   { q: 'Gia sư AI có thể sai không?', a: 'Có. AI hỗ trợ giải thích nhưng đôi khi nhầm lẫn hoặc diễn đạt chưa chính xác. Hãy đối chiếu với sách giáo khoa và hỏi giáo viên khi còn băn khoăn.' },
   { q: 'Đề thi trên LabLuyen có phải đề thi thật không?', a: 'Không. Đây là các đề mẫu được biên soạn theo cấu trúc đề thi để bạn làm quen với dạng bài và áp lực thời gian, không phải đề chính thức của Bộ Giáo dục và Đào tạo.' },
   { q: 'Tôi có dùng được trên điện thoại không?', a: 'Được. Giao diện ưu tiên màn hình nhỏ và chạy trực tiếp trên trình duyệt, không cần cài ứng dụng. Chế độ sáng/tối có thể đổi bất cứ lúc nào.' },

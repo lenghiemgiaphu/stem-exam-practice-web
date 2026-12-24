@@ -10,10 +10,10 @@ const { stripTypeScriptTypes } = require("node:module");
 
 const strip = (file) => stripTypeScriptTypes(fs.readFileSync(path.join(ROOT, file), "utf8"));
 
-/** files: danh sách tệp theo thứ tự phụ thuộc; mọi dòng `import … from './x'` cục bộ bị loại bỏ. */
+/** files: danh sách tệp theo thứ tự phụ thuộc; mọi dòng `import … from './x'` hoặc '@/x' cục bộ bị loại bỏ. */
 export async function importTs(files) {
   const src = files
-    .map((f) => strip(f).replace(/import\s+(?:type\s+)?\{[^}]*\}\s+from\s+['"]\.{1,2}\/[^'"]+['"];?/g, ""))
+    .map((f) => strip(f).replace(/import\s+(?:type\s+)?\{[^}]*\}\s+from\s+['"](?:\.{1,2}|@)\/[^'"]+['"];?/g, ""))
     .join("\n");
   const url = "data:text/javascript;base64," + Buffer.from(src).toString("base64");
   return import(url);

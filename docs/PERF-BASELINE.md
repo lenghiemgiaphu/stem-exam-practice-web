@@ -1,5 +1,7 @@
 # Số liệu hiệu năng — P7 → P8
 
+> **Cập nhật 24/12/2026:** các số trong tài liệu này đo ở P8, trước khi có `sync.js`, `layout.js` và `personalize.js`. JS đồng bộ hiện là **190,5 KB** gzip (`pnpm perf:js`). Điểm Lighthouse bên dưới **chưa được đo lại** trên mã hiện tại.
+
 Mọi số trong tệp này **do công cụ đo thật** trong đợt P8, không ước lượng. Nếu bạn đo lại ở máy của mình, số tuyệt đối sẽ khác (xem “Giới hạn”), nhưng chiều hướng trước/sau phải giống.
 
 ## 1. JS đồng bộ (gzip -9) — lệnh: `pnpm perf:js`

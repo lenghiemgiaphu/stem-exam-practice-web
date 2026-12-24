@@ -20,7 +20,7 @@
   };
   const hasTrace = () => {
     try {
-      if (App.Store.list().length) return true;
+      if (App.Store.list().length || (App.practiceInProgress && App.practiceInProgress())) return true;
       return Number((P.read(P.KEYS.game(), {}) || {}).xp) > 0;
     } catch {
       return false;
@@ -95,6 +95,7 @@
     const streak = snap ? snap.streak : 0;
     const kept = snap ? snap.doneToday : false;
     const resume = resumeInfo();
+    const practice = App.practiceInProgress ? App.practiceInProgress() : null;
     const days = examCountdown(profile);
     const intro = P.read(INTRO_KEY, "1") !== "0";
 
@@ -111,6 +112,7 @@
           <h2 id="p7-today-title" class="p7-h2">${greeting()}${name ? `, ${esc(name)}` : ""}!</h2>
           <p class="p7-muted">${kept ? "Bạn đã giữ chuỗi hôm nay. Học thêm một chút nữa nhé." : streak ? `Chuỗi ${streak} ngày đang chờ bạn — làm một bài để giữ nó.` : "Bắt đầu một bài luyện tập để khởi động chuỗi ngày mới."}</p>
           ${resume ? `<a class="btn btn-primary p7-continue" href="#/take">${ICON.play}Tiếp tục làm bài: ${esc(resume.title)} <small>(còn ~${resume.minutes} phút)</small></a>` : ""}
+          ${practice ? `<a class="btn ${resume ? "btn-secondary" : "btn-primary"} p7-continue" href="${practice.href}">${ICON.play}Tiếp tục luyện tập: ${esc(practice.title)} <small>(${practice.done}/${practice.total} câu)</small></a>` : ""}
         </div>
         ${countdown}
       </div>
@@ -397,13 +399,13 @@
     sec.setAttribute("aria-labelledby", "p7-wipe-t");
     sec.innerHTML = `<h2 id="p7-wipe-t" class="p7-h2">Dữ liệu trên thiết bị</h2>
       <p class="p7-muted">Mọi tiến độ học của bạn (lịch sử, XP, sổ tay lỗi sai, thẻ ghi nhớ, kế hoạch, đề tự tạo…) được lưu <b>trên chính thiết bị này</b> và, khi bạn đăng nhập, được đồng bộ lên Firestore của tài khoản. Xem chi tiết ở <a href="#/privacy">Quyền riêng tư &amp; dữ liệu</a>.</p>
-      <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="open" aria-expanded="false" aria-controls="p7-wipe-confirm"><i class="fa-solid fa-trash-can" aria-hidden="true"></i>Xóa toàn bộ dữ liệu trên thiết bị</button></div>
+      <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="open" aria-expanded="false" aria-controls="p7-wipe-confirm">${ICON.trash}Xóa toàn bộ dữ liệu trên thiết bị</button></div>
       <div id="p7-wipe-confirm" class="p7-wipe-confirm hidden" role="group" aria-labelledby="p7-wipe-q">
         <p id="p7-wipe-q"><b>Bước 2/2 — Bạn chắc chắn chứ?</b></p>
         <ul class="p7-wipe-list"><li>Sẽ xóa vĩnh viễn <b data-p7w="count">0</b> mục dữ liệu LabLuyen trên trình duyệt này và <b>không thể khôi phục</b>.</li>
           <li>Không ảnh hưởng dữ liệu của trang web khác. Nếu bạn đang đăng nhập, thao tác này còn xóa cả bản đồng bộ trên đám mây (Firestore) của tài khoản; khi ngoại tuyến, lệnh xóa được giữ lại và gửi khi có mạng.</li>
           <li>Tài khoản Google (nếu đang đăng nhập) vẫn đăng nhập; hãy đăng xuất riêng nếu cần.</li></ul>
-        <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="backup"><i class="fa-solid fa-download" aria-hidden="true"></i>Tải bản sao lưu trước</button></div>
+        <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7w="backup">${ICON.download}Tải bản sao lưu trước</button></div>
         <label class="p7-check"><input type="checkbox" data-p7w="ack"/> Tôi hiểu dữ liệu sẽ bị xóa vĩnh viễn.</label>
         <div class="p7-actions p7-left"><button type="button" class="btn btn-danger" data-p7w="do" disabled>Xóa vĩnh viễn</button><button type="button" class="btn btn-ghost" data-p7w="cancel">Hủy</button></div>
       </div>`;

@@ -18,7 +18,9 @@
     { id: "sync", label: "Hàng đợi đồng bộ đám mây", test: /^labluyen_sync_meta_/, note: "Danh sách thay đổi đang chờ đẩy lên Firestore (gồm lệnh xóa) và mốc thời gian đã đồng bộ; chỉ có khi bạn đăng nhập." },
     { id: "live", label: "Đấu trực tiếp (Live)", test: /^labluyen_live_/, note: "Tên hiển thị, mã người chơi theo phòng, thiết lập phòng, âm thanh." },
     { id: "ui", label: "Giao diện & tiện ích", test: /^labluyen_(theme|focus|fontscale|tutor|cmdk_recent|home_intro|install_prompt|sw|ref)$/, note: "Sáng/tối, cỡ chữ, trạng thái khung gia sư, tìm kiếm gần đây, nguồn truy cập (?ref=)." },
+    { id: "consent", label: "Lựa chọn gửi thống kê", test: /^labluyen_analytics_/, note: "Chỉ có khi bạn đã bật gửi thống kê học tập; lưu riêng cho từng tài khoản trên trình duyệt này." },
     { id: "anon", label: "Mã khách ẩn danh", test: /^labluyen_anon_id$/, note: "Chuỗi ngẫu nhiên (anon_…) dùng làm user_id khi bạn chưa đăng nhập; được gửi cùng thống kê học tập (xem bên dưới)." },
+    { id: "practice", label: "Bài luyện tập đang làm dở", test: /^labluyen_practice_/, note: "Câu trả lời và thời gian của bài gần nhất chưa kết thúc, để tải lại trang không mất bài. Xóa khi bạn kết thúc bài hoặc sau 7 ngày; không gửi lên máy chủ." },
     { id: "session", label: "Phiên tạm (đóng tab là mất)", test: /^labluyen_session$/, note: "Trạng thái phiên hiện tại." },
   ];
 
@@ -39,13 +41,13 @@
       <caption class="p7-sr">Dữ liệu LabLuyen lưu trên thiết bị này</caption>
       <thead><tr><th scope="col">Nhóm dữ liệu</th><th scope="col">Nội dung</th><th scope="col">Hiện có</th></tr></thead>
       <tbody>${list.map((s) => `<tr><th scope="row">${esc(s.g.label)}</th><td>${esc(s.g.note)}</td><td>${s.n ? `${s.n} mục · ${esc(fmtKb(s.size))}` : "—"}</td></tr>`).join("")}</tbody></table></div>
-      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Có hai luồng dữ liệu rời thiết bị: (1) <b>thống kê học tập</b> gửi tới Supabase của người vận hành khi bạn dùng ứng dụng (kể cả chưa đăng nhập, dùng mã ẩn danh) như mô tả ở mục 2; (2) <b>đồng bộ cá nhân</b> lên Firestore của tài khoản chỉ khi bạn <b>đăng nhập</b> — các nhóm dữ liệu học tập (trừ mục giao diện, Live, mã khách và phiên tạm) được đồng bộ để dùng trên thiết bị khác. Ngoài ra dữ liệu cũng rời thiết bị khi bạn dùng Gia sư AI/Quiz AI hoặc bấm “Sao lưu”.</p>`;
+      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Có hai luồng dữ liệu rời thiết bị: (1) <b>thống kê học tập</b> gửi tới Supabase của người vận hành <b>chỉ khi bạn tự bật</b> (nếu chưa đăng nhập thì dùng mã ẩn danh) như mô tả ở mục 2; (2) <b>đồng bộ cá nhân</b> lên Firestore của tài khoản chỉ khi bạn <b>đăng nhập</b> — các nhóm dữ liệu học tập (trừ mục giao diện, Live, mã khách và phiên tạm) được đồng bộ để dùng trên thiết bị khác. Ngoài ra dữ liệu cũng rời thiết bị khi bạn dùng Gia sư AI/Quiz AI hoặc bấm “Sao lưu”.</p>`;
   }
 
   // Mỗi dòng: [tính năng, dữ liệu được gửi, nơi xử lý/lưu & thời hạn, ghi chú xác minh]
   const SERVER = [
-    ["Thống kê học tập (analytics)", "Mã người dùng (anon_… hoặc Firebase uid), loại đăng nhập (ẩn danh/Google), nguồn truy cập (?ref=, ?utm_source=, tên miền giới thiệu); mỗi phiên làm bài: môn, chuyên đề, mã đề, loại phiên, số câu, số đúng, điểm, câu bỏ dở; mỗi lượt trả lời: mã câu, đúng/sai, bối cảnh; lịch ôn ngắt quãng; lượt dùng gia sư AI (mã câu, mô hình, số token, chi phí ước tính, độ trễ, đánh giá hữu ích).", "Cơ sở dữ liệu Supabase của người vận hành — chỉ khi máy chủ được cấu hình. Chưa có thời hạn xóa tự động trong mã.", "Không gửi nội dung tin nhắn chat, không gửi tên/email. Chưa có công tắc tắt trong ứng dụng."],
-    ["Gia sư AI", "Nội dung câu hỏi và đáp án đúng, đáp án bạn đã chọn, lời giải, và các tin nhắn bạn gõ trong khung chat (kèm lịch sử hội thoại gần nhất).", "Đi qua máy chủ LabLuyen (/api/ai-explain) tới dịch vụ Gemini của Google để sinh câu trả lời. Máy chủ không ghi nội dung hội thoại vào cơ sở dữ liệu (chỉ số liệu ở hàng trên).", "Google xử lý nội dung theo điều khoản của Google — người vận hành cần đọc và nêu rõ."],
+    ["Thống kê học tập (analytics)", "Mã người dùng (anon_… hoặc Firebase uid), loại đăng nhập (ẩn danh/Google), nguồn truy cập (?ref=, ?utm_source=, tên miền giới thiệu); mỗi phiên làm bài: môn, chuyên đề, mã đề, loại phiên, số câu, số đúng, điểm, câu bỏ dở; mỗi lượt trả lời: mã câu, đúng/sai, bối cảnh; lịch ôn ngắt quãng; lượt dùng gia sư AI (mã câu, mô hình, số token, chi phí ước tính, độ trễ, đánh giá hữu ích).", "Cơ sở dữ liệu Supabase của người vận hành — chỉ khi bạn đã bật và máy chủ được cấu hình. Chưa có thời hạn xóa tự động trong mã.", "Không gửi nội dung tin nhắn chat, không gửi tên/email. Tắt mặc định; bật, tắt và xóa ở thẻ “Thống kê học tập của bạn”."],
+    ["Gia sư AI", "Nội dung câu hỏi và đáp án đúng, đáp án bạn đã chọn, lời giải, và các tin nhắn bạn gõ trong khung chat (kèm lịch sử hội thoại gần nhất).", "Đi qua máy chủ LabLuyen (/api/ai-explain) tới dịch vụ Gemini của Google để sinh câu trả lời. Máy chủ không ghi nội dung hội thoại vào cơ sở dữ liệu (chỉ số liệu ở hàng trên, và chỉ khi bạn đã bật thống kê).", "Google xử lý nội dung theo điều khoản của Google — người vận hành cần đọc và nêu rõ."],
     ["Quiz AI", "Văn bản bạn dán, tệp bạn tải lên hoặc liên kết bạn nhập.", "Máy chủ (/api/generate-quiz) có thể tải nội dung liên kết (có chặn địa chỉ nội bộ) rồi gửi nội dung tới mô hình AI để tạo câu hỏi. Kết quả được lưu trên máy bạn.", "Đừng đưa dữ liệu cá nhân của người khác vào."],
     ["Kế hoạch học bằng AI", "Dữ liệu đã tổng hợp: số ngày, ngày thi còn lại, phút/ngày, các chuyên đề yếu/mạnh theo môn.", "Máy chủ (/api/ai-plan) → mô hình AI. Không kèm tên hay mã định danh.", ""],
     ["Đồng bộ tiến độ (Firestore)", "Các nhóm dữ liệu học tập ở mục 1 (lịch sử, XP, sổ tay lỗi sai, thẻ ghi nhớ, hồ sơ, kế hoạch, đề tự tạo, quiz AI/lớp) dưới dạng chuỗi JSON, kèm uid Firebase và thời điểm cập nhật.", "Firestore của Firebase (Google) — chỉ khi bạn đăng nhập. Mỗi tài khoản một vùng riêng users/{uid}/data; xóa dữ liệu trên thiết bị sẽ đẩy lệnh xóa tương ứng lên vùng này (khi có mạng).", "Không đồng bộ khi dùng với tư cách khách; không gửi mật khẩu hay ID token vào Firestore."],
@@ -68,6 +70,58 @@
       <tbody>${SERVER.map((r) => `<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td></tr>`).join("")}</tbody></table></div>`;
   }
 
+  const TABLE_LABEL = { ai_interactions: "lượt hỏi gia sư AI", question_attempts: "lượt trả lời", spaced_repetition: "lịch ôn câu hỏi", study_sessions: "phiên học", learner_profiles: "hồ sơ thống kê" };
+
+  /** Thẻ điều khiển: bật/tắt thống kê và xóa dữ liệu thống kê phía máy chủ (xác nhận hai bước, có biên nhận). */
+  function controlsHtml() {
+    const A = window.Analytics;
+    const on = A.isOptedIn();
+    const who = A.getAuthProvider() === "firebase" ? "tài khoản đang đăng nhập" : "mã khách của trình duyệt này";
+    return `<section class="p7-card" aria-labelledby="p7-ctl-t" data-p7ctl="card">
+      <h2 id="p7-ctl-t" class="p7-h2">Thống kê học tập của bạn</h2>
+      <label class="p7-check"><input type="checkbox" data-p7ctl="toggle" ${on ? "checked" : ""}/> Cho phép gửi thống kê học tập của tôi</label>
+      <p class="p7-muted"><b>Tắt theo mặc định.</b> Khi tắt, luyện tập, thi thử và gia sư AI vẫn dùng được; chỉ <b>Ôn tập ngắt quãng</b> cần bật, vì lịch ôn do máy chủ tính từ thống kê này.</p>
+      <div class="p7-actions p7-left"><button type="button" class="btn btn-secondary" data-p7ctl="open" aria-expanded="false" aria-controls="p7-erase-confirm">${P.ICON.trash}Xóa thống kê trên máy chủ</button></div>
+      <div id="p7-erase-confirm" class="p7-wipe-confirm hidden" role="group" aria-labelledby="p7-erase-q">
+        <p id="p7-erase-q"><b>Xóa thống kê của ${who}?</b></p>
+        <ul class="p7-wipe-list"><li>Xóa vĩnh viễn phiên học, lượt trả lời, lịch ôn, số liệu hỏi AI và hồ sơ thống kê trong Supabase. <b>Không thể khôi phục.</b></li>
+          <li>Việc gửi thống kê cũng được tắt; bạn có thể bật lại sau.</li>
+          <li>Tiến độ trên thiết bị (lịch sử, XP, sổ tay) không bị ảnh hưởng.</li></ul>
+        <div class="p7-actions p7-left"><button type="button" class="btn btn-danger" data-p7ctl="do">Xóa vĩnh viễn</button><button type="button" class="btn btn-ghost" data-p7ctl="cancel">Hủy</button></div>
+      </div>
+      <p class="p7-muted" role="status" data-p7ctl="status"></p>
+    </section>`;
+  }
+
+  function bindControls() {
+    const A = window.Analytics;
+    const $c = (name) => App.view.querySelector(`[data-p7ctl="${name}"]`);
+    const box = document.getElementById("p7-erase-confirm");
+    const say = (text) => { $c("status").textContent = text; };
+    const close = () => { box.classList.add("hidden"); $c("open").setAttribute("aria-expanded", "false"); };
+    $c("toggle").addEventListener("change", (e) => {
+      A.setOptIn(e.target.checked);
+      say(e.target.checked ? "Đã bật gửi thống kê học tập." : "Đã tắt. Từ giờ ứng dụng không gửi thống kê học tập của bạn; dữ liệu đã gửi trước đó vẫn còn cho tới khi bạn xóa.");
+    });
+    $c("open").addEventListener("click", () => { box.classList.remove("hidden"); $c("open").setAttribute("aria-expanded", "true"); $c("cancel").focus(); });
+    $c("cancel").addEventListener("click", () => { close(); $c("open").focus(); });
+    $c("do").addEventListener("click", async () => {
+      $c("do").disabled = true;
+      say("Đang xóa…");
+      const res = await A.eraseServerData();
+      if (!$c("card")) return; // đã rời trang
+      $c("do").disabled = false;
+      if (res.status === "done") {
+        close();
+        $c("toggle").checked = false;
+        const parts = Object.entries(res.deleted).filter(([, n]) => n > 0).map(([t, n]) => `${n} ${TABLE_LABEL[t] || t}`);
+        say(`Đã xóa lúc ${new Date(res.erasedAt).toLocaleString("vi-VN")}: ${parts.length ? parts.join(", ") : "không có dữ liệu nào trên máy chủ"}. Đã tắt gửi thống kê.`);
+        $c("open").focus();
+      } else if (res.status === "disabled") say("Máy chủ này không bật lưu thống kê học tập, nên không có gì để xóa.");
+      else say("Chưa xóa được. Kiểm tra kết nối mạng (hoặc đăng nhập lại) rồi thử lần nữa.");
+    });
+  }
+
   function render() {
     App.view.innerHTML = `<section class="p7-page p7-privacy" data-p7-privacy>
       <h1 class="p7-h1" tabindex="-1" id="p7-priv-h">Quyền riêng tư &amp; dữ liệu</h1>
@@ -77,9 +131,11 @@
       <h2 class="p7-h2">Tóm tắt</h2>
       <ul class="p7-bul">
         <li>Tiến độ học của bạn nằm <b>trên thiết bị này</b>; khi bạn đăng nhập, các nhóm dữ liệu học tập được đồng bộ lên Firestore của tài khoản để dùng trên thiết bị khác. Nút xóa ở cuối trang xóa dữ liệu trên thiết bị và cả bản đồng bộ Firestore của tài khoản (khi có mạng).</li>
-        <li><b>Thống kê học tập</b> được gửi tới Supabase của người vận hành khi bạn dùng ứng dụng (kể cả khi chưa đăng nhập, dùng mã ẩn danh). Gia sư AI và Quiz AI chuyển nội dung bạn đưa vào tới dịch vụ AI của bên thứ ba (mục 2).</li>
+        <li><b>Thống kê học tập</b> tắt theo mặc định; chỉ được gửi tới Supabase của người vận hành khi bạn tự bật ở thẻ bên dưới (nếu chưa đăng nhập thì dùng mã ẩn danh). Gia sư AI và Quiz AI chuyển nội dung bạn đưa vào tới dịch vụ AI của bên thứ ba (mục 2).</li>
         <li><b>Đồng bộ cá nhân</b> qua Firestore chỉ diễn ra khi bạn đăng nhập; ở chế độ khách dữ liệu học tập chỉ nằm trên trình duyệt này.</li>
       </ul>
+
+      ${controlsHtml()}
 
       <h2 class="p7-h2">1. Dữ liệu lưu trên thiết bị của bạn</h2>
       ${localTable()}
@@ -94,8 +150,9 @@
       <h2 class="p7-h2">4. Quyền của bạn và những khoảng trống hiện tại</h2>
       <ul class="p7-bul">
         <li><b>Có:</b> xem dữ liệu trên thiết bị (mục 1), sao lưu/khôi phục (Thành tích → Sao lưu), xóa toàn bộ dữ liệu trên thiết bị (nút bên dưới); nếu đang đăng nhập, thao tác xóa cũng đẩy lệnh xóa lên bản đồng bộ Firestore của tài khoản (khi có mạng).</li>
-        <li><b>Chưa có:</b> chức năng xóa dữ liệu <b>phía máy chủ</b> cho thống kê học tập trong Supabase. Hiện chỉ người vận hành xóa được theo yêu cầu: <i>[Chủ dự án điền kênh liên hệ]</i>.</li>
-        <li><b>Chưa có:</b> công tắc tắt gửi thống kê học tập ẩn danh; thời hạn lưu trữ tự động; xác minh tuổi hay sự đồng ý của phụ huynh/nhà trường.</li>
+        <li><b>Có:</b> tắt gửi thống kê học tập và tự xóa thống kê đã gửi (thẻ “Thống kê học tập của bạn” ở trên). Thống kê <b>tắt theo mặc định</b>, chỉ gửi khi bạn tự bật.</li>
+        <li><b>Giới hạn của việc xóa:</b> chỉ xóa đúng danh tính đang dùng. Dữ liệu gửi bằng mã khách trước khi đăng nhập, hoặc từ thiết bị khác, phải xóa riêng tại đó. Bản sao lưu và nhật ký của nhà cung cấp (Supabase, Vercel, Google) không nằm trong tầm xóa của nút này.</li>
+        <li><b>Chưa có:</b> thời hạn lưu trữ tự động; xác minh tuổi hay sự đồng ý của phụ huynh/nhà trường. Kênh liên hệ của người vận hành: <i>[Chủ dự án điền kênh liên hệ]</i>.</li>
       </ul>
 
       <h2 class="p7-h2">5. Dành cho người dưới 18 tuổi</h2>
@@ -103,8 +160,9 @@
 
       <h2 class="p7-h2">Xóa dữ liệu trên thiết bị</h2>
       <p>Nút xóa nằm ở <a href="#/profile">Thành tích → Dữ liệu trên thiết bị</a>; có bước xác nhận và gợi ý sao lưu trước.</p>
-      <p class="p7-muted">Cập nhật lần cuối theo mã nguồn: đợt P8.</p>
+      <p class="p7-muted">Cập nhật lần cuối theo mã nguồn: đợt P9.</p>
     </section>`;
+    bindControls();
     const h = document.getElementById("p7-priv-h");
     if (h) h.focus({ preventScroll: true });
   }

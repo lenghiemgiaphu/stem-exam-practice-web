@@ -72,8 +72,11 @@ export function requireAdmin(req: Request) {
   if (!isAdminRequest(req)) throw new HttpError(401, 'Chưa đăng nhập quản trị hoặc phiên đã hết hạn.')
 }
 
-/** Ẩn danh hóa user_id khi xuất dữ liệu chi tiết: băm một chiều có khóa (khóa = secret quản trị). */
+/**
+ * Giả danh hóa user_id khi xuất dữ liệu chi tiết: băm một chiều có khóa.
+ * Đặt ANALYTICS_PSEUDONYM_SECRET riêng để đổi mật khẩu quản trị không làm đổi mã người học giữa các lần xuất.
+ */
 export function anonymizeUserId(userId: string): string {
-  const secret = adminSecret() ?? 'unconfigured'
+  const secret = process.env.ANALYTICS_PSEUDONYM_SECRET?.trim() || adminSecret() || 'unconfigured'
   return `u_${createHmac('sha256', secret).update(`uid:${userId}`).digest('hex').slice(0, 16)}`
 }

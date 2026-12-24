@@ -317,6 +317,51 @@
     sessionStorage.removeItem("labluyen_session");
   };
 
+  /* Phiên luyện tập đang làm dở (P9.1): một ô nhớ mỗi tài khoản, chỉ nằm trên thiết bị (sync.js không đồng bộ khóa này), tự hết hạn. */
+  const PRACTICE_TTL_MS = 7 * 86400000;
+  const practiceKey = () => `labluyen_practice_${Auth.user ? Auth.user.uid : "guest"}`;
+  const practiceSig = (list) => list.map((q) => q.id).join(",");
+  const plainObj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+
+  function readPractice() {
+    try {
+      const s = JSON.parse(localStorage.getItem(practiceKey()) || "null");
+      if (!s || s.v !== 1 || !Array.isArray(s.ids) || !s.ids.length || !s.meta) return null;
+      if (Date.now() - s.at < PRACTICE_TTL_MS) return s;
+      localStorage.removeItem(practiceKey());
+    } catch (_) {
+      /* bộ nhớ bị chặn hoặc dữ liệu hỏng: coi như không có phiên dở */
+    }
+    return null;
+  }
+
+  function savePractice() {
+    if (ctx.mode !== "practice" || ctx.closed) return;
+    try {
+      const saved = readPractice();
+      if (![ctx.answers, ctx.checked, ctx.flagged].some((o) => Object.keys(o).length)) {
+        // Chưa làm gì (hoặc vừa "Làm lại tất cả"): bỏ bản lưu của chính bài này, không đụng tới bài dở khác.
+        if (saved && saved.ids.join(",") === practiceSig(ctx.list)) localStorage.removeItem(practiceKey());
+        return;
+      }
+      localStorage.setItem(practiceKey(), JSON.stringify({
+        v: 1, at: Date.now(), ids: ctx.list.map((q) => q.id), meta: ctx.meta, heading: ctx.heading, startedAt: ctx.startedAt,
+        answers: ctx.answers, checked: ctx.checked, flagged: ctx.flagged, qTime: ctx.qTime, current: ctx.current, analyticsId: ctx.analyticsId || null,
+      }));
+      // Sổ tay lỗi sai / ôn ngắt quãng không có URL cho danh sách câu cụ thể → chuyển sang URL tiếp tục để tải lại không mất bài.
+      if ((ctx.meta.mistakes || ctx.meta.spacedReview) && location.hash !== RESUME_HASH) history.replaceState(null, "", RESUME_HASH);
+    } catch (_) {
+      /* bộ nhớ đầy/bị chặn: vẫn làm bài bình thường, chỉ là không khôi phục được */
+    }
+  }
+
+  /** Thông tin bài luyện tập đang dở cho thẻ "Tiếp tục" ở trang chủ; null nếu không có hoặc câu hỏi không còn. */
+  function practiceInProgress() {
+    const s = readPractice();
+    if (!s || !s.ids.every((id) => bankById.has(id))) return null;
+    return { title: String(s.heading || "Luyện tập"), done: Object.keys(plainObj(s.checked)).length, total: s.ids.length, href: RESUME_HASH };
+  }
+
   /* =====================================================================
    * Ghi nhận thống kê học tập (Analytics) — không bao giờ chặn hay làm hỏng việc học.
    * Mọi hàm bên dưới nuốt lỗi; không gọi được API thì việc học vẫn diễn ra bình thường.
@@ -440,7 +485,7 @@
   })();
 
   /** Luyện tập / ôn ngắt quãng: bắt đầu theo dõi cho `ctx` hiện tại. */
-  function trackPractice(c) {
+  function trackPractice(c, existingId) {
     try {
       const { meta, list } = c;
       const spaced = !!meta.spacedReview;
@@ -452,8 +497,15 @@
           topicId: spaced ? null : [meta.subject, meta.grade, meta.topic].filter((v) => v != null && v !== "").join("-"),
           totalQuestions: list.length,
         },
-        () => ({ list: c.list, answers: c.answers, current: c.current })
+        () => ({ list: c.list, answers: c.answers, current: c.current }),
+        existingId,
+        (id) => {
+          c.analyticsId = id;
+          if (c === ctx) savePractice();
+        }
       );
+      // Bài được khôi phục: các câu đã kiểm tra đã ghi từ trước, không ghi lần hai.
+      if (c.track) Object.keys(c.checked).forEach((qid) => (c.track.recorded[qid] = true));
     } catch (_) {
       /* bỏ qua */
     }
@@ -1073,7 +1125,7 @@
           <ul class="flex flex-wrap gap-2" aria-label="Điểm nổi bật">
             <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-layer-group text-indigo-600" aria-hidden="true"></i>5 môn cốt lõi</li>
             <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-graduation-cap text-indigo-600" aria-hidden="true"></i>Chương trình THPT</li>
-            <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-infinity text-indigo-600" aria-hidden="true"></i>Luyện tập miễn phí không giới hạn</li>
+            <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-infinity text-indigo-600" aria-hidden="true"></i>Miễn phí, làm lại bao nhiêu lần cũng được</li>
           </ul>
           <h1 class="mt-6 text-balance text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem]">
             Chinh phục ${heroSubjects} cùng đề thi như thật.
@@ -1184,7 +1236,7 @@
         <h2 id="features-title" class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Mọi thứ bạn cần để ôn thi hiệu quả</h2></div>
       <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         ${[
-          ["fa-layer-group", "bg-indigo-100 text-indigo-700", "Không giới hạn câu hỏi", "Câu hỏi được phân loại chuẩn theo môn, lớp và chuyên đề, dễ tìm đúng phần cần ôn."],
+          ["fa-layer-group", "bg-indigo-100 text-indigo-700", `${questionBank.length} câu hỏi có lời giải`, "Câu hỏi được phân loại theo môn, lớp và chuyên đề, dễ tìm đúng phần cần ôn."],
           ["fa-bolt", "bg-amber-100 text-amber-700", "Phản hồi tức thì", "Biết đúng sai ngay sau mỗi câu, xem giải thích và làm lại không giới hạn số lần."],
           ["fa-list-check", "bg-sky-100 text-sky-700", "Đủ dạng câu hỏi chuẩn", "Hỗ trợ trắc nghiệm, đúng/sai, trả lời ngắn và kéo thả, mỗi câu được phân mức Nhận biết, Thông hiểu, Vận dụng."],
           ["fa-wand-magic-sparkles", "bg-emerald-100 text-emerald-700", "Gia sư AI", "Không hiểu lời giải? Bấm “Hỏi AI lý do” để được giải thích từng bước."],
@@ -1509,7 +1561,18 @@
     return picked.length ? picked : Object.keys(dict);
   };
 
+  const RESUME_HASH = "#/practice/resume";
+
+  function resumePractice() {
+    const s = readPractice();
+    const list = s ? s.ids.map((id) => bankById.get(id)) : [];
+    if (!list.length || !list.every(Boolean)) return renderNotFound("Không còn bài luyện tập nào đang làm dở trên thiết bị này.");
+    const heading = String(s.heading || "Luyện tập");
+    startPracticeSession({ list, meta: s.meta, crumbs: `<span class="font-semibold text-slate-700">Bài đang làm dở</span>`, heading });
+  }
+
   function renderPractice(subject, grade, topic, params = new URLSearchParams()) {
+    if (subject === "resume") return resumePractice();
     const s = SUBJECTS[subject];
     if (!s) return renderNotFound();
     const types = parseList(params.get("types"), QUESTION_TYPES);
@@ -1545,9 +1608,19 @@
     ddSel = null;
     ctx = {
       mode: "practice", answers: {}, checked: {}, flagged: {}, qTime: {}, current: 0, tickAt: Date.now(), list,
-      startedAt: Date.now(), meta,
+      startedAt: Date.now(), meta, heading,
     };
-    trackPractice(ctx);
+    const saved = readPractice();
+    const restored = !!saved && saved.ids.join(",") === practiceSig(list);
+    if (restored) {
+      Object.assign(ctx, {
+        answers: plainObj(saved.answers), checked: plainObj(saved.checked), flagged: plainObj(saved.flagged), qTime: plainObj(saved.qTime),
+        current: Math.min(Math.max(Math.trunc(Number(saved.current)) || 0, 0), list.length - 1),
+        startedAt: Number(saved.startedAt) || Date.now(), analyticsId: saved.analyticsId || null,
+      });
+    }
+    trackPractice(ctx, ctx.analyticsId);
+    document.body.dataset.view = "practice"; // phiên mở từ sổ tay lỗi sai / ôn tập / quiz AI cũng dùng bố cục luyện tập
 
     const typeChips = types
       .filter((t) => list.some((q) => q.type === t))
@@ -1588,6 +1661,7 @@
 
     paintPractice();
     startPracticeTimer();
+    if (restored) toast(`Đã mở lại bài đang làm dở (${Object.keys(ctx.checked).length}/${list.length} câu đã kiểm tra)`, "info");
   }
 
   const qTimeSec = (qid) => Math.floor((ctx.qTime[qid] || 0) / 1000);
@@ -1707,6 +1781,7 @@
     $("#practice-actions").innerHTML = practiceActionsHtml(q);
     $("#practice-side").innerHTML = practiceSideHtml();
     $("#palette-mobile").innerHTML = paletteHtml();
+    savePractice();
   }
 
   function paintPractice() {
@@ -1781,6 +1856,7 @@
     ctx.current = 0;
     ctx.startedAt = Date.now();
     ctx.tickAt = Date.now();
+    ctx.analyticsId = null;
     ddSel = null;
     trackPractice(ctx);
     paintPractice();
@@ -1836,6 +1912,8 @@
     // Thống kê: ghi nốt các câu đã làm nhưng chưa bấm "Kiểm tra", rồi đóng phiên là hoàn thành.
     Track.record(ctx, ctx.list.filter((q) => isAnswered(q, ctx.answers[q.id])));
     Track.end(ctx, "complete", { score: attempt.score });
+    ctx.closed = true;
+    try { localStorage.removeItem(practiceKey()); } catch (_) { /* bỏ qua */ }
     closeModal();
     toast("Đã lưu kết quả luyện tập vào lịch sử", "success");
     location.hash = `#/result/${attempt.id}`;
@@ -1846,7 +1924,7 @@
    * ===================================================================== */
   function renderExams() {
     const history = Store.list();
-    const kinds = [["all", "Tất cả"], ["mock", "Đề thi thử"], ["real", "Đề minh họa chính thức"]];
+    const kinds = [["all", "Tất cả"], ["mock", "Đề thi thử"], ["real", "Đề mẫu theo cấu trúc THPT"]];
     const subjects = [["all", "Mọi môn"], ...Object.entries(SUBJECTS).map(([k, sub]) => [k, sub.label])];
     const chip = (active) => `rounded-full px-3.5 py-1.5 text-sm font-semibold transition ${active ? "bg-slate-900 text-white" : "bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-indigo-300"}`;
 
@@ -1878,7 +1956,7 @@
             return `<article class="card card-hover flex flex-col p-5">
               <div class="flex items-center justify-between gap-2">
                 <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${subj ? subj.badge : "bg-indigo-100 text-indigo-700"}"><i class="fa-solid ${subj ? subj.icon : "fa-shapes"}" aria-hidden="true"></i>${subj ? subj.label : "Tổng hợp"}</span>
-                <span class="text-xs font-bold uppercase tracking-wide ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề minh họa" : "Đề thi thử"}</span>
+                <span class="text-xs font-bold uppercase tracking-wide ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề mẫu" : "Đề thi thử"}</span>
               </div>
               <h2 class="mt-3 text-lg font-bold leading-snug text-slate-900">${esc(e.title)}</h2>
               <p class="mt-2 flex items-center gap-4 text-sm text-slate-500"><span><i class="fa-regular fa-clipboard mr-1" aria-hidden="true"></i>${qs.length} câu</span><span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${e.defaultTimeMinutes} phút</span></p>
@@ -2588,7 +2666,7 @@
   function needsTodayModule() {
     try {
       const uid = Auth.user ? Auth.user.uid : "guest";
-      if (Store.list().length) return true;
+      if (Store.list().length || practiceInProgress()) return true;
       if (JSON.parse(localStorage.getItem(`labluyen_game_${uid}`) || "{}").xp > 0) return true;
       return !localStorage.getItem(`labluyen_profile_${uid}`);
     } catch {
@@ -2611,7 +2689,10 @@
 
   function route() {
     // Rời trang luyện tập mà chưa kết thúc → ghi nhận bỏ dở (bài thi có thể được mở lại nên không đóng ở đây).
-    if (ctx.mode === "practice") Track.end(ctx, "abandon");
+    if (ctx.mode === "practice") {
+      savePractice(); // lưu cả thời gian làm bài tính tới lúc rời trang
+      Track.end(ctx, "abandon");
+    }
     stopTimer();
     closeModal();
     const [pathPart, queryPart = ""] = (location.hash || "#/").replace(/^#\/?/, "").split("?");
@@ -2970,11 +3051,12 @@
   });
 
   window.addEventListener("hashchange", route);
+  window.addEventListener("pagehide", savePractice);
 
   window.LabApp = {
     $, $$, view, esc, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
     subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
-    examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
+    practiceInProgress, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };
   window.dispatchEvent(new Event("labapp:ready"));
 
@@ -2986,7 +3068,9 @@
     registerCustomExams();
     renderAuthArea();
     const name = (location.hash || "#/").replace(/^#\/?/, "").split("/")[0];
-    if (name === "history" || name === "exams") route();
+    // Vừa tải lại trang: Firebase xác định tài khoản SAU lần vẽ đầu → vẽ lại để lấy đúng bài đang dở của tài khoản (chỉ khi chưa làm câu nào).
+    const untouched = name === "practice" && (ctx.mode !== "practice" || !Object.keys(ctx.answers).length);
+    if (["history", "exams", "review", "privacy"].includes(name) || untouched) route();
   });
   Auth.init();
   registerCustomExams();

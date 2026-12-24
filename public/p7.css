@@ -330,3 +330,6 @@ html.dark { --p7-muted: var(--muted); }
 .p7-wipe-list { margin: 0 0 0 1.1rem; padding: 0; display: grid; gap: .25rem; font-size: .92rem; }
 /* p7.css nạp muộn (sau tw.css) nên phải tự giữ nghĩa của .hidden cho khối này. */
 .p7-wipe-confirm.hidden { display: none; }
+
+/* P9.2 — thẻ điều khiển thống kê ở trang Quyền riêng tư: tách khỏi mục kế tiếp */
+.p7-privacy > .p7-card { margin: 1.25rem 0 1.75rem; }

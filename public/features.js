@@ -915,6 +915,21 @@
       <div class="mt-6">${inner}</div></section>`;
     view.innerHTML = shell('<div class="card p-6" aria-busy="true"><div class="st-skel st-skel-h"></div><div class="st-skel mt-3"></div><div class="st-skel st-skel-s mt-3"></div><p class="sr-only" role="status">Đang tải danh sách câu cần ôn…</p></div>');
 
+    if (A && !A.isOptedIn()) {
+      view.innerHTML = shell(`<div class="card p-8 text-center">
+        <span class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500"><i class="fa-solid fa-rotate text-xl" aria-hidden="true"></i></span>
+        <h2 class="mt-4 text-lg font-extrabold text-slate-900">Ôn tập ngắt quãng đang tắt</h2>
+        <p class="mx-auto mt-1.5 max-w-md text-sm text-slate-600">Để tính ngày ôn, ứng dụng cần gửi kết quả từng câu bạn làm (câu nào, đúng hay sai, lúc nào) lên máy chủ kèm một mã người học. Mặc định việc này <b>tắt</b>. Bạn có thể tắt lại hoặc xóa dữ liệu bất cứ lúc nào ở trang <a class="font-semibold text-indigo-600 underline" href="#/privacy">Quyền riêng tư</a>.</p>
+        <div class="mt-5 flex flex-wrap justify-center gap-2.5"><a href="#/mistakes" class="btn btn-primary">Mở Sổ tay lỗi sai</a><button type="button" id="review-optin" class="btn btn-secondary">Bật thống kê và lịch ôn</button></div>
+        <p class="mt-3 text-xs text-slate-500">Sổ tay lỗi sai nằm trên máy bạn và không cần bật gì.</p></div>`);
+      $("#review-optin").addEventListener("click", () => {
+        A.setOptIn(true);
+        toast("Đã bật. Các câu bạn làm từ bây giờ sẽ được xếp lịch ôn.", "success");
+        renderReview();
+      });
+      return;
+    }
+
     const ids = A ? await A.getDueReview({ limit: REVIEW_LIMIT }) : []; // luôn là mảng, không bao giờ ném lỗi
     if (!/^#\/review/.test(location.hash)) return; // người dùng đã chuyển trang trong lúc chờ
     const list = ids.map((id) => bankById.get(id)).filter(Boolean);

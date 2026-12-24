@@ -77,5 +77,5 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 ### Chất lượng / bảo mật
 1. `pnpm install --frozen-lockfile && pnpm typecheck && pnpm test && pnpm build` — sửa lỗi kiểu nếu có, rồi xóa `typescript.ignoreBuildErrors` trong `next.config.mjs`.
 2. Có Redis: gọi `/api/analytics/identify` > 120 lần/phút từ một IP → 429 (kể cả sau khi khởi động lại/instance khác). Tắt Redis → vẫn chạy (bộ nhớ).
-3. Đặt `FIREBASE_PROJECT_ID`, đăng nhập Google → DevTools: các request analytics có `Authorization: Bearer …`; `identify` trả `"verified":true`. Thử sửa `userId` trong body thành uid khác bằng curl với token của bạn → 403.
+3. Đặt `FIREBASE_PROJECT_ID`, đăng nhập Google → DevTools: các request analytics có `Authorization: Bearer …`; `identify` trả `"verified":true`. Thử sửa `userId` trong body thành uid khác bằng curl với token của bạn → 403; bỏ hẳn header `Authorization` → 401.
 4. PWA: `sw.js` không cache `/api/ai-plan` (DevTools → Application → Cache Storage).

@@ -28,6 +28,7 @@ const AITutor = (() => {
     };
     if (options.level && options.level !== "normal") body.level = options.level;
     if (options.suggest) body.suggest = true;
+    if (analytics && analytics.isOptedIn()) body.stats = true; // chỉ ghi số liệu khi người học đã tự bật thống kê
     return Object.assign(body, extra || {});
   };
 
@@ -35,7 +36,7 @@ const AITutor = (() => {
     const headers = { "Content-Type": "application/json" };
     try {
       const token = typeof Auth !== "undefined" && Auth && Auth.user && Auth.getIdToken ? await Auth.getIdToken() : null; // `Auth` là const toàn cục (không nằm trên window)
-      if (token) headers.Authorization = `Bearer ${token}`; // máy chủ xác minh danh tính (tùy chọn)
+      if (token) headers.Authorization = `Bearer ${token}`; // máy chủ xác minh danh tính (bắt buộc khi khai uid)
     } catch (_) {
       /* khách hoặc lỗi token: bỏ qua */
     }

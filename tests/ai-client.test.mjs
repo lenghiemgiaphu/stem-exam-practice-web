@@ -8,7 +8,7 @@ import { PUB } from "./helpers/load-app.mjs";
 // Nạp public/ai.js trong vm với fetch giả để kiểm tra: client cũ, streaming, ngắt giữa chừng, rơi về không-stream.
 function load(fetchImpl) {
   const events = [];
-  const win = { Analytics: { getUserId: () => "anon_test" }, dispatchEvent: (e) => events.push(e), addEventListener() {} };
+  const win = { Analytics: { getUserId: () => "anon_test", isOptedIn: () => false }, dispatchEvent: (e) => events.push(e), addEventListener() {} };
   const ctx = vm.createContext({
     window: win, document: { addEventListener() {} }, fetch: fetchImpl, TextDecoder, ReadableStream, AbortController, CustomEvent: class { constructor(t, o) { this.type = t; this.detail = o && o.detail; } },
     setTimeout, clearTimeout, console,

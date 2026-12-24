@@ -21,7 +21,8 @@ Thêm cho cả *Production* và *Preview*, rồi **Redeploy** (biến chỉ có 
 | `KV_REST_API_URL` + `KV_REST_API_TOKEN` *hoặc* `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Tùy chọn (**bắt buộc cho Đấu trực tiếp**) | Live; giới hạn tần suất bền vững | Mục 4. Thiếu → Live trả thông báo 503 thân thiện |
 | `AI_GATEWAY_API_KEY` (chạy trên Vercel thì thường không cần) , `QUIZ_MODEL` | Tùy chọn | Quiz AI (`/api/generate-quiz`) | Bật AI Gateway cho dự án; lần đầu dùng model trả phí có thể cần gắn thẻ |
 | `ADMIN_ANALYTICS_SECRET` | Tùy chọn | Trang `/admin/analytics` | Chuỗi ngẫu nhiên ≥ 12 ký tự (ví dụ `openssl rand -hex 32`). Đổi giá trị = đăng xuất mọi phiên quản trị |
-| `FIREBASE_PROJECT_ID` | Tùy chọn | Xác minh danh tính đăng nhập ở máy chủ | Đúng `projectId` trong `public/config.js` |
+| `FIREBASE_PROJECT_ID` | **Bắt buộc nếu bật đăng nhập** (từ P9) | Thống kê và ôn tập ngắt quãng của người đã đăng nhập | Đúng `projectId` trong `public/config.js`. Thiếu → máy chủ trả 401 cho các yêu cầu đó; khách không bị ảnh hưởng |
+| `ANALYTICS_PSEUDONYM_SECRET` | Tùy chọn | Mã người học ổn định khi xuất dữ liệu quản trị | Đặt một lần rồi giữ nguyên |
 | `NEXT_PUBLIC_SITE_URL` | Khuyến nghị | Địa chỉ gốc cho sitemap, robots, metadata | Ví dụ `https://labluyen.example.vn` (không có dấu `/` cuối) |
 | `CSP_ENFORCE` | Tùy chọn, **mặc định tắt** | Chuyển CSP sang chế độ chặn | Chỉ bật sau khi đọc `docs/CSP.md` |
 | `CSP_FRAME_ANCESTORS` | Tùy chọn | Cho phép nhúng trang từ miền khác | Mặc định `'self'` |
@@ -35,7 +36,7 @@ Danh sách đầy đủ kèm giải thích nằm ở `.env.example`.
    (Chạy mỗi tệp **một lần**, **không** đảo thứ tự. Chưa kiểm chứng việc chạy lại từng tệp có an toàn không — `001` và `003` dùng `IF NOT EXISTS`, còn `002`/`004` chỉ có bảo vệ một phần; nếu một tệp báo lỗi giữa chừng, đừng chạy lại mù quáng, xem `docs/SUPABASE_SETUP.md` mục “Xử lý sự cố”.)
 3. **Project Settings → API**: chép *Project URL* → `SUPABASE_URL`; chép khóa *service_role* (hoặc *secret* `sb_secret_…`) → `SUPABASE_SERVICE_ROLE_KEY`. Khóa này **quyền rất cao**: chỉ đặt trong Vercel, không đưa vào mã.
 4. Chi tiết và cách xử lý sự cố: `docs/SUPABASE_SETUP.md`.
-5. **Kết quả mong đợi:** sau khi làm vài câu luyện tập, **Table Editor** có dữ liệu ở các bảng `learner_profiles`, `study_sessions`, `question_attempts`.
+5. **Kết quả mong đợi:** sau khi bật thống kê ở `#/privacy` (từ P9 tắt mặc định) rồi làm vài câu luyện tập, **Table Editor** có dữ liệu ở các bảng `learner_profiles`, `study_sessions`, `question_attempts`.
 
 ## 4. Upstash Redis (Đấu trực tiếp)
 1. console.upstash.com → **Create Database** (Redis) → vùng gần nhất. Tab **REST API**: chép URL và Token.
@@ -46,7 +47,7 @@ Danh sách đầy đủ kèm giải thích nằm ở `.env.example`.
 1. console.firebase.google.com → tạo dự án → **Build → Authentication → Sign-in method** → bật **Google** (và Email/Password nếu muốn).
 2. **Authentication → Settings → Authorized domains**: **thêm** địa chỉ Vercel và tên miền riêng của bạn (thiếu bước này, đăng nhập sẽ báo lỗi “domain not authorized”).
 3. **Project settings → Your apps → Web app**: chép `apiKey`, `authDomain`, `projectId`, `appId` vào **`public/config.js`** (khóa web Firebase là công khai, khác với khóa bí mật), commit và triển khai lại. Để nguyên giá trị mẫu = nút đăng nhập tự ẩn, ứng dụng chạy chế độ khách.
-4. Đặt `FIREBASE_PROJECT_ID` trong Vercel (không bắt buộc).
+4. Đặt `FIREBASE_PROJECT_ID` trong Vercel **trước khi** triển khai bản P9 (thiếu thì thống kê của người đã đăng nhập bị từ chối).
 
 ## 6. Tên miền riêng
 1. Vercel → **Settings → Domains** → thêm miền, làm theo hướng dẫn DNS.

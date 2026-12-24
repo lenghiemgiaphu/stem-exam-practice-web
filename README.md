@@ -36,7 +36,7 @@ LabLuyen (*Lab* + *Luyện* — "practice") is a Vietnamese-language web app bui
 
 **Design goals**
 
-1. **Low friction** — guests can practise, take mock exams and join live rooms immediately; sign-in only separates progress per account.
+1. **Low friction** — guests can practise, take mock exams and join live rooms immediately; sign-in separates progress per account and syncs it through Firestore.
 2. **Graceful degradation** — every external dependency (Gemini, Firebase, Redis, AI Gateway) is optional; features that lack configuration fail with a clear, localized message instead of breaking the app (see §6.3).
 3. **Safe handling of untrusted input** — uploaded files, URLs and document text are treated as data, never as instructions (see §8).
 
@@ -163,7 +163,7 @@ Build a printable paper from any question set: choose the number of questions an
 
 **Design decisions worth noting**
 
-- **Static-first frontend.** The learning UI is a dependency-light single-page app in `public/` served by Next.js (`/` is rewritten to `/index.html`). Server logic is limited to the two route handlers that genuinely need secrets, network access or shared state.
+- **Static-first frontend.** The learning UI is a dependency-light single-page app in `public/` served by Next.js at `/index.html`; `/` is a separate React landing page. Server logic is limited to the route handlers under `app/api/` that genuinely need secrets, network access or shared state.
 - **Server-authoritative live games.** The correct answer is never sent to players before the reveal phase. The phase (`lobby → question → reveal → finished`) is derived on the server from timestamps, and clients synchronize their countdown using the server's `serverNow`.
 - **Idempotent answers.** An answer is written with `HSETNX`, so a player cannot answer twice even with concurrent requests; a 1.2 s grace window absorbs network latency at the deadline.
 - **Schema-first AI output.** Structured generation with a zod schema plus a normalization pass means malformed model output is dropped rather than rendered.
@@ -202,12 +202,14 @@ Build a printable paper from any question set: choose the number of questions an
 │   │       ├── identify/route.ts    #   upsert learner profile / referral source
 │   │       ├── session/route.ts     #   start | complete | abandon a study session (sendBeacon-friendly)
 │   │       ├── attempts/route.ts    #   save question attempts + SM-2 spaced-repetition schedule
-│   │       ├── due-review/route.ts  #   GET question ids that are due for spaced review
+│   │       ├── due-review/route.ts  #   POST: question ids that are due for spaced review
 │   │       └── ai-feedback/route.ts #   👍 / 👎 rating of an AI answer
 │   ├── globals.css                  # Tailwind + design tokens
 │   ├── admin/analytics/             # /admin/analytics dashboard (server page + client login form & dashboard)
 │   ├── layout.tsx                   # Root layout, metadata, analytics
-│   └── page.tsx                     # Redirects to the static SPA
+│   ├── landing.css                  # Landing page styles
+│   └── page.tsx                     # React landing page (`/`); links into the SPA at /index.html#/…
+├── components/landing/              # Landing page sections
 ├── components/ui/button.tsx         # shadcn/ui primitives
 ├── lib/
 │   ├── supabase/server.ts           # Server-only Supabase client (service role); returns null when unconfigured
@@ -225,7 +227,7 @@ Build a printable paper from any question set: choose the number of questions an
 │   └── utils.ts
 ├── public/                          # Static single-page app
 │   ├── index.html                   # App shell and navigation
-│   ├── config.js                    # Client-side config (Firebase only) — template
+│   ├── config.js                    # Client-side config (Firebase web app identifiers only)
 │   ├── data.js / data-extra.js      # Subject config, exam schema, Physics/Chemistry/Biology questions, mock exams
 │   ├── math.js                      # KaTeX auto-render (scans the page and observes new content)
 │   ├── data-passages.js             # Shared passage schema (Reading / Cloze) + passageBank
@@ -235,6 +237,7 @@ Build a printable paper from any question set: choose the number of questions an
 │   ├── ai.js                        # AI tutor client (calls POST /api/ai-explain; 👍/👎 rating); SSE streaming lives in ai-stream.js (lazy, with tutor.js)
 │   ├── analytics.js                 # Analytics client: anon/Firebase user id, referral source, non-blocking API calls, sendBeacon on exit
 │   ├── auth.js                      # Firebase Auth wrapper
+│   ├── sync.js                      # Firestore sync of progress for signed-in users (local-first, offline queue; rules in firestore.rules)
 │   ├── boot.js                      # P8: tiny synchronous bootstrap — registers saved AI-quiz/class questions in bankById, LabExport stub that lazy-loads export.js
 │   ├── features.js                  # AI quiz UI + review + statistics (personal / class) — LAZY (route-loaded, P8)
 │   ├── game.js                      # XP, levels, streaks, badges (core, synchronous); game-ui.js = quests / weekly / profile UI — LAZY (P8)
@@ -258,7 +261,7 @@ Build a printable paper from any question set: choose the number of questions an
 ├── tests/                           # `node --test` (grading golden, SM-2, game, plan, Live engine on a fake Redis, SSRF, JWT, rate limit…)
 ├── .github/workflows/ci.yml         # install → css → topics → question validator → coverage → JS budget → audit → tsc → test → build; plus an e2e job
 ├── .env.example                     # Server environment variables (each one documented)
-├── next.config.mjs                  # `/` -> `/index.html` rewrite, security headers, CSP (Report-Only by default; `CSP_ENFORCE=1` enforces — see docs/CSP.md)
+├── next.config.mjs                  # Security headers, CSP (Report-Only by default; `CSP_ENFORCE=1` enforces — see docs/CSP.md)
 ├── package.json
 └── pnpm-lock.yaml
 ```
@@ -273,7 +276,7 @@ Build a printable paper from any question set: choose the number of questions an
 
 ### 6.1 Prerequisites
 
-- **Node.js** 20 or newer
+- **Node.js** 22 or newer
 - **pnpm** (`npm i -g pnpm`)
 
 ### 6.2 Install and run
@@ -297,7 +300,7 @@ pnpm audit:security        # no server secret may reach the client
 pnpm count:questions       # real numbers of questions / exams / routes / localStorage keys
 pnpm validate:questions    # question-bank validator (also in CI)
 pnpm coverage              # regenerate docs/COVERAGE.md  (pnpm coverage:check in CI)
-pnpm perf:js               # synchronous JS (gzip) budget, currently ~157 KB of 200 KB
+pnpm perf:js               # synchronous JS (gzip) budget of 200 KB (190.5 KB on 2026-12-24)
 pnpm e2e:install && pnpm build && pnpm e2e   # Playwright (browser tests; starts `pnpm start` itself)
 node content-drafts/_verify.mjs              # recompute the numeric answers of the draft questions
 ```
@@ -349,7 +352,7 @@ const config = {
 };
 ```
 
-> ⚠️ **Never commit real keys.** Everything in `public/` is downloaded by every visitor. Keep the committed `config.js` as a placeholder template. Gemini and Supabase keys are **server environment variables only**; run `pnpm audit:security` to verify nothing secret reaches `public/` or a client component.
+> ⚠️ **Never commit secrets.** Everything in `public/` is downloaded by every visitor. The Firebase *web* `apiKey` is a public project identifier, not a secret, so it may live in `config.js`; access is controlled by `firestore.rules`, the *Authorized domains* list and the key's HTTP-referrer restriction in Google Cloud Console. Gemini and Supabase keys are **server environment variables only**. `pnpm audit:security` allows exactly that one Firebase key and fails on any other key in `public/` or a client component.
 
 ### 6.4 Deployment
 
@@ -400,16 +403,19 @@ All endpoints are same-origin JSON APIs that write through the Supabase **servic
 | `POST` | `/api/analytics/identify` | Upsert the learner profile for every user; keeps `first_seen_at`, updates `last_seen_at`, records the first-touch `referral_source` (`?ref=` / `?utm_source=`, referrer domain, or `direct`). `cohort_tag` stays `general` (free-form, no CHECK constraint). |
 | `POST` | `/api/analytics/session` | `action: start` → `{ sessionId }`; `complete` / `abandon` (accepts `navigator.sendBeacon`). |
 | `POST` | `/api/analytics/attempts` | Store attempts; server derives `attempt_context` (`initial` / `retest` after 7–14 days / `spaced_review`), `is_first_try_in_session`, `was_scheduled_on_time`, and updates the SM-2 schedule. |
-| `GET` | `/api/analytics/due-review?userId=` | Question ids with `next_review_at <= now`. |
-| `POST` | `/api/ai-explain` | Server-side Gemini proxy → `{ answer, interactionId }`; logs tokens, estimated cost, latency and `is_requery` (same question asked within 10 min). Optional body fields: `level` (`basic`\|`normal`\|`deep`), `suggest: true` (adds `suggestions[]`, ≤3 × ≤60 chars) and `stream: true` (SSE: `{t:"delta"}` … `{t:"done"}` / `{t:"error"}`). Without them the response is exactly as before. |
+| `POST` | `/api/analytics/due-review` | `{ userId, limit?, subject? }` → question ids with `next_review_at <= now` (POST keeps the id out of URLs and access logs). |
+| `POST` | `/api/analytics/erase` | `{ userId, confirm: true }` → deletes the learner's rows from all five analytics tables and returns per-table counts. |
+| `POST` | `/api/ai-explain` | Server-side Gemini proxy → `{ answer, interactionId }`; when the learner has opted in (`stats: true`), logs tokens, estimated cost, latency and `is_requery` (same question asked within 10 min). Optional body fields: `level` (`basic`\|`normal`\|`deep`), `suggest: true` (adds `suggestions[]`, ≤3 × ≤60 chars) and `stream: true` (SSE: `{t:"delta"}` … `{t:"done"}` / `{t:"error"}`). Without them the response is exactly as before. |
 | `POST` | `/api/ai-plan` | Optional AI rewrite of the study plan. Body is *aggregated data only* (`horizonDays`, `examInDays`, `minutesPerDay`, `subjects[{key,weakTopics,strongTopics,accuracy}]`, `dueReview`); topic names must belong to the server-side list in `lib/ai/topics.generated.ts` (regenerate with `pnpm topics:build`). Always `200`: `{ source:"ai", tips, days }` or `{ source:"rules", reason }` — the client then keeps its local rule-based plan. |
 | `POST` | `/api/analytics/ai-feedback` | Set `feedback_rating` (`1` / `-1`) for an `interactionId` owned by `userId`. |
 
-**Optional identity verification.** If the client is signed in it sends `Authorization: Bearer <Firebase ID token>`; the server verifies the RS256 signature against Google's public keys (`crypto.subtle`, no extra package) when `FIREBASE_PROJECT_ID` is set. A valid token whose `uid` differs from the claimed non-anonymous `user_id` is rejected with `403`; a missing/invalid token keeps working as an *unverified* guest (`identify` returns `verified`).
+**Identity verification (required since P9).** A Firebase `uid` is accepted only with a matching `Authorization: Bearer <Firebase ID token>`; the server verifies the RS256 signature against Google's public keys (`crypto.subtle`, no extra package). Missing or invalid token → `401`; another user's token → `403`. This needs `FIREBASE_PROJECT_ID`: without it, analytics requests that claim a `uid` are refused, while guests and the AI tutor keep working (the tutor then stores no statistics for that user). Guests are identified by the random `anon_<uuid>` generated in their browser, which acts as a bearer secret.
+
+**Learner controls.** Learning analytics is **off by default** and opt-in per account (switch on `#/privacy`, or the prompt on `#/review`, which needs it to schedule reviews). Until then the browser calls no `/api/analytics/*` endpoint and the AI tutor stores no usage row (the server records one only when the request carries `stats: true`). A two-step button calls `/api/analytics/erase`. Vercel Web Analytics on the landing page is separate and not covered by this switch.
 
 When Supabase is not configured the analytics endpoints respond `200 { ok: false, disabled: true }`; `/api/ai-explain` still answers (with `interactionId: null`).
 
-**Tracking coverage** (all fire-and-forget from `public/app.js` via `Analytics`, errors swallowed): practice, exam and spaced-review sessions → `study_sessions` (`active` / `completed` / `abandoned` + `ended_at` + `drop_off_question_index`; leaving the page uses `navigator.sendBeacon`); each checked question → `question_attempts`; SM-2 schedule → `spaced_repetition` (the **Ôn tập** page `#/review` starts a `spaced_review` session from `GET /api/analytics/due-review`); AI tutor → `ai_interactions` with 👍/👎.
+**Tracking coverage** (only after opt-in; all fire-and-forget from `public/app.js` via `Analytics`, errors swallowed): practice, exam and spaced-review sessions → `study_sessions` (`active` / `completed` / `abandoned` + `ended_at` + `drop_off_question_index`; leaving the page uses `navigator.sendBeacon`, or a keep-alive `fetch` carrying the ID token when signed in); each checked question → `question_attempts`; SM-2 schedule → `spaced_repetition` (the **Ôn tập** page `#/review` starts a `spaced_review` session from `POST /api/analytics/due-review`); AI tutor → `ai_interactions` with 👍/👎.
 
 ### Admin dashboard (`/admin/analytics`)
 
@@ -420,7 +426,7 @@ Protected by `ADMIN_ANALYTICS_SECRET`: the code is typed into a form, compared i
 | `POST` | `/api/admin/analytics/login` · `logout` | Start / end an admin session. |
 | `GET` | `/api/admin/analytics/summary` | Four metric groups (overview, learning, SM-2, AI & cost) for the filters `range` (`7d`/`30d`/`90d`/`custom` + `from`,`to`), `subject`, `topicId`, `sessionType`, `authType`. |
 | `GET` | `/api/admin/analytics/facets` | Subjects / topics for the filter dropdowns. |
-| `GET` | `/api/admin/analytics/export` | `format=csv\|json`, `level=summary\|sessions\|attempts\|srs\|ai`; detail levels replace `user_id` with a keyed one-way hash. |
+| `GET` | `/api/admin/analytics/export` | `format=csv\|json`, `level=summary\|sessions\|attempts\|srs\|ai`; detail levels replace `user_id` with a keyed one-way hash (`ANALYTICS_PSEUDONYM_SECRET`, falling back to the admin secret). |
 
 Aggregation runs in TypeScript on the server (parallel pagination, 50 000-row cap per dataset; the dashboard warns when a dataset is truncated). Days are bucketed in Vietnam time (UTC+7).
 
@@ -437,16 +443,16 @@ Aggregation runs in TypeScript on the server (parallel pagination, 50 000-row ca
 | **Abuse / cost control** | Sliding-window limits (`lib/analytics/rate-limit.ts`) on quiz generation, AI tutor, AI plan, analytics and admin routes: **Upstash Redis when configured** (durable across serverless instances), in-memory fallback otherwise or if Redis errors/is slow (>1.5 s) — infrastructure failures never block users. Live actions use their own Redis limits. |
 | **Live-room integrity** | Host actions require a UUID host token; answers are write-once per player per question; correct answers are withheld until reveal; display names are stripped of control characters and angle brackets and truncated to 20 characters; every request body is validated with zod; rooms auto-expire. |
 | **XSS** | Dynamic UI strings are HTML-escaped before insertion. |
-| **Privacy** | Study progress, quizzes and class data live in the user's browser (`localStorage`), namespaced per account. Live rooms are stored server-side only until they expire. |
+| **Privacy** | Study progress, quizzes and class data live in the user's browser (`localStorage`), namespaced per account; for signed-in users progress is also synced to their own Firestore documents (owner-only rules). Live rooms are stored server-side only until they expire. |
 
 ---
 
 ## 9. Scope, Limitations & Caveats
 
-1. **Analytics identity is only optionally verified.** Signed-in clients send a Firebase ID token and the server verifies it when `FIREBASE_PROJECT_ID` is configured, but guests (`anon_<uuid>`) and older clients remain *unverified*, and no migration stores the flag — statistics are indicative, not tamper-proof.
-2. **Progress is local.** XP, streaks, badges, history, mistake notebook, flashcards, plans and saved quizzes are stored in `localStorage`: they do not sync across devices, can be cleared by the browser, and can be edited by the user. Use *Profile → Backup* regularly; do not use them for high-stakes assessment.
+1. **Analytics are indicative, not tamper-proof.** Signed-in users are verified (see §7), but guests are only random browser ids, answers are graded in the browser, and rows recorded before P9 may contain unverified user ids; no column marks them.
+2. **Progress is local-first.** XP, streaks, badges, history, mistake notebook, flashcards and plans are stored in `localStorage`. Guests' data stays on the device and is lost if the browser clears it. Signed-in users' data is also synced through Firestore (`public/sync.js`). Known weakness (found by code review, no regression test yet): a device with unsent offline changes can overwrite newer cloud data, and XP earned concurrently on two devices is merged by maximum, not summed. All of it can be edited by the user, so do not use it for high-stakes assessment. Use *Profile → Backup* regularly.
 3. **AI output is unverified.** Generated questions, tutor explanations and AI-written plans can be wrong. The app says so in the UI; teachers should review a quiz before using it for assessment.
-4. **Small bundled content.** The shipped bank (**433 questions** — Physics 315, Math 39, English 41, Chemistry 19, Biology 19; 221 multiple-choice, 81 true/false, 75 short-answer, 56 drag-drop; **8 mock exams**) is a demonstration set, not a complete curriculum; the exams labelled "official structure" are sample papers, not real past papers. (Run `pnpm count:questions` for current numbers.)
+4. **Small bundled content.** The shipped bank (**433 questions** — Physics 315, Math 39, English 41, Chemistry 19, Biology 19; 221 multiple-choice, 81 true/false, 75 short-answer, 56 drag-drop; **8 mock exams**) is a demonstration set, not a complete curriculum; the exams labelled *Đề mẫu* are shortened sample papers, not official or past papers. (Run `pnpm count:questions` for current numbers.)
 5. **Live battles use polling.** Clients poll the room state (adaptive interval; `?v=` makes unchanged polls tiny) rather than holding a WebSocket / SSE connection. Power-ups are claimed atomically on the server, but they are only for *multiple-choice and judge* questions; Live is still choice-based only (no short answer / drag-drop).
 6. **Type checking is enforced.** `typescript.ignoreBuildErrors` was removed in P8: `pnpm typecheck` is green and `next build` type-checks (one real error was fixed). The build still needs network access to Google Fonts (`next/font/google`).
 7. **Exam export formulas.** KaTeX renders formulas in *print / PDF* when KaTeX has loaded; offline it falls back to raw `$...$` with a warning, and Word export uses MathML, which Word imports imperfectly (use *Print → Save as PDF*).
@@ -463,7 +469,8 @@ Aggregation runs in TypeScript on the server (parallel pagination, 50 000-row ca
 | High | Decide the privacy policy for under-18 users (consent, retention, server-side deletion, analytics opt-out) and have `#/privacy` reviewed. Require a verified ID token (reject `anon_` writes) once clients are updated. |
 | High | Teachers review the 46 drafts and write more (Chemistry, Biology, grade 12); rebalance answer positions. A real-Redis integration test for Live. |
 | Medium | Lazy-load question data by subject/topic (needs care: `bankById` is used at startup); enforce the CSP (`CSP_ENFORCE=1`) after the manual checks in `docs/CSP.md`. |
-| Medium | Optional cloud sync of progress (Firestore or Redis) for signed-in users; teacher accounts with persistent class rosters. |
+| High | Make the Firestore sync conflict-safe (transactional merge, per-device XP counters) with property-based tests. |
+| Medium | Teacher accounts with persistent class rosters. |
 | Medium | Expand the question bank and add real past-paper imports; support `.doc` / `.ppt` via conversion. |
 | Low | WebSocket / SSE for live battles; English UI localization. |
 

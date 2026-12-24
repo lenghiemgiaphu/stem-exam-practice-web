@@ -2,12 +2,12 @@ import { HttpError } from '@/lib/quiz/errors'
 import { verifyFirebaseIdToken } from '@/lib/analytics/firebase-token'
 
 /**
- * Xác thực danh tính cho analytics/AI (TÙY CHỌN, không phá luồng hiện tại):
- *  - Client đã đăng nhập gửi `Authorization: Bearer <Firebase ID token>`.
- *  - Token hợp lệ → verified = true. Thiếu token / chưa cấu hình / token sai hoặc hết hạn → verified = false
- *    (khách `anon_<uuid>` vẫn hợp lệ nhưng ở trạng thái "chưa xác thực").
- *  - Token HỢP LỆ nhưng user_id khai trong body là một uid KHÁC (không phải anon_…) → 403: đó là giả mạo danh tính.
- * Cần FIREBASE_PROJECT_ID (hoặc NEXT_PUBLIC_FIREBASE_PROJECT_ID) ở server; không có thì tính năng tự tắt.
+ * Danh tính cho analytics/AI (P9.2 — bắt buộc xác minh):
+ *  - Khai `user_id` là uid Firebase → PHẢI kèm `Authorization: Bearer <Firebase ID token>` hợp lệ của đúng uid đó.
+ *    Thiếu/sai/hết hạn → 401; token của người khác → 403. Trước P9 thiếu token vẫn đi tiếp, nên ai biết uid cũng ghi/đọc thay được.
+ *  - Khách `anon_<uuid>` không có tài khoản để xác minh: mã ngẫu nhiên 122 bit do chính trình duyệt sinh ra đóng vai trò bí mật.
+ * Cần FIREBASE_PROJECT_ID (hoặc NEXT_PUBLIC_FIREBASE_PROJECT_ID) ở server. Thiếu biến này thì KHÔNG xác minh được ai,
+ * nên mọi yêu cầu khai uid đều bị từ chối (khách vẫn dùng bình thường).
  */
 const JWKS_URL = 'https://www.googleapis.com/robot/v1/metadata/jwk/securetoken@system.gserviceaccount.com'
 
@@ -52,15 +52,13 @@ export async function verifiedUid(req: Request): Promise<string | null> {
   }
 }
 
-/**
- * Gọi sau khi đã có `claimedUserId` từ body/query. Trả về { verified }.
- * Ném HttpError(403) CHỈ khi token hợp lệ mà user_id khai báo là uid của người khác.
- */
-export async function checkIdentity(req: Request, claimedUserId: string | undefined): Promise<{ verified: boolean; uid: string | null }> {
+const ANON_PREFIX = 'anon_'
+
+/** Gọi ngay sau khi đọc `claimedUserId` từ body, TRƯỚC giới hạn tốc độ (để không ai dùng hết hạn mức thay người khác). */
+export async function checkIdentity(req: Request, claimedUserId: string): Promise<{ verified: boolean; uid: string | null }> {
   const uid = await verifiedUid(req)
-  if (!uid) return { verified: false, uid: null }
-  if (claimedUserId && !claimedUserId.startsWith('anon_') && claimedUserId !== uid) {
-    throw new HttpError(403, 'Danh tính không khớp với tài khoản đang đăng nhập.')
-  }
+  if (claimedUserId.startsWith(ANON_PREFIX)) return { verified: uid !== null, uid }
+  if (!uid) throw new HttpError(401, 'Cần đăng nhập lại để xác minh tài khoản.')
+  if (claimedUserId !== uid) throw new HttpError(403, 'Danh tính không khớp với tài khoản đang đăng nhập.')
   return { verified: true, uid }
 }

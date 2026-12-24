@@ -7,3 +7,7 @@ playwright-report/
 *.tsbuildinfo
 .DS_Store
 next-env.d.ts
+
+# Bản đóng gói mã cho AI (tạo lại được, không commit)
+repomix-output.md
+repomix-*.xml
