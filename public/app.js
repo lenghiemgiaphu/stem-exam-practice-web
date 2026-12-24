@@ -295,29 +295,89 @@
    * Shared state
    * ===================================================================== */
   let ctx = { mode: "none", answers: {}, checked: {}, list: [] };
-  let session = (() => {
+  const myUid = () => (Auth.user ? Auth.user.uid : "guest");
+  const plainObj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
+  const readJson = (area, key) => {
     try {
-      return JSON.parse(sessionStorage.getItem("labluyen_session") || "null");
+      return JSON.parse(window[area].getItem(key) || "null");
     } catch {
       return null;
     }
+  };
+
+  /* Bài thi đang làm có hai bản: sessionStorage cho tab này, và localStorage theo tài khoản để đóng tab vẫn làm tiếp được.
+   * Bản thứ hai chỉ nằm trên thiết bị (sync.js không đồng bộ khóa này). Hai tab cùng mở một bài thì chỉ tab mở sau được làm tiếp. */
+  const EXAM_TTL_MS = 7 * 86400000;
+  const TAB_ID = Math.random().toString(36).slice(2);
+  const examKey = (s) => `labluyen_exam_${(s && s.owner) || myUid()}`;
+  let session = (() => {
+    const own = readJson("sessionStorage", "labluyen_session");
+    const saved = own && readJson("localStorage", examKey(own));
+    if (saved && saved.startedAt === own.startedAt) return saved.at > own.at ? saved : own;
+    return own && own.saved && !saved ? null : own; // đã lưu mà nay không còn: bài đã nộp hoặc hủy ở tab khác
   })();
   let timerId = null;
   let ddSel = null; // { qid, chip } currently selected drag & drop chip (tap-to-place)
   let ddDrag = null; // { qid, chip } chip being dragged
   let examFilter = { kind: "all", subject: "all" };
 
-  const saveSession = () => session && sessionStorage.setItem("labluyen_session", JSON.stringify(session));
-  const clearSession = () => {
+  function saveSession() {
+    if (!session) return;
+    Object.assign(session, { at: Date.now(), tab: TAB_ID, owner: session.owner || myUid() });
+    try {
+      const saved = readJson("localStorage", examKey(session));
+      session.saved = !saved || !(saved.startedAt > session.startedAt); // bài bắt đầu sau (ở tab khác) giữ ô nhớ
+      if (session.saved) localStorage.setItem(examKey(session), JSON.stringify(session));
+    } catch (_) {
+      session.saved = false; // bộ nhớ đầy hoặc bị chặn: bài chỉ giữ được trong tab này
+    }
+    try {
+      sessionStorage.setItem("labluyen_session", JSON.stringify(session));
+    } catch (_) {
+      /* bộ nhớ bị chặn: vẫn làm bài bình thường, chỉ là tải lại thì mất */
+    }
+  }
+  /** Tab này thôi giữ bài; bản lưu theo tài khoản còn nguyên. */
+  function releaseSession() {
     session = null;
-    sessionStorage.removeItem("labluyen_session");
-  };
+    try {
+      sessionStorage.removeItem("labluyen_session");
+    } catch (_) {
+      /* bộ nhớ bị chặn */
+    }
+  }
+  /** Bài đã nộp hoặc bị hủy: xóa cả hai bản. */
+  function clearSession(s = session) {
+    try {
+      if (s && readJson("localStorage", examKey(s))?.startedAt === s.startedAt) localStorage.removeItem(examKey(s));
+    } catch (_) {
+      /* bộ nhớ bị chặn */
+    }
+    releaseSession();
+  }
+  const examAnswered = (s) => Object.entries(plainObj(s.answers)).filter(([id, a]) => bankById.has(id) && isAnswered(bankById.get(id), a)).length;
+
+  /** Bài thi chưa nộp: của tab này, hoặc bản lưu của tài khoản. Bỏ bản quá 7 ngày và bản hết giờ mà chưa trả lời câu nào. */
+  function currentExam() {
+    const s = session || readJson("localStorage", examKey());
+    if (!s || !s.examId || !(s.endsAt > 0)) return null;
+    if (Date.now() - s.startedAt < EXAM_TTL_MS && (s.endsAt > Date.now() || examAnswered(s))) return s;
+    clearSession(s);
+    return null;
+  }
+
+  /** Thông tin bài thi chưa nộp cho trang Hôm nay và trang Đề thi; null nếu không có. */
+  function examInProgress() {
+    const s = currentExam();
+    const exam = s && examById.get(s.examId);
+    if (!exam) return null;
+    return { title: exam.title, done: examAnswered(s), total: exam.questions.length, minutes: Math.max(0, Math.ceil((s.endsAt - Date.now()) / 60000)) };
+  }
 
   /* Phiên luyện tập đang làm dở (P9.1): một ô nhớ mỗi tài khoản, chỉ nằm trên thiết bị (sync.js không đồng bộ khóa này), tự hết hạn. */
   const PRACTICE_TTL_MS = 7 * 86400000;
-  const practiceKey = () => `labluyen_practice_${Auth.user ? Auth.user.uid : "guest"}`;
+  const practiceKey = () => `labluyen_practice_${myUid()}`;
   const practiceSig = (list) => list.map((q) => q.id).join(",");
-  const plainObj = (o) => (o && typeof o === "object" && !Array.isArray(o) ? o : {});
 
   function readPractice() {
     try {
@@ -1059,7 +1119,7 @@
         <button type="button" data-action="google-login" class="mt-5 flex h-12 w-full items-center justify-center gap-3 rounded-xl border-[1.5px] border-slate-200 bg-white text-[.95rem] font-bold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 hover:shadow focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">
           ${GOOGLE_LOGO}<span>Tiếp tục với Google</span>
         </button>
-        <div class="my-5 flex items-center gap-3 text-xs font-semibold text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>hoặc dùng email<span class="h-px flex-1 bg-slate-200"></span></div>
+        <div class="my-5 flex items-center gap-3 text-xs font-semibold text-slate-500"><span class="h-px flex-1 bg-slate-200"></span>hoặc dùng email<span class="h-px flex-1 bg-slate-200"></span></div>
 
         <div class="seg mb-4 grid w-full grid-cols-2" role="tablist" aria-label="Chế độ">
           <label><input class="sr-only" type="radio" name="auth-tab" value="login" ${isLogin ? "checked" : ""} data-auth-tab><span class="t w-full text-center">Đăng nhập</span></label>
@@ -1361,7 +1421,7 @@
         return `<label class="check-chip ${n ? "" : "is-disabled"}">
           <input class="sr-only" type="checkbox" name="setup-level" value="${key}" data-setup ${n ? "checked" : "disabled"}>
           <span class="inline-block h-2 w-2 rounded-full ${d.dot}" aria-hidden="true"></span>
-          <span>${d.label}</span><span class="text-xs font-semibold text-slate-400">${n}</span>
+          <span>${d.label}</span><span class="text-xs font-semibold text-slate-500">${n}</span>
         </label>`;
       })
       .join("");
@@ -1765,7 +1825,7 @@
     const blank = list.filter((q) => !isAnswered(q, ctx.answers[q.id])).length;
     const unchecked = list.filter((q) => isAnswered(q, ctx.answers[q.id]) && !ctx.checked[q.id]).length;
     const flagged = list.filter((q) => ctx.flagged[q.id]).length;
-    const row = (n, label, tone) => `<li class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span class="text-slate-600">${label}</span><strong class="${n ? tone : "text-slate-400"}">${n}</strong></li>`;
+    const row = (n, label, tone) => `<li class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span class="text-slate-600">${label}</span><strong class="${n ? tone : "text-slate-500"}">${n}</strong></li>`;
     openModal(
       `<div class="p-6 sm:p-7">
         ${modalHeader("Kết thúc luyện tập?")}
@@ -1832,12 +1892,12 @@
         (examFilter.subject === "all" || e.subject === examFilter.subject)
     );
 
-    const resume =
-      session && examById.get(session.examId)
-        ? `<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
-            <p class="text-sm text-indigo-900"><i class="fa-solid fa-hourglass-half mr-1.5" aria-hidden="true"></i>Bạn đang làm dở <strong>${esc(examById.get(session.examId).title)}</strong>.</p>
-            <a href="#/take" class="btn btn-primary btn-sm">Tiếp tục làm bài</a></div>`
-        : "";
+    const open = examInProgress();
+    const resume = open
+      ? `<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-indigo-50 p-4" id="exam-resume">
+          <p class="text-sm text-indigo-900"><i class="fa-solid fa-hourglass-half mr-1.5" aria-hidden="true"></i>${open.minutes ? "Bạn đang làm dở" : "Đã hết giờ:"} <strong>${esc(open.title)}</strong>. Đã làm ${open.done}/${open.total} câu${open.minutes ? `, còn khoảng ${open.minutes} phút. Đồng hồ vẫn chạy.` : ", chưa nộp."}</p>
+          <div class="flex flex-wrap gap-2">${open.minutes ? "" : '<button type="button" class="btn btn-ghost btn-sm" data-action="exit-exam">Bỏ bài này</button>'}<a href="#/take" class="btn btn-primary btn-sm">${open.minutes ? "Tiếp tục làm bài" : "Nộp phần đã làm"}</a></div></div>`
+      : "";
 
     const cards = exams.length
       ? exams
@@ -1882,6 +1942,7 @@
     const exam = examById.get(examId);
     if (!exam) return;
     const presets = [...new Set([45, 50, 90, exam.defaultTimeMinutes])].sort((a, b) => a - b);
+    const open = examInProgress();
     openModal(
       `<div class="p-6 sm:p-7">
         ${modalHeader("Cài đặt bài thi", esc(exam.title))}
@@ -1895,9 +1956,10 @@
             .map((m) => `<button type="button" class="chip" data-action="pick-time" data-min="${m}" aria-pressed="${m === exam.defaultTimeMinutes}">${m} phút</button>`)
             .join("")}</div>
           <label for="custom-min" class="mt-4 block text-sm font-semibold text-slate-700">Hoặc nhập số phút tùy chỉnh (1 – 300)</label>
-          <div class="relative mt-1.5"><input id="custom-min" type="number" inputmode="numeric" min="1" max="300" value="${exam.defaultTimeMinutes}" class="field pr-16" autofocus><span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">phút</span></div>
+          <div class="relative mt-1.5"><input id="custom-min" type="number" inputmode="numeric" min="1" max="300" value="${exam.defaultTimeMinutes}" class="field pr-16" autofocus><span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500">phút</span></div>
         </fieldset>
-        <p class="mt-4 text-xs leading-relaxed text-slate-500"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>Khi hết giờ, bài làm sẽ được nộp tự động. Có thể nộp sớm bất cứ lúc nào.</p>
+        <p class="mt-4 text-xs leading-relaxed text-slate-500"><i class="fa-solid fa-circle-info mr-1" aria-hidden="true"></i>Khi hết giờ, bài làm sẽ được nộp tự động. Có thể nộp sớm bất cứ lúc nào. Lỡ đóng tab thì mở lại để làm tiếp, nhưng đồng hồ vẫn chạy.</p>
+        ${open ? `<p class="mt-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900" id="exam-replace">Bạn còn bài <strong>${esc(open.title)}</strong> chưa nộp. Bắt đầu đề này thì bài đó bị bỏ.</p>` : ""}
         <div class="mt-6 flex justify-end gap-2.5">
           <button type="button" class="btn btn-ghost" data-action="close-modal">Hủy</button>
           <button type="button" class="btn btn-primary" data-action="start-exam" data-exam="${examId}"><i class="fa-solid fa-play" aria-hidden="true"></i>Bắt đầu làm bài</button>
@@ -1934,14 +1996,17 @@
   const EXAM_LEGEND = `<p class="fx-legend">${[["", "Chưa làm"], ["done-solid", "Đã làm"], ["cur", "Đang ở"], ["flag", "Đánh dấu"]].map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join("")}</p>`;
 
   function renderTake() {
-    const exam = session && examById.get(session.examId);
+    const open = currentExam();
+    const exam = open && examById.get(open.examId);
     if (!exam) {
-      clearSession();
-      location.hash = "#/exams";
+      location.hash = "#/exams"; // không xóa bản lưu: đề tự tạo của tài khoản chỉ có sau khi Firebase xác định người dùng
       return;
     }
-    const list = orderQuestions(exam.questions);
+    session = open;
+    session.answers = plainObj(session.answers);
     session.flagged = plainObj(session.flagged);
+    saveSession(); // từ đây tab này giữ bài
+    const list = orderQuestions(exam.questions);
     ctx = { mode: "exam", answers: session.answers, checked: {}, flagged: session.flagged, list };
     trackExam(exam, list);
     const user = Auth.user;
@@ -1965,7 +2030,7 @@
         <button type="button" data-action="exit-exam" class="flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Thoát khỏi bài thi"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div class="min-w-0">
           <p class="ex-w truncate text-sm font-extrabold text-slate-900 sm:text-base">${esc(exam.title)}</p>
-          <p class="whitespace-nowrap text-xs text-slate-500"><span class="ex-w">Đã làm </span><strong id="progress-text" class="text-slate-700">0/${list.length}</strong> câu</p>
+          <p class="whitespace-nowrap text-xs text-slate-500"><span class="ex-w">Đã làm </span><strong id="progress-text" class="text-slate-700">0/${list.length}</strong><span class="ex-w"> câu</span></p>
         </div>
         <div class="ml-auto flex items-center gap-2 sm:gap-3">
           <div id="timer-pill" class="timer-pill" role="timer" aria-label="Thời gian còn lại"><i class="fa-regular fa-clock" aria-hidden="true"></i><span id="timer" class="timer text-lg">--:--</span></div>
@@ -2113,6 +2178,44 @@
     card.scrollIntoView({ behavior: window.LabPrefs?.reducedMotion?.() ? "auto" : "smooth", block: "start" });
   }
 
+  /* Bài được mở ở tab khác, hoặc đã nộp/hủy ở đó: tab này dừng lại để không ghi đè và không nộp hai lần. */
+  function checkExamTab(e) {
+    if (!session || (e.key && e.key !== examKey(session))) return;
+    const saved = readJson("localStorage", examKey(session));
+    if (saved && saved.startedAt !== session.startedAt) session.saved = false; // tab khác bắt đầu đề khác: tab này vẫn làm tiếp bài của mình
+    if (saved ? saved.startedAt !== session.startedAt || saved.tab === TAB_ID : !session.saved) return;
+    const inRoom = ctx.mode === "exam";
+    examHolder.track = null;
+    releaseSession();
+    if (!inRoom) return void (document.body.dataset.view === "exams" && route());
+    stopTimer();
+    closeModal();
+    if (!saved) {
+      toast("Bài thi này đã được nộp hoặc hủy ở tab khác.", "info");
+      location.hash = "#/exams";
+      return;
+    }
+    ctx = { mode: "none", answers: {}, checked: {}, list: [] };
+    document.body.dataset.view = "missing"; // phòng thi ẩn menu; trang báo này thì cần menu
+    view.innerHTML = `<section class="mx-auto max-w-xl px-4 pt-24 text-center">
+      <h1 class="text-2xl font-extrabold text-slate-900" style="outline:none" tabindex="-1">Bài thi đang mở ở tab khác</h1>
+      <p class="mt-2 text-slate-600">Các câu bạn đã làm có đủ ở tab đó. Nếu làm tiếp ở đây, tab kia sẽ dừng lại.</p>
+      <button type="button" class="btn btn-primary mt-6" data-action="take-here">Làm tiếp ở tab này</button></section>`;
+    $("h1", view).focus();
+  }
+  window.addEventListener("storage", checkExamTab);
+  window.addEventListener("pageshow", (e) => e.persisted && checkExamTab({})); // bấm Quay lại: trang ngủ đông không nhận được sự kiện storage
+
+  /** Đăng nhập khi đang có bài của khách: bài chuyển sang tài khoản. Đăng xuất hoặc đổi tài khoản: bài ở lại với tài khoản cũ, trừ khi đang ngồi trong phòng thi. */
+  function syncExamOwner() {
+    if (!session || !session.owner || session.owner === myUid()) return;
+    if (session.owner !== "guest") return void (ctx.mode !== "exam" && releaseSession());
+    const moved = session;
+    clearSession();
+    session = Object.assign(moved, { owner: myUid() });
+    saveSession();
+  }
+
   function startTimer() {
     stopTimer();
     let warned5 = false;
@@ -2196,11 +2299,14 @@
   }
 
   function confirmExit() {
+    const inRoom = ctx.mode === "exam";
     openModal(
       `<div class="p-6 sm:p-7">
-        ${modalHeader("Thoát khỏi bài thi?")}
-        <p class="mt-3 text-slate-600">Bài làm hiện tại sẽ bị hủy và <strong>không được lưu</strong>. Bạn có thể nộp bài để xem kết quả.</p>
-        <div class="mt-6 flex justify-end gap-2.5"><button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Ở lại</button><button type="button" class="btn btn-danger" data-action="discard-exam">Hủy bài làm</button></div>
+        ${modalHeader(inRoom ? "Rời phòng thi?" : "Bỏ bài thi này?")}
+        <p class="mt-3 text-slate-600">${inRoom ? "Bài làm được giữ trên máy này và đồng hồ vẫn chạy. Bạn làm tiếp từ trang Đề thi." : "Các câu đã trả lời sẽ mất và không có kết quả trong lịch sử."}</p>
+        <div class="mt-6 flex flex-wrap justify-end gap-2.5">${inRoom
+          ? '<button type="button" class="btn btn-ghost mr-auto text-rose-700" data-action="discard-exam">Hủy bài làm</button><button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Ở lại</button><button type="button" class="btn btn-primary" data-action="leave-exam">Rời đi</button>'
+          : '<button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Giữ lại</button><button type="button" class="btn btn-danger" data-action="discard-exam">Bỏ bài</button>'}</div>
       </div>`
     );
   }
@@ -2485,7 +2591,7 @@
   function ratingHtml(m, i) {
     const btn = (rating, icon, label) =>
       `<button type="button" data-action="ai-rate" data-i="${i}" data-rating="${rating}" aria-pressed="${m.rating === rating}" aria-label="${label}" title="${label}" class="flex h-7 w-7 items-center justify-center rounded-md transition ${m.rating === rating ? "bg-indigo-100 text-indigo-700" : "text-slate-400 hover:bg-slate-100 hover:text-slate-600"}"><i class="fa-${m.rating === rating ? "solid" : "regular"} ${icon}" aria-hidden="true"></i></button>`;
-    return `<div class="-mt-1.5 flex items-center gap-1 pl-1 text-xs text-slate-400"><span class="mr-1">${m.rating ? "Cảm ơn phản hồi của bạn" : "Câu trả lời có hữu ích không?"}</span>${btn(1, "fa-thumbs-up", "Hữu ích")}${btn(-1, "fa-thumbs-down", "Chưa hữu ích")}</div>`;
+    return `<div class="-mt-1.5 flex items-center gap-1 pl-1 text-xs text-slate-500"><span class="mr-1">${m.rating ? "Cảm ơn phản hồi của bạn" : "Câu trả lời có hữu ích không?"}</span>${btn(1, "fa-thumbs-up", "Hữu ích")}${btn(-1, "fa-thumbs-down", "Chưa hữu ích")}</div>`;
   }
 
   function rateAiAnswer(index, rating) {
@@ -2597,8 +2703,7 @@
   };
   const hasStudyTrace = () => {
     try {
-      const uid = Auth.user ? Auth.user.uid : "guest";
-      return !!(Store.list().length || practiceInProgress() || JSON.parse(localStorage.getItem(`labluyen_game_${uid}`) || "{}").xp > 0);
+      return !!(Store.list().length || practiceInProgress() || examInProgress() || readJson("localStorage", `labluyen_game_${myUid()}`)?.xp > 0);
     } catch {
       return false;
     }
@@ -2976,10 +3081,13 @@
       case "discard-exam":
         Track.end(examHolder, "abandon");
         examHolder.track = null;
-        clearSession();
+        clearSession(currentExam());
         closeModal();
-        location.hash = "#/exams";
+        if (location.hash === "#/exams") route();
+        else location.hash = "#/exams";
         break;
+      case "leave-exam": closeModal(); location.hash = "#/exams"; break;
+      case "take-here": route(); break;
       case "filter-review": paintReview(el.dataset.filter); break;
       case "clear-history":
         openModal(`<div class="p-6 sm:p-7">${modalHeader("Xóa toàn bộ lịch sử?")}<p class="mt-3 text-slate-600">Hành động này không thể hoàn tác. Thao tác sẽ xóa lịch sử làm bài trên thiết bị này; nếu bạn đang đăng nhập, bản đồng bộ trên đám mây (Firestore) của tài khoản cũng sẽ bị xóa.</p>
@@ -3004,7 +3112,7 @@
   window.addEventListener("pagehide", savePractice);
 
   window.LabApp = {
-    $, $$, view, esc, pageHead, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion,
+    $, $$, view, esc, pageHead, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion, examInProgress,
     subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
     practiceInProgress, practiceTodo, practiceGo, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };
@@ -3014,13 +3122,17 @@
    * Boot
    * ===================================================================== */
   renderAuthArea();
+  let seenUid = "guest";
   Auth.onChange(() => {
+    syncExamOwner();
+    const switched = seenUid !== myUid();
+    seenUid = myUid();
     registerCustomExams();
     renderAuthArea();
     const name = (location.hash || "#/").replace(/^#\/?/, "").split("/")[0];
     // Vừa tải lại trang: Firebase xác định tài khoản SAU lần vẽ đầu → vẽ lại để lấy đúng bài đang dở của tài khoản (chỉ khi chưa làm câu nào).
     const untouched = name === "practice" && (ctx.mode !== "practice" || !Object.keys(ctx.answers).length);
-    if (["history", "exams", "review", "privacy"].includes(name) || untouched) route();
+    if (["history", "exams", "review", "privacy"].includes(name) || untouched || (!name && switched)) route();
   });
   Auth.init();
   registerCustomExams();

@@ -21,7 +21,7 @@
     { id: "consent", label: "Lựa chọn gửi thống kê", test: /^labluyen_analytics_/, note: "Chỉ có khi bạn đã bật gửi thống kê học tập; lưu riêng cho từng tài khoản trên trình duyệt này." },
     { id: "anon", label: "Mã khách ẩn danh", test: /^labluyen_anon_id$/, note: "Chuỗi ngẫu nhiên (anon_…) dùng làm user_id khi bạn chưa đăng nhập; được gửi cùng thống kê học tập (xem bên dưới)." },
     { id: "practice", label: "Bài luyện tập đang làm dở", test: /^labluyen_practice_/, note: "Câu trả lời và thời gian của bài gần nhất chưa kết thúc, để tải lại trang không mất bài. Xóa khi bạn kết thúc bài hoặc sau 7 ngày; không gửi lên máy chủ." },
-    { id: "session", label: "Phiên tạm (đóng tab là mất)", test: /^labluyen_session$/, note: "Trạng thái phiên hiện tại." },
+    { id: "session", label: "Bài thi chưa nộp", test: /^labluyen_(session$|exam_)/, note: "Câu trả lời, câu đánh dấu và giờ kết thúc của bài thi đang làm, để đóng tab vẫn làm tiếp được. Xóa khi bạn nộp hoặc hủy bài; bản quá 7 ngày bị bỏ ở lần mở sau. Không gửi lên máy chủ." },
   ];
 
   const fmtKb = (n) => (n < 1024 ? `${n} ký tự` : `${(n / 1024).toFixed(1)} nghìn ký tự`);

@@ -86,3 +86,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. Đánh dấu câu 2 và câu 8 → danh sách câu có chấm cam → tải lại trang → chấm còn nguyên.
 3. Bấm **Nộp bài** → hộp thoại liệt kê câu chưa trả lời và câu đã đánh dấu → bấm số 8 → về đúng câu 8, chưa nộp.
 4. Máy tính, cửa sổ rộng từ 1200 px: mở đề Tiếng Anh có bài đọc → kéo vạch giữa → tải lại → tỉ lệ còn nguyên. Bấm đúp vào vạch → về mặc định.
+
+## P13 — Giữ bài thi chưa nộp
+1. Mở một đề, trả lời 2 câu, đánh dấu 1 câu → đóng hẳn tab → mở lại ứng dụng → trang Hôm nay có **Tiếp tục làm bài** → câu trả lời, dấu và đồng hồ còn đúng.
+2. Đang làm bài, mở thêm một tab và bấm **Tiếp tục làm bài** → tab cũ báo "Bài thi đang mở ở tab khác".
+3. Đặt 1 phút, trả lời 1 câu, đóng tab, đợi hết giờ rồi mở lại → trang Đề thi cho **Nộp phần đã làm** hoặc **Bỏ bài này**.
+4. Đăng nhập bằng tài khoản thật, làm dở một đề, đóng tab rồi mở lại → bài vẫn còn; đăng xuất → bài không hiện nữa.

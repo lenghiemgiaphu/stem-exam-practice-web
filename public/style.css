@@ -286,7 +286,7 @@ html.dark .q-flag[aria-pressed="true"] { background: color-mix(in srgb, var(--co
 .dd-slot.is-over { border-color: var(--color-indigo-600); background: var(--color-indigo-100); transform: scale(1.01); }
 .dd-row.is-correct .dd-slot { border-style: solid; border-color: var(--color-emerald-300); background: var(--color-emerald-100); }
 .dd-row.is-wrong .dd-slot { border-style: solid; border-color: var(--color-rose-300); background: var(--color-rose-100); }
-.dd-placeholder { font-size: var(--fs-3); color: var(--color-slate-400); font-weight: 500; }
+.dd-placeholder { font-size: var(--fs-3); color: var(--muted); font-weight: 500; }
 .dd-chip {
   display: inline-flex; align-items: center; gap: .5rem; max-width: 100%; border-radius: var(--r-md); border: 1.5px solid var(--color-slate-300);
   background: #fff; padding: .45rem .75rem; font-size: var(--fs-3); font-weight: 600; color: var(--color-slate-800); line-height: 1.35;

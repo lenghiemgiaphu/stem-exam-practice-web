@@ -19,7 +19,7 @@
   };
   const hasTrace = () => {
     try {
-      if (App.Store.list().length || (App.practiceInProgress && App.practiceInProgress())) return true;
+      if (App.Store.list().length || (App.practiceInProgress && App.practiceInProgress()) || (App.examInProgress && App.examInProgress())) return true;
       return Number((P.read(P.KEYS.game(), {}) || {}).xp) > 0;
     } catch {
       return false;
@@ -32,18 +32,6 @@
   const withTimeout = (promise, ms) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(null), ms))]);
 
   /* ---------- Dữ liệu cho các thẻ ---------- */
-  function resumeInfo() {
-    try {
-      const s = JSON.parse(sessionStorage.getItem("labluyen_session") || "null");
-      if (!s || !s.examId || !(Number(s.endsAt) > Date.now())) return null;
-      const exam = App.examById && App.examById.get(s.examId);
-      if (!exam) return null;
-      return { title: exam.title, minutes: Math.max(1, Math.ceil((s.endsAt - Date.now()) / 60000)) };
-    } catch {
-      return null;
-    }
-  }
-
   function nextTopic(profile) {
     const stats = Object.values(P.topicStats()).filter((t) => t.n >= 3);
     stats.sort((a, b) => a.accuracy - b.accuracy || b.n - a.n);
@@ -93,7 +81,7 @@
     const name = firstName();
     const streak = snap ? snap.streak : 0;
     const kept = snap ? snap.doneToday : false;
-    const resume = resumeInfo();
+    const exam = App.examInProgress ? App.examInProgress() : null;
     const practice = App.practiceInProgress ? App.practiceInProgress() : null;
     const days = examCountdown(profile);
 
@@ -114,7 +102,7 @@
 
       <h2 class="p7-sr">Việc nên làm</h2>
       <ul class="p7-tasks">
-        ${resume ? taskHtml("p7-exam", "Đề đang làm", esc(resume.title), `Còn khoảng ${resume.minutes} phút`, "#/take", "Tiếp tục làm bài") : ""}
+        ${exam ? taskHtml("p7-exam", "Đề đang làm", esc(exam.title), `Đã làm ${exam.done}/${exam.total} câu, ${exam.minutes ? `còn khoảng ${exam.minutes} phút` : "đã hết giờ"}`, "#/take", exam.minutes ? "Tiếp tục làm bài" : "Nộp phần đã làm") : ""}
         ${practice ? taskHtml("p7-resume", "Bài đang làm dở", esc(practice.title), `Đã kiểm tra ${practice.done}/${practice.total} câu`, practice.href, "Tiếp tục luyện tập") : ""}
         <li class="p7-task" id="p7-due">${skeleton("Đang tính số câu cần ôn…")}</li>
         <li class="p7-task" id="p7-cards" hidden></li>

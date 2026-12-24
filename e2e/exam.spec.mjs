@@ -48,6 +48,24 @@ for (const width of [360, 768, 1280]) {
   }
 }
 
+for (const theme of ['light', 'dark']) {
+  test(`đề Toán đủ bốn dạng câu · ${theme}: không vi phạm axe`, async ({ page }) => {
+    await startExam(page, MATH, { theme })
+    expect(await axe(page)).toEqual([])
+  })
+}
+
+test('đề 90 phút ở 360px: đồng hồ có cả giờ vẫn không đè lên số câu đã làm', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await startExam(page, MATH)
+  await expect(page.locator('#timer')).toHaveText(/^1:\d\d:\d\d$/)
+  await expect(page.locator('[data-fx="pop"]').first()).toBeVisible()
+  const progress = await page.locator('#progress-text').boundingBox()
+  const tool = await page.locator('[data-fx="pop"]').first().boundingBox()
+  expect(progress.x + progress.width).toBeLessThanOrEqual(tool.x)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+
 test('đánh dấu câu: hiện ở bảng số câu, còn nguyên sau khi tải lại, hộp nộp bài dẫn về đúng câu', async ({ page, errors }) => {
   await page.setViewportSize({ width: 360, height: 780 })
   await startExam(page, MATH)
@@ -147,4 +165,191 @@ test('luyện tập câu có đoạn văn trên màn hình rộng: đoạn văn 
   await expect(page.locator('#practice-stage .opt').last()).toBeInViewport()
   expect(await axe(page)).toEqual([])
   expect(errors).toEqual([])
+})
+
+/* ---------- Bài thi chưa nộp: đóng tab, hết giờ, hai tab ---------- */
+const SLOT = 'labluyen_exam_guest'
+const slot = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) || 'null'), SLOT)
+const card = (page, n) => page.locator('#exam-questions .question-card').nth(n - 1)
+const pick = (page, n) => card(page, n).locator('.opt').first().click()
+const attempts = (page) => page.evaluate(() => window.LabApp.Store.list().length)
+/** Dời giờ kết thúc của bản lưu về quá khứ, như thể người học quay lại muộn. */
+const expire = (page) => page.evaluate((k) => {
+  const s = JSON.parse(localStorage.getItem(k))
+  s.startedAt -= s.durationSec * 1000 + 60000
+  s.endsAt = Date.now() - 60000
+  localStorage.setItem(k, JSON.stringify(s))
+}, SLOT)
+async function closeAndReopen(page, context, hash = '#/') {
+  await page.close()
+  const again = await context.newPage()
+  await openApp(again, hash)
+  await settle(again)
+  return again
+}
+
+test('đóng tab giữa bài thi: mở lại còn nguyên câu trả lời, câu đánh dấu và giờ kết thúc', async ({ page, context }) => {
+  await startExam(page, MATH)
+  await pick(page, 1)
+  await pick(page, 2)
+  await page.getByRole('button', { name: 'Đánh dấu câu 4 để xem lại' }).click()
+  const { endsAt } = await slot(page)
+
+  const again = await closeAndReopen(page, context)
+  const task = again.locator('#p7-exam')
+  await expect(task).toContainText('Đã làm 2/23 câu, còn khoảng', { timeout: 10000 })
+  await task.getByRole('link', { name: 'Tiếp tục làm bài' }).click()
+  await expect(again.locator('#progress-text')).toHaveText('2/23')
+  await expect(card(again, 1).locator('input').first()).toBeChecked()
+  await expect(again.getByRole('button', { name: 'Đánh dấu câu 4 để xem lại' })).toHaveAttribute('aria-pressed', 'true')
+  expect((await slot(again)).endsAt).toBe(endsAt) // đồng hồ không dừng và không chạy lại từ đầu
+
+  await again.locator('.exam-header [data-action="submit-exam"]').click()
+  await again.locator('[data-action="confirm-submit"]').click()
+  await again.waitForFunction(() => location.hash.startsWith('#/result/'))
+  expect(await slot(again)).toBeNull()
+  expect(await attempts(again)).toBe(1)
+})
+
+test('quay lại sau khi hết giờ: nộp được phần đã làm, hoặc bỏ bài sau khi xác nhận', async ({ page, context }) => {
+  await startExam(page, MATH)
+  await pick(page, 1)
+  await expire(page)
+  const again = await closeAndReopen(page, context, '#/exams')
+  const banner = again.locator('#exam-resume')
+  await expect(banner).toContainText('Đã làm 1/23 câu, chưa nộp')
+  await banner.getByRole('button', { name: 'Bỏ bài này' }).click()
+  await expect(again.getByRole('heading', { name: 'Bỏ bài thi này?' })).toBeVisible()
+  expect(await axe(again)).toEqual([])
+  await again.getByRole('button', { name: 'Giữ lại' }).click()
+  await banner.getByRole('link', { name: 'Nộp phần đã làm' }).click()
+  await again.waitForFunction(() => location.hash.startsWith('#/result/'))
+  expect(await attempts(again)).toBe(1)
+  expect(await slot(again)).toBeNull()
+
+  await startExam(again, MATH)
+  await pick(again, 1)
+  await expire(again)
+  const third = await closeAndReopen(again, context, '#/exams')
+  await third.getByRole('button', { name: 'Bỏ bài này' }).click()
+  await third.getByRole('button', { name: 'Bỏ bài', exact: true }).click()
+  await expect(third.locator('#exam-resume')).toHaveCount(0)
+  expect(await slot(third)).toBeNull()
+  expect(await attempts(third)).toBe(1)
+})
+
+test('hết giờ mà chưa trả lời câu nào: bản lưu tự bỏ, không nhắc', async ({ page, context }) => {
+  await startExam(page, MATH)
+  await expire(page)
+  const again = await closeAndReopen(page, context, '#/exams')
+  await expect(again.locator('#exam-resume')).toHaveCount(0)
+  expect(await slot(again)).toBeNull()
+})
+
+test('mở cùng một bài ở hai tab: chỉ một tab được làm tiếp, không nộp hai lần', async ({ page, context, errors }) => {
+  await startExam(page, MATH)
+  await pick(page, 1)
+  const other = await context.newPage()
+  await openApp(other, '#/take')
+  await expect(other.locator('#progress-text')).toHaveText('1/23')
+  await expect(page.getByRole('heading', { name: 'Bài thi đang mở ở tab khác' })).toBeFocused()
+  await expect(page.locator('#site-header')).toBeVisible()
+  expect(await axe(page)).toEqual([])
+
+  await pick(other, 2)
+  await page.getByRole('button', { name: 'Làm tiếp ở tab này' }).click()
+  await expect(page.locator('#progress-text')).toHaveText('2/23')
+  await expect(other.getByRole('heading', { name: 'Bài thi đang mở ở tab khác' })).toBeVisible()
+
+  await page.locator('.exam-header [data-action="submit-exam"]').click()
+  await page.locator('[data-action="confirm-submit"]').click()
+  await page.waitForFunction(() => location.hash.startsWith('#/result/'))
+  await other.getByRole('button', { name: 'Làm tiếp ở tab này' }).click()
+  await other.waitForFunction(() => location.hash === '#/exams')
+  await expect(other.locator('#exam-resume')).toHaveCount(0)
+  expect(await attempts(other)).toBe(1)
+  expect(errors).toEqual([])
+})
+
+test('nộp bài ở tab khác trong lúc tab này đang ở phòng thi: tab này về trang Đề thi', async ({ page, context }) => {
+  await startExam(page, MATH)
+  await pick(page, 1)
+  const other = await context.newPage()
+  await openApp(other, '#/exams')
+  await other.evaluate((k) => localStorage.removeItem(k), SLOT)
+  await page.waitForFunction(() => location.hash === '#/exams')
+  await expect(page.locator('#toast-root')).toContainText('nộp hoặc hủy ở tab khác')
+  await expect(page.locator('#exam-resume')).toHaveCount(0)
+  await page.reload()
+  await settle(page)
+  await expect(page.locator('#exam-resume')).toHaveCount(0)
+})
+
+test('rời phòng thi giữ bài, hủy bài thì xóa; bắt đầu đề khác có cảnh báo', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 })
+  await startExam(page, MATH)
+  await pick(page, 1)
+  await page.locator('[data-action="exit-exam"]').click()
+  expect(await axe(page)).toEqual([])
+  await page.getByRole('button', { name: 'Rời đi' }).click()
+  await expect(page.locator('#exam-resume')).toContainText('Đã làm 1/23 câu')
+  await page.locator(`[data-action="open-exam-settings"][data-exam="${ENGLISH}"]`).first().click()
+  await expect(page.locator('#exam-replace')).toContainText('chưa nộp')
+  expect(await axe(page)).toEqual([])
+  await page.keyboard.press('Escape')
+
+  await page.locator('#exam-resume a').click()
+  await expect(page.locator('#progress-text')).toHaveText('1/23')
+  await page.locator('[data-action="exit-exam"]').click()
+  await page.getByRole('button', { name: 'Hủy bài làm' }).click()
+  await page.waitForFunction(() => location.hash === '#/exams')
+  await expect(page.locator('#exam-resume')).toHaveCount(0)
+  expect(await slot(page)).toBeNull()
+})
+
+test('bộ nhớ trên máy bị chặn: vẫn làm và nộp bài được, tải lại trong cùng tab không mất', async ({ page, errors }) => {
+  await page.addInitScript(() => {
+    const set = Storage.prototype.setItem
+    Storage.prototype.setItem = function (k, v) {
+      if (k.startsWith('labluyen_exam_')) throw new DOMException('đầy', 'QuotaExceededError')
+      return set.call(this, k, v)
+    }
+  })
+  await startExam(page, MATH)
+  await pick(page, 1)
+  await page.reload()
+  await expect(page.locator('#progress-text')).toHaveText('1/23')
+  await page.locator('.exam-header [data-action="submit-exam"]').click()
+  await page.locator('[data-action="confirm-submit"]').click()
+  await page.waitForFunction(() => location.hash.startsWith('#/result/'))
+  expect(errors).toEqual([])
+})
+
+test('đăng nhập giữa bài: bài của khách chuyển sang tài khoản; đăng xuất thì ở lại với tài khoản', async ({ page }) => {
+  // Giả lập Auth ngay trong trang (không gọi Firebase): đổi Auth.user rồi phát sự kiện như auth.js.
+  await page.addInitScript(() => {
+    let real
+    const fns = []
+    window.__signIn = (uid) => { window.__uid = uid; fns.forEach((f) => f()) }
+    window.__hookAuth = (A) => { real = A; const on = A.onChange; A.onChange = (f) => { fns.push(f); on(f) }; Object.defineProperty(A, 'user', { get: () => (window.__uid ? { uid: window.__uid, name: 'Bạn thử' } : null) }); return real }
+  })
+  await page.route('**/auth.js*', async (r) => {
+    const res = await r.fetch()
+    await r.fulfill({ response: res, body: `${await res.text()}\n;window.__hookAuth(Auth);` })
+  })
+  await startExam(page, MATH)
+  await pick(page, 1)
+  await page.evaluate(() => window.__signIn('u1'))
+  const keys = () => page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('labluyen_exam_')))
+  expect(await keys()).toEqual(['labluyen_exam_u1'])
+  await expect(page.locator('#progress-text')).toHaveText('1/23') // không bị đá khỏi phòng thi
+
+  await page.locator('[data-action="exit-exam"]').click()
+  await page.getByRole('button', { name: 'Rời đi' }).click()
+  await expect(page.locator('#exam-resume')).toBeVisible()
+  await page.evaluate(() => window.__signIn(''))
+  await expect(page.locator('#exam-resume')).toHaveCount(0) // khách dùng chung máy không thấy bài của tài khoản
+  expect(await keys()).toEqual(['labluyen_exam_u1'])
+  await page.evaluate(() => window.__signIn('u1'))
+  await expect(page.locator('#exam-resume')).toContainText('Đã làm 1/23 câu')
 })

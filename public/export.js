@@ -357,7 +357,7 @@
         <div class="mt-5 grid gap-3.5">
           <div><label for="ex-title" class="mb-1.5 block text-sm font-semibold text-slate-700">Tên đề thi</label>
             <input id="ex-title" class="field" value="${esc(title)}" autocomplete="off"></div>
-          <div><label for="ex-school" class="mb-1.5 block text-sm font-semibold text-slate-700">Trường / đơn vị <span class="font-normal text-slate-400">(tùy chọn)</span></label>
+          <div><label for="ex-school" class="mb-1.5 block text-sm font-semibold text-slate-700">Trường / đơn vị <span class="font-normal text-slate-500">(tùy chọn)</span></label>
             <input id="ex-school" class="field" value="${esc(school)}" placeholder="VD: Trường THPT Nguyễn Huệ" autocomplete="off"></div>
           <div class="grid grid-cols-2 gap-3">
             <div><label for="ex-minutes" class="mb-1.5 block text-sm font-semibold text-slate-700">Thời gian (phút)</label>
