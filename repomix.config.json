@@ -1,0 +1,32 @@
+﻿{
+  "output": {
+    "filePath": "repomix-docs.xml",
+    "style": "xml",
+    "removeComments": false,
+    "removeEmptyLines": true,
+    "showLineNumbers": false
+  },
+  "include": [
+    "**/README.md",
+    "**/CAP-NHAT-P4-P6.md",
+    "**/CHANGELOG-P7.md",
+    "**/CHANGELOG-P8.md",
+    "**/CONTENT-GUIDE.md",
+    "**/COVERAGE.md",
+    "**/CSP.md",
+    "**/DEPLOY.md",
+    "**/HUONG-PHAT-TRIEN-HO-SO-DU-HOC.md",
+    "**/KIEM-TRA-TAY.md",
+    "**/PERF-BASELINE.md",
+    "**/QA-THIET-BI-THAT.md",
+    "**/SETUP_DOT2.md",
+    "**/SUPABASE_SETUP.md"
+  ],
+  "ignore": {
+    "useGitignore": true,
+    "useDefaultPatterns": true
+  },
+  "security": {
+    "enableSecurityCheck": true
+  }
+}
