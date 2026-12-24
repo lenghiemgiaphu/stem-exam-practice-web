@@ -24,6 +24,18 @@ for (const vp of VIEWPORTS) {
   }
 }
 
+// Phông dự phòng khác nhau giữa các máy. Giãn chữ để mô phỏng phông rộng, không phụ thuộc phông đã cài.
+for (const width of [360, 390]) {
+  test(`thẻ ghi nhớ ở ${width}px: chữ rộng hơn bình thường vẫn không tràn ngang`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openApp(page, '#/flashcards')
+    await settle(page)
+    await page.addStyleTag({ content: '#view .p7-cards-page * { letter-spacing: .08em !important; }' })
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+    expect(overflow, `tràn ngang ${overflow}px`).toBeLessThanOrEqual(1)
+  })
+}
+
 test('có dữ liệu lịch sử: các trang phụ thuộc dữ liệu vẫn dựng được ở 390px', async ({ page, errors }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openApp(page, '#/')

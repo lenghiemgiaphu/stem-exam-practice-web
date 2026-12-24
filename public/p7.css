@@ -231,6 +231,8 @@ html.dark { --p7-muted: var(--muted); }
 /* ---------- Thẻ ghi nhớ ---------- */
 .p7-gap-top { margin-top: 1.25rem; }
 .p7-addrow { display: flex; gap: .5rem; margin-bottom: .6rem; flex-wrap: wrap; } .p7-addrow select { flex: 1; min-width: 10rem; min-height: 44px; }
+/* Nhãn nút dài: cho xuống dòng thay vì đẩy trang tràn ngang khi phông dự phòng rộng hơn. */
+.p7-addrow .btn { max-width: 100%; white-space: normal; }
 .p7-ownform { display: grid; gap: .5rem; }
 .p7-cardlist { list-style: none; margin: .6rem 0 0; padding: 0; display: grid; gap: .5rem; }
 .p7-cardlist li { display: flex; justify-content: space-between; gap: .6rem; align-items: flex-start; padding: .5rem; border: 1px solid var(--line); border-radius: 10px; } .p7-cardlist p { margin: .3rem 0 0; color: var(--ink); font-size: .88rem; }
