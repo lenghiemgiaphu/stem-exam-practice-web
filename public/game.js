@@ -62,8 +62,39 @@
       return blank();
     }
   }
+  /* Bộ đếm theo thiết bị: mỗi máy chỉ tăng ô của mình trong `by`, nên sync.js cộng được điểm của nhiều máy
+   * mà không mất và không đếm hai lần. Ô "_" là điểm có từ trước khi tách theo thiết bị. */
+  const COUNTERS = ["attempts", "exams", "questions", "correct", "perfect", "ai", "liveGames", "liveWins", "livePodium", "night", "early", "examsBuilt", "cardsReviewed"];
+  function deviceId() {
+    let id = localStorage.getItem("labluyen_device_id");
+    if (!/^d[a-z0-9]{8,24}$/.test(id || "")) {
+      id = `d${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+      localStorage.setItem("labluyen_device_id", id);
+    }
+    return id;
+  }
+  function tally(now, prev, oldBy, fields) {
+    const n = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
+    const by = {};
+    Object.keys(oldBy || {}).forEach((d) => (by[d] = { ...oldBy[d] }));
+    const add = (d, f, x) => { if (x > 0) (by[d] = by[d] || {})[f] = n(by[d][f]) + x; };
+    fields.forEach((f) => {
+      add("_", f, n(prev[f]) - Object.values(by).reduce((s, row) => s + n(row[f]), 0));
+      add(deviceId(), f, n(now[f]) - n(prev[f]));
+    });
+    return by;
+  }
+  function countByDevice(state) {
+    let raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY()) || "null"); } catch { /* bản lưu hỏng: coi như chưa có */ }
+    const prev = raw || {};
+    state.by = tally({ ...state.stats, xp: state.xp }, { ...prev.stats, xp: prev.xp }, prev.by, ["xp", ...COUNTERS]);
+    const pw = prev.weekly && prev.weekly.week === state.weekly.week ? prev.weekly : {};
+    state.weekly = { ...state.weekly, by: tally(state.weekly, pw, pw.by, ["xp", "questions", "correct"]) };
+  }
   const save = (state) => {
     try {
+      countByDevice(state);
       localStorage.setItem(KEY(), JSON.stringify(state));
     } catch {
       /* storage full: progress simply is not persisted */

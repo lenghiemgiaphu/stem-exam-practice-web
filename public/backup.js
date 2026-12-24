@@ -160,7 +160,7 @@
           const win = num(a.lastWrongAt) >= num(b.lastWrongAt) ? a : b;
           items[k] = { ...win, wrongCount: Math.max(num(a.wrongCount), num(b.wrongCount)), lastWrongAt: Math.max(num(a.lastWrongAt), num(b.lastWrongAt)), note: a.note || b.note || "" };
         });
-        return { v: 2, items, syncedAt: Math.max(num(local && local.syncedAt), num(inc && inc.syncedAt)) };
+        return { v: 2, items, syncedAt: Math.max(num(local && local.syncedAt), num(inc && inc.syncedAt)), done: [...new Set([...arr(local && local.done), ...arr(inc && inc.done)])].slice(0, 400) };
       }
       case "marks": {
         const L = isObj(local) && isObj(local.items) ? local.items : {};
@@ -194,11 +194,14 @@
     currentKeys().forEach((k) => { try { snap[k] = localStorage.getItem(k); } catch { snap[k] = null; } });
     return snap;
   };
+  // Thay cả bộ đếm XP thì máy này phải mang mã mới: ô đếm của một mã chỉ được phép tăng (xem `by` trong game.js).
+  const newDevice = (yes) => { if (yes) try { localStorage.removeItem("labluyen_device_id"); } catch { /* bỏ qua */ } };
   function apply(parsed, mode) {
     const uid = P.uid();
     undoSnap = snapshot();
     const wrote = [];
     let failed = false;
+    newDevice(mode === "replace");
     const put = (k, raw) => { try { localStorage.setItem(k, raw); wrote.push(k); } catch { failed = true; } };
     Object.keys(parsed.items).forEach((name) => {
       const key = `labluyen_${name}_${uid}`;
@@ -223,6 +226,7 @@
   }
   function undo() {
     if (!undoSnap) return false;
+    newDevice(true);
     Object.keys(undoSnap).forEach((k) => {
       try { if (undoSnap[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, undoSnap[k]); } catch { /* bỏ qua */ }
     });

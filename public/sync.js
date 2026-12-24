@@ -7,9 +7,12 @@
  *  - Xóa dùng tombstone (`deleted: true`, `json: ""`) và được ghi vào
  *    labluyen_sync_meta_<uid> NGAY LẬP TỨC, trước khi debounce, để mất mạng / đóng tab
  *    vẫn không mất lệnh xóa.
- *  - Khi kéo dữ liệu về, xung đột được GỘP theo đúng ngữ nghĩa mergeItem/mergeGame của
- *    backup.js (hợp lịch sử, XP/chuỗi lấy giá trị tốt hơn, hợp sổ tay/thẻ/đề…) thay vì
- *    ghi đè thô theo updatedAt.
+ *  - Đẩy = ĐỌC bản đám mây → GỘP → GHI trong một transaction, nên không bao giờ ghi đè mù
+ *    lên thay đổi của máy khác. `updatedAt` của mỗi tài liệu luôn tăng.
+ *  - Gộp ba bên: labluyen_sync_base_<uid> giữ mã băm của từng mục ở lần đồng bộ trước, nhờ đó
+ *    phân biệt được "máy này đã xóa/sửa mục" với "máy kia vừa thêm mục". Mất base thì chỉ hợp,
+ *    không xóa. Khi cả hai máy cùng sửa một mục, luật gộp giao hoán + kết hợp + lặp lại không đổi.
+ *  - XP và số đếm là bộ đếm theo thiết bị (`by`, do game.js ghi); tổng = cộng các thiết bị.
  *  - Khi đổi uid hoặc đăng xuất, timer debounce của uid cũ bị hủy ngay.
  *
  * Không chặn khởi động: SDK Firestore chỉ được nạp khi thực sự cần đồng bộ, và mọi lỗi
@@ -22,6 +25,7 @@
 
   const AUTH = typeof Auth !== "undefined" ? Auth : null;
   const META_PREFIX = "labluyen_sync_meta_";
+  const BASE_PREFIX = "labluyen_sync_base_";
   const SYNC_RE = /^labluyen_(history|game|aiquiz|class|profile|mistakes|marks|cards|custom_exams|tools|plan)_([A-Za-z0-9_-]{1,128})$/;
   const MAX_JSON = 949999; // nhỏ hơn giới hạn 950000 của firestore.rules
   const DEBOUNCE_MS = 1200;
@@ -57,110 +61,197 @@
     try { return new TextEncoder().encode(text).length > 900000; } catch (_) { return false; }
   };
 
-  /* ---------- Gộp xung đột (cùng ngữ nghĩa với public/backup.js) ---------- */
+  /* ---------- Gộp xung đột ---------- */
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
   const arr = (x) => (Array.isArray(x) ? x : []);
+  const obj = (x) => (isObj(x) ? x : {});
   const num = (x) => (Number.isFinite(Number(x)) ? Number(x) : 0);
   const parseJson = (raw) => { try { return JSON.parse(raw); } catch (_) { return undefined; } };
   const BAD = new Set(["__proto__", "constructor", "prototype"]);
+  const keysOf = (...objs) => [...new Set(objs.flatMap((o) => Object.keys(obj(o))))].filter((k) => !BAD.has(k)).sort();
 
-  const byIdUnion = (a, b, idOf, order) => {
-    const m = new Map();
-    [...arr(b), ...arr(a)].forEach((x) => {
-      const id = isObj(x) ? idOf(x) : null;
-      if (typeof id === "string" && id && !m.has(id)) m.set(id, x);
-    });
-    const out = [...m.values()];
-    return order ? out.sort(order) : out;
+  /** Chuỗi JSON không phụ thuộc thứ tự khóa: dùng để so sánh và để phân định khi hai bản ngang nhau. */
+  const canon = (x) => {
+    if (Array.isArray(x)) return `[${x.map(canon).join()}]`;
+    if (isObj(x)) return `{${Object.keys(x).sort().filter((k) => x[k] !== undefined).map((k) => `${JSON.stringify(k)}:${canon(x[k])}`).join()}}`;
+    return JSON.stringify(x === undefined ? null : x);
   };
+  /** Mã băm 53 bit (cyrb53) của một mục; không dùng cho bảo mật. */
+  const hash = (x) => {
+    const s = canon(x);
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      a = Math.imul(a ^ c, 2654435761);
+      b = Math.imul(b ^ c, 1597334677);
+    }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
+  };
+  /** Lấy bản "lớn hơn" theo lần lượt từng tiêu chí; ngang hết thì so chuỗi chuẩn hóa. Không phụ thuộc thứ tự a, b. */
+  const later = (a, b, ...ranks) => {
+    for (const rank of ranks) {
+      const x = rank(a), y = rank(b);
+      if (x !== y) return x > y ? a : b;
+    }
+    return canon(a) >= canon(b) ? a : b;
+  };
+  const str = (x) => String(x || "");
+  const longer = (a, b) => later(str(a), str(b), (t) => t.length);
+  const union = (a, b, cap) => [...new Set([...arr(a), ...arr(b)])].sort().reverse().slice(0, cap);
+
+  /* Bộ đếm theo thiết bị: by[thiết bị][trường] chỉ do đúng thiết bị đó tăng, nên lấy max từng ô rồi cộng
+   * lại không mất và không đếm hai lần. Phần của bản cũ chưa có `by` nằm ở ô "_". */
+  const total = (by, f) => Object.keys(by).reduce((n, d) => n + num(obj(by[d])[f]), 0);
+  function mergeCounts(a, b, fields) {
+    const full = ({ by, get }) => {
+      const out = {};
+      keysOf(by).forEach((d) => { out[d] = { ...obj(by[d]) }; });
+      fields.forEach((f) => {
+        const rest = num(get(f)) - total(out, f);
+        if (rest > 0) out._ = { ...out._, [f]: num(obj(out._)[f]) + rest };
+      });
+      return out;
+    };
+    const A = full(a), B = full(b);
+    const by = {};
+    keysOf(A, B).forEach((d) => {
+      by[d] = {};
+      fields.forEach((f) => {
+        const n = Math.max(num(obj(A[d])[f]), num(obj(B[d])[f]));
+        if (n) by[d][f] = n;
+      });
+    });
+    return by;
+  }
+  const COUNTERS = ["xp", "attempts", "exams", "questions", "correct", "perfect", "ai", "liveGames", "liveWins", "livePodium", "night", "early", "examsBuilt", "cardsReviewed"];
+  const WEEK_COUNTERS = ["xp", "questions", "correct"];
+  const weekBefore = (week) => {
+    const d = new Date(`${week}T00:00:00Z`);
+    return Number.isFinite(d.getTime()) ? new Date(d.getTime() - 7 * 86400000).toISOString().slice(0, 10) : "";
+  };
+  function mergeWeeks(rows, week) {
+    const same = rows.filter((r) => isObj(r) && str(r.week) === week);
+    const side = (r) => ({ by: r.by, get: (f) => r[f] });
+    const by = same.reduce((acc, r) => mergeCounts({ by: acc, get: () => 0 }, side(r), WEEK_COUNTERS), {});
+    const out = { week };
+    WEEK_COUNTERS.forEach((f) => { out[f] = total(by, f); });
+    if (Object.keys(by).length) out.by = by;
+    return out;
+  }
+  function mergeQuests(a, b) {
+    const day = str(obj(a).day) > str(obj(b).day) ? str(obj(a).day) : str(obj(b).day);
+    const [L, I] = [obj(a), obj(b)].map((q) => (str(q.day) === day ? q : {})); // chỉ giữ nhiệm vụ của ngày mới nhất
+    const items = new Map();
+    [...arr(L.items), ...arr(I.items)].forEach((q) => {
+      if (!isObj(q) || typeof q.id !== "string") return;
+      const o = items.get(q.id);
+      if (!o) { items.set(q.id, q); return; }
+      const plain = (x) => canon({ ...x, progress: 0, claimed: false });
+      items.set(q.id, { ...later(o, q, (x) => num(x.target), plain), progress: Math.max(num(o.progress), num(q.progress)), claimed: !!(o.claimed || q.claimed) });
+    });
+    return { day, items: [...items.values()].sort((x, y) => (x.id < y.id ? -1 : 1)), bonusClaimed: !!(L.bonusClaimed || I.bonusClaimed) };
+  }
 
   function mergeGame(local, inc) {
-    const L = isObj(local) ? local : {};
-    const I = isObj(inc) ? inc : {};
-    const out = { ...I, ...L };
-    out.xp = Math.max(num(L.xp), num(I.xp));
-    const ls = isObj(L.streak) ? L.streak : {};
-    const is = isObj(I.streak) ? I.streak : {};
-    const later = String(ls.lastDay || "") >= String(is.lastDay || "") ? ls : is;
-    out.streak = { current: num(later.current), best: Math.max(num(ls.best), num(is.best)), lastDay: later.lastDay || null };
-    out.days = [...new Set([...arr(L.days), ...arr(I.days)].filter((d) => typeof d === "string"))].sort().slice(-60);
-    out.badges = { ...(isObj(I.badges) ? I.badges : {}) };
-    Object.keys(isObj(L.badges) ? L.badges : {}).forEach((k) => {
-      if (BAD.has(k)) return;
-      out.badges[k] = out.badges[k] ? Math.min(out.badges[k], L.badges[k]) : L.badges[k];
+    const L = obj(local), I = obj(inc);
+    const out = {};
+    keysOf(L, I).forEach((k) => { out[k] = !(k in L) ? I[k] : !(k in I) ? L[k] : later(L[k], I[k]); }); // trường lạ
+
+    const ls = obj(L.stats), is = obj(I.stats);
+    const side = (g, stats) => ({ by: g.by, get: (f) => (f === "xp" ? g.xp : stats[f]) });
+    out.by = mergeCounts(side(L, ls), side(I, is), COUNTERS);
+    out.xp = total(out.by, "xp");
+    out.stats = {};
+    keysOf(ls, is).forEach((k) => {
+      if (Array.isArray(ls[k]) || Array.isArray(is[k])) out.stats[k] = union(ls[k], is[k], 1000);
+      else out.stats[k] = COUNTERS.includes(k) ? total(out.by, k) : Math.max(num(ls[k]), num(is[k]));
     });
-    const st = {};
-    const lst = isObj(L.stats) ? L.stats : {};
-    const ist = isObj(I.stats) ? I.stats : {};
-    new Set([...Object.keys(lst), ...Object.keys(ist)]).forEach((k) => {
-      if (BAD.has(k)) return;
-      const a = lst[k], b = ist[k];
-      if (Array.isArray(a) || Array.isArray(b)) st[k] = [...new Set([...arr(a), ...arr(b)])].slice(-300);
-      else st[k] = Math.max(num(a), num(b));
+    if (out.stats.masteredIds) out.stats.mastered = Math.max(num(out.stats.mastered), out.stats.masteredIds.length);
+
+    const a = obj(L.streak), b = obj(I.streak);
+    const s = later(a, b, (x) => str(x.lastDay), (x) => num(x.current));
+    out.streak = { current: num(s.current), best: Math.max(num(a.best), num(b.best)), lastDay: s.lastDay || null };
+    out.days = union(L.days, I.days, 60).filter((d) => typeof d === "string").sort();
+    out.badges = {};
+    keysOf(L.badges, I.badges).forEach((k) => {
+      const x = obj(L.badges)[k], y = obj(I.badges)[k];
+      out.badges[k] = x && y ? Math.min(x, y) : x || y;
     });
-    out.stats = st;
     out.freezes = Math.min(2, Math.max(num(L.freezes), num(I.freezes)));
-    out.liveAwarded = [...new Set([...arr(L.liveAwarded), ...arr(I.liveAwarded)])].slice(0, 30);
-    out.log = arr(L.log).length ? L.log : arr(I.log);
-    out.quests = isObj(L.quests) ? L.quests : { day: "", items: [], bonusClaimed: false };
-    out.weekly = isObj(L.weekly) ? L.weekly : { week: "", xp: 0, questions: 0, correct: 0 };
-    out.lastWeekly = isObj(L.lastWeekly) ? L.lastWeekly : { week: "", xp: 0, questions: 0, correct: 0 };
-    out.seenEvents = arr(L.seenEvents);
+    out.liveAwarded = union(L.liveAwarded, I.liveAwarded, 300);
+    out.seenEvents = union(L.seenEvents, I.seenEvents, 300);
+    const log = new Map([...arr(L.log), ...arr(I.log)].map((e) => [canon(e), e]));
+    out.log = [...log.entries()].sort((x, y) => num(obj(y[1]).at) - num(obj(x[1]).at) || (x[0] < y[0] ? -1 : 1)).map((e) => e[1]).slice(0, 20);
+    out.quests = mergeQuests(L.quests, I.quests);
+    const weeks = [L.weekly, L.lastWeekly, I.weekly, I.lastWeekly];
+    const week = weeks.map((w) => str(obj(w).week)).sort().pop();
+    out.weekly = mergeWeeks(weeks, week);
+    out.lastWeekly = mergeWeeks(weeks, weekBefore(week));
     return out;
   }
 
-  function mergeItem(name, local, inc) {
-    switch (name) {
-      case "history":
-        return byIdUnion(local, inc, (a) => a.id, (x, y) => num(y.createdAt) - num(x.createdAt)).slice(0, 200);
-      case "game":
-        return mergeGame(local, inc);
-      case "aiquiz":
-        return byIdUnion(local, inc, (q) => q.id).slice(0, 20);
-      case "mistakes": {
-        const L = isObj(local) && isObj(local.items) ? local.items : {};
-        const I = isObj(inc) && isObj(inc.items) ? inc.items : {};
-        const items = {};
-        new Set([...Object.keys(L), ...Object.keys(I)]).forEach((k) => {
-          if (BAD.has(k)) return;
-          const a = L[k], b = I[k];
-          if (!a || !b) { items[k] = a || b; return; }
-          const win = num(a.lastWrongAt) >= num(b.lastWrongAt) ? a : b;
-          items[k] = {
-            ...win,
-            wrongCount: Math.max(num(a.wrongCount), num(b.wrongCount)),
-            lastWrongAt: Math.max(num(a.lastWrongAt), num(b.lastWrongAt)),
-            note: a.note || b.note || "",
-          };
-        });
-        return { v: 2, items, syncedAt: Math.max(num(local && local.syncedAt), num(inc && inc.syncedAt)) };
-      }
-      case "marks": {
-        const L = isObj(local) && isObj(local.items) ? local.items : {};
-        const I = isObj(inc) && isObj(inc.items) ? inc.items : {};
-        const items = {};
-        new Set([...Object.keys(L), ...Object.keys(I)]).forEach((k) => {
-          if (BAD.has(k)) return;
-          const a = L[k] || {}, b = I[k] || {};
-          items[k] = { star: !!(a.star || b.star), note: String(a.note || b.note || "").slice(0, NOTE_MAX) };
-        });
-        return { v: 1, items };
-      }
-      case "cards": {
-        const L = isObj(local) && isObj(local.cards) ? local.cards : {};
-        const I = isObj(inc) && isObj(inc.cards) ? inc.cards : {};
-        const cards = { ...I };
-        Object.keys(L).forEach((k) => {
-          if (BAD.has(k)) return;
-          cards[k] = cards[k] && num(cards[k].reps) > num(L[k].reps) ? cards[k] : L[k];
-        });
-        return { v: 1, cards, daily: isObj(local && local.daily) ? local.daily : { day: "", new: 0, review: 0 } };
-      }
-      case "custom_exams":
-        return { v: 1, items: byIdUnion(local && local.items, inc && inc.items, (e) => e.examId).slice(0, 60) };
-      default: // profile, class, tools: giữ bản trên máy nếu có, nếu không lấy từ đám mây
-        return local != null ? local : inc;
+  /* Nhóm dạng "tập hợp mục": đọc thành Map id → mục, gộp từng mục, rồi dựng lại.
+   *  both: cả hai máy cùng sửa một mục kể từ lần đồng bộ trước. */
+  const newest = (x, y) => num(y.createdAt) - num(x.createdAt) || (canon(x) < canon(y) ? 1 : -1);
+  const listOf = (id, cap, get, put) => ({
+    items: (v) => new Map(arr(get(v)).filter((x) => isObj(x) && typeof x[id] === "string" && x[id]).map((x) => [x[id], x])),
+    build: (m) => put([...m.values()].sort(newest).slice(0, cap)),
+    both: later,
+  });
+  const recordOf = (field, both, rest) => ({
+    items: (v) => new Map(Object.entries(obj(obj(v)[field])).filter(([k, x]) => !BAD.has(k) && isObj(x))),
+    build: (m, a, b) => ({ [field]: Object.fromEntries(m), ...rest(obj(a), obj(b)) }),
+    both,
+  });
+  const SETS = {
+    history: listOf("id", 200, (v) => v, (items) => items),
+    aiquiz: listOf("id", 20, (v) => v, (items) => items),
+    custom_exams: listOf("examId", 60, (v) => obj(v).items, (items) => ({ v: 1, items })),
+    mistakes: recordOf("items", (a, b) => ({
+      ...later(a, b, (x) => num(x.lastWrongAt), (x) => canon({ ...x, wrongCount: 0, note: "" })),
+      wrongCount: Math.max(num(a.wrongCount), num(b.wrongCount)),
+      note: longer(a.note, b.note),
+    }), (a, b) => ({ v: 2, syncedAt: Math.max(num(a.syncedAt), num(b.syncedAt)), done: union(a.done, b.done, 400) })),
+    marks: recordOf("items", (a, b) => ({ star: !!(a.star || b.star), note: longer(a.note, b.note).slice(0, NOTE_MAX) }), () => ({ v: 1 })),
+    cards: recordOf("cards", (a, b) => later(a, b, (x) => num(x.reps), (x) => str(x.due)), (a, b) => {
+      const x = obj(a.daily), y = obj(b.daily);
+      const day = str(x.day) > str(y.day) ? str(x.day) : str(y.day);
+      const most = (f) => Math.max(...[x, y].map((d) => (str(d.day) === day ? num(d[f]) : 0)));
+      return { v: 1, daily: { day, new: most("new"), review: most("review") } };
+    }),
+  };
+
+  /** Dấu vết của một giá trị đã đồng bộ: { id: mã băm }; nhóm không phải tập hợp dùng một mã băm chung. */
+  function fingerprint(name, value) {
+    if (!SETS[name]) return { "": hash(value) };
+    const out = {};
+    SETS[name].items(value).forEach((x, id) => { out[id] = hash(x); });
+    return out;
+  }
+
+  /** Gộp bản trên máy (local) với bản kia (inc). base = dấu vết lần đồng bộ trước, null nếu không có.
+   *  localWins chỉ dùng cho nhóm một giá trị (hồ sơ, kế hoạch, lớp, công cụ) khi cả hai bên cùng đổi. */
+  function mergeItem(name, local, inc, base = null, localWins = null) {
+    if (local == null || (inc == null && !SETS[name])) return local == null ? inc : local;
+    if (name === "game") return mergeGame(local, inc);
+    const set = SETS[name];
+    if (!set) {
+      if (base && hash(local) === base[""]) return inc;
+      if (base && hash(inc) === base[""]) return local;
+      return localWins == null ? later(local, inc) : localWins ? local : inc;
     }
+    const L = set.items(local), I = set.items(inc);
+    const out = new Map();
+    new Set([...L.keys(), ...I.keys()]).forEach((id) => {
+      const a = L.get(id), b = I.get(id);
+      const was = base && Object.prototype.hasOwnProperty.call(base, id) ? base[id] : null;
+      if (a && b) out.set(id, canon(a) === canon(b) ? a : was === hash(a) ? b : was === hash(b) ? a : set.both(a, b));
+      // Chỉ còn một bên: bên kia đã xóa, trừ khi mục này mới hoặc vừa được sửa sau lần đồng bộ trước.
+      else if (was === null || was !== hash(a || b)) out.set(id, a || b);
+    });
+    return set.build(out, local, inc);
   }
 
   /* ---------- Khóa / meta ---------- */
@@ -221,12 +312,15 @@
     return out;
   }
 
+  // Mốc của máy này luôn lớn hơn mốc đã thấy trên đám mây, kể cả khi đồng hồ máy chạy chậm.
+  const stamp = (m, key, at) => Math.max(at, (Number(m.synced[key]) || 0) + 1);
+
   function setPending(uid, key, at) {
+    // Giữ nguyên tombstone đang chờ (nếu có): lệnh xóa được đẩy trước, rồi mới tới dữ liệu mới tạo.
     const m = readMeta(uid);
-    m.tombstones = m.tombstones.filter((e) => e.key !== key);
     const i = m.pending.findIndex((e) => e.key === key);
-    if (i >= 0) m.pending[i].updatedAt = Math.max(m.pending[i].updatedAt, at);
-    else m.pending.push({ key, updatedAt: at });
+    if (i >= 0) m.pending[i].updatedAt = Math.max(m.pending[i].updatedAt, stamp(m, key, at));
+    else m.pending.push({ key, updatedAt: stamp(m, key, at) });
     writeMeta(uid, m);
   }
 
@@ -234,16 +328,57 @@
     const m = readMeta(uid);
     m.pending = m.pending.filter((e) => e.key !== key);
     const i = m.tombstones.findIndex((e) => e.key === key);
-    if (i >= 0) m.tombstones[i].updatedAt = Math.max(m.tombstones[i].updatedAt, at);
-    else m.tombstones.push({ key, updatedAt: at });
+    if (i >= 0) m.tombstones[i].updatedAt = Math.max(m.tombstones[i].updatedAt, stamp(m, key, at));
+    else m.tombstones.push({ key, updatedAt: stamp(m, key, at) });
     writeMeta(uid, m);
   }
 
-  function finishOp(uid, list, key, at) {
+  /** Ghi nhận đã thấy bản đám mây có mốc `at`; done = "pending"/"tombstones" thì bỏ khóa khỏi hàng đợi đó. */
+  function finishOp(uid, done, key, at) {
     const m = readMeta(uid);
-    m[list] = m[list].filter((e) => e.key !== key);
+    if (done) m[done] = m[done].filter((e) => e.key !== key);
     m.synced[key] = Math.max(Number(m.synced[key]) || 0, at);
     writeMeta(uid, m);
+  }
+
+  function readBases(uid) {
+    try { return obj(parseJson(safeLocal().getItem(BASE_PREFIX + uid) || "{}")); } catch (_) { return {}; }
+  }
+  const baseOf = (uid, key) => (isObj(readBases(uid)[key]) ? readBases(uid)[key] : null);
+  function setBase(uid, key, base) {
+    const all = readBases(uid);
+    if (base) all[key] = base;
+    else delete all[key];
+    const ls = safeLocal();
+    // Không ghi được thì bỏ hẳn: thiếu base chỉ làm mục đã xóa có thể quay lại, còn base sai có thể xóa nhầm.
+    try { ls.setItem(BASE_PREFIX + uid, JSON.stringify(all)); } catch (_) { try { ls.removeItem(BASE_PREFIX + uid); } catch (_e) { /* bỏ qua */ } }
+  }
+
+  /** Đưa kết quả đồng bộ về máy. sentRaw = giá trị trên máy lúc bắt đầu gộp; cloud = giá trị đang nằm trên đám mây
+   *  (null = đã xóa); next = giá trị cần có trên máy. Trả về false nếu máy đã đổi tiếp trong lúc chờ mạng. */
+  function settle(uid, key, sentRaw, cloud, next, at) {
+    const ls = safeLocal();
+    const name = SYNC_RE.exec(key)[1];
+    const curRaw = ls.getItem(key);
+    const unchanged = curRaw === sentRaw;
+    let value = next;
+    if (!unchanged && curRaw != null) {
+      const cur = parseJson(curRaw), sent = parseJson(sentRaw);
+      value = cur === undefined ? next : mergeItem(name, cur, next, sent == null ? null : fingerprint(name, sent), true);
+    }
+    let stored = true;
+    suppress++;
+    try {
+      if (value == null) { if (unchanged) ls.removeItem(key); }
+      else if (unchanged || curRaw != null) { // vừa bị xóa trên máy thì để nguyên, tombstone sẽ lo
+        if (curRaw == null || canon(parseJson(curRaw)) !== canon(value)) ls.setItem(key, JSON.stringify(value));
+      }
+    } catch (_) { stored = false; } finally { suppress--; }
+    // Ghi dữ liệu trước, base sau: đứt giữa chừng thì mục mới bị coi là "vừa thêm", không bị coi là "đã xóa".
+    setBase(uid, key, stored && cloud != null ? fingerprint(name, cloud) : null);
+    finishOp(uid, null, key, at);
+    if (name === "game" && window.LabGame && window.LabGame.renderChip) { try { window.LabGame.renderChip(); } catch (_) { /* bỏ qua */ } }
+    return unchanged;
   }
 
   const markUpsert = (uid, key, at) => {
@@ -493,6 +628,47 @@
     return firestorePromise;
   }
 
+  const readDoc = (snap) => {
+    const d = snap.exists ? snap.data() || {} : {};
+    const value = d.deleted === true || typeof d.json !== "string" ? null : parseJson(d.json);
+    return { at: num(d.updatedAt), deleted: d.deleted === true, value: value === undefined ? null : value };
+  };
+
+  /** Đẩy một khóa: đọc → gộp → ghi trong transaction (Firestore tự chạy lại nếu máy khác vừa ghi). */
+  async function pushKey(db, ref, uid, e) {
+    const name = SYNC_RE.exec(e.key)[1];
+    let sentRaw, merged, at;
+    await db.runTransaction(async (tx) => {
+      const cloud = readDoc(await tx.get(ref));
+      sentRaw = safeLocal().getItem(e.key);
+      const local = sentRaw == null ? null : parseJson(sentRaw);
+      const base = baseOf(uid, e.key);
+      if (local == null) merged = cloud.value; // vừa bị xóa hoặc hỏng JSON: không đẩy gì
+      else if (!cloud.deleted) merged = mergeItem(name, local, cloud.value, base, e.updatedAt > cloud.at);
+      else if (SETS[name]) merged = mergeItem(name, local, null, base); // chỉ giữ mục mới hơn lệnh xóa
+      else merged = e.updatedAt > cloud.at ? local : null;
+      at = cloud.at;
+      if (local == null || merged == null || (cloud.value != null && canon(merged) === canon(cloud.value))) return;
+      if (cloud.deleted && SETS[name] && !SETS[name].items(merged).size) { merged = null; return; }
+      const json = JSON.stringify(merged);
+      if (tooLarge(json)) throw Object.assign(new Error("too-large"), { code: "too-large" });
+      at = Math.max(e.updatedAt, cloud.at + 1);
+      tx.set(ref, { v: 1, key: e.key, json, updatedAt: at, deleted: false });
+    });
+    if (settle(uid, e.key, sentRaw, merged, merged, at)) finishOp(uid, "pending", e.key, at);
+    else reflushUid = uid; // có thay đổi mới trong lúc chờ máy chủ: giữ trong hàng đợi
+  }
+
+  async function pushTombstone(db, ref, uid, e) {
+    let at;
+    await db.runTransaction(async (tx) => {
+      at = Math.max(e.updatedAt, readDoc(await tx.get(ref)).at + 1);
+      tx.set(ref, { v: 1, key: e.key, json: "", updatedAt: at, deleted: true });
+    });
+    setBase(uid, e.key, null);
+    finishOp(uid, "tombstones", e.key, at);
+  }
+
   async function flush(uid) {
     if (!uid || uid !== activeUid || !AUTH || !AUTH.enabled) return;
     if (!online()) { emitStatus(); return; }
@@ -517,13 +693,14 @@
       for (const e of meta.tombstones.slice()) {
         if (uid !== activeUid) return;
         try {
-          await col.doc(e.key).set({ v: 1, key: e.key, json: "", updatedAt: e.updatedAt, deleted: true });
-          finishOp(uid, "tombstones", e.key, e.updatedAt);
+          await pushTombstone(db, col.doc(e.key), uid, e);
         } catch (err) { hadError = err; /* giữ lại để thử lần sau */ }
       }
 
+      const undeleted = new Set(readMeta(uid).tombstones.map((e) => e.key));
       for (const e of meta.pending.slice()) {
         if (uid !== activeUid) return;
+        if (undeleted.has(e.key)) continue; // lệnh xóa chưa đẩy được: dữ liệu mới phải chờ sau nó
         let json = null;
         try {
           const ls = safeLocal();
@@ -543,8 +720,7 @@
           continue;
         }
         try {
-          await col.doc(e.key).set({ v: 1, key: e.key, json, updatedAt: e.updatedAt, deleted: false });
-          finishOp(uid, "pending", e.key, e.updatedAt);
+          await pushKey(db, col.doc(e.key), uid, e);
         } catch (err) { hadError = err; /* giữ lại để thử lần sau */ }
       }
     } catch (err) {
@@ -596,71 +772,24 @@
     });
 
     const ls = safeLocal();
-    const toPush = [];
-    suppress++;
-    try {
-      for (const key of Object.keys(cloud)) {
-        if (uid !== activeUid) return;
-        if (pending.has(key) || tombstones.has(key)) continue;
-        const c = cloud[key];
-        const applied = Number(m.synced[key]) || 0;
-        if (c.updatedAt <= applied) continue;
-        if (c.deleted) {
-          try { if (ls) ls.removeItem(key); } catch (_) { /* bỏ qua */ }
-          m.synced[key] = c.updatedAt;
-          continue;
-        }
-        if (tooLarge(c.json)) {
-          m.synced[key] = c.updatedAt;
-          continue;
-        }
-
-        let localRaw = null;
-        try { localRaw = ls ? ls.getItem(key) : null; } catch (_) { localRaw = null; }
-        let nextRaw = c.json;
-        let needsPush = false;
-
-        if (localRaw != null) {
-          const localVal = parseJson(localRaw);
-          const cloudVal = parseJson(c.json);
-          if (localVal !== undefined && cloudVal !== undefined) {
-            const name = SYNC_RE.exec(key)[1];
-            let merged;
-            try { merged = mergeItem(name, localVal, cloudVal); } catch (_) { merged = localVal; }
-            let mergedRaw = null;
-            try { mergedRaw = JSON.stringify(merged); } catch (_) { mergedRaw = null; }
-            if (mergedRaw != null && !tooLarge(mergedRaw)) {
-              nextRaw = mergedRaw;
-              needsPush = mergedRaw !== c.json;
-            } else {
-              // Không gộp được thành chuỗi hợp lệ: giữ bản trên máy và đẩy lại.
-              nextRaw = localRaw;
-              needsPush = true;
-            }
-          }
-        }
-
-        try { if (ls) ls.setItem(key, nextRaw); } catch (_) { /* bỏ qua */ }
-        m.synced[key] = c.updatedAt;
-        if (needsPush) {
-          // Đẩy kết quả gộp lên với mốc thời gian mới hơn bản đám mây vừa đọc.
-          toPush.push({ key, at: Math.max(now(), c.updatedAt + 1) });
-        }
-      }
-    } finally {
-      suppress--;
+    const bases = readBases(uid);
+    let more = false;
+    for (const key of Object.keys(cloud)) {
+      if (pending.has(key) || tombstones.has(key)) continue; // flush() sẽ đọc lại đám mây và gộp trong transaction
+      const c = cloud[key];
+      const seen = c.updatedAt <= (Number(m.synced[key]) || 0);
+      if (seen && (c.deleted || isObj(bases[key]))) continue; // chưa có base (bản cũ để lại): vẫn đối chiếu một lần
+      const raw = ls ? ls.getItem(key) : null;
+      if (c.deleted) { settle(uid, key, raw, null, null, c.updatedAt); continue; }
+      const value = parseJson(c.json);
+      if (tooLarge(c.json) || value == null) { finishOp(uid, null, key, c.updatedAt); continue; }
+      const local = raw == null ? null : parseJson(raw);
+      const name = SYNC_RE.exec(key)[1];
+      const merged = mergeItem(name, local, value, isObj(bases[key]) ? bases[key] : null, false);
+      settle(uid, key, raw, value, merged, c.updatedAt);
+      if (canon(merged) !== canon(value)) { setPending(uid, key, now()); more = true; }
     }
-
-    if (toPush.length && uid === activeUid) {
-      toPush.forEach(({ key, at }) => {
-        m.tombstones = m.tombstones.filter((e) => e.key !== key);
-        const i = m.pending.findIndex((e) => e.key === key);
-        if (i >= 0) m.pending[i].updatedAt = Math.max(m.pending[i].updatedAt, at);
-        else m.pending.push({ key, updatedAt: at });
-      });
-    }
-    writeMeta(uid, m);
-    if (toPush.length && uid === activeUid) schedule(uid);
+    if (more) schedule(uid);
     emitStatus();
 
     if (uid !== activeUid) return;
@@ -669,7 +798,7 @@
       const c = cloud[key];
       if (c && !c.deleted) return;
       if (c && c.deleted && c.updatedAt > (Number(m.synced[key]) || 0)) return;
-      markUpsert(uid, key);
+      if (!pending.has(key) && !tombstones.has(key)) markUpsert(uid, key); // đang chờ sẵn thì giữ mốc sửa thật
     });
   }
 
@@ -808,7 +937,7 @@
     onStatus,
     /** Cập nhật ngay các nhãn [data-sync-status] vừa được chèn vào DOM. */
     refresh() { updateStatusUI(computeStatus()); },
-    /** Cùng logic gộp với backup.js (tiện cho kiểm thử / dùng chung). */
+    /** Hàm thuần, xuất ra để kiểm thử. */
     mergeItem,
     mergeGame,
   };

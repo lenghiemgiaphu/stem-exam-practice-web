@@ -165,7 +165,8 @@
   /* ---------- Sổ tay lỗi sai (labluyen_mistakes_<uid>) ----------
    * items[qid] = { mastered, streak, note, lastWrongAt, wrongCount, lastAnswer }.  (v2 — P8: thêm lastAnswer = đáp án SAI gần nhất, đã cắt ngắn;
    * v1 → v2 được di trú trong load(), có lấp từ lịch sử khi còn.)
-   * Đồng bộ tăng dần theo mốc syncedAt (createdAt của lần làm đã xử lý) nên gọi lại nhiều lần không cộng dồn hai lần,
+   * done = mã các lần làm đã xử lý (syncedAt: mốc của bản cũ, không tăng nữa) nên gọi lại nhiều lần không cộng dồn hai lần,
+   * kể cả khi bài của máy khác về muộn hơn bài trên máy này,
    * và kết quả không mất khi lịch sử bị cắt ở 200 bản ghi. */
   const ANS_MAX = 120;
   /** Làm sạch/cắt ngắn một đáp án người dùng để lưu: chuỗi ≤120 ký tự; đối tượng (Đúng/Sai, kéo-thả) ≤12 khóa an toàn, giá trị boolean hoặc chuỗi ≤24. */
@@ -218,15 +219,16 @@
           if (safeKey(k) && isObj(raw.items[k])) items[k] = cleanItem(raw.items[k]);
         });
       }
-      const st = { v: 2, items, syncedAt: isObj(raw) ? Number(raw.syncedAt) || 0 : 0 };
+      const st = { v: 2, items, syncedAt: isObj(raw) ? Number(raw.syncedAt) || 0 : 0, done: isObj(raw) && Array.isArray(raw.done) ? [...raw.done].filter((id) => typeof id === "string").slice(0, 400) : [] };
       if (isObj(raw) && migrateMistakes(raw, items)) write(KEYS.mistakes(), st); // lưu lại ngay để chỉ di trú một lần
       return st;
     },
     /** Duyệt các lần làm bài mới (chưa xử lý), cập nhật sổ tay. Trả về trạng thái hiện tại. */
     sync() {
       const st = Mistakes.load();
+      const done = new Set(st.done);
       const fresh = Store.list()
-        .filter((a) => a && Number(a.createdAt) > st.syncedAt && Array.isArray(a.questionIds))
+        .filter((a) => a && Number(a.createdAt) > st.syncedAt && !done.has(a.id) && Array.isArray(a.questionIds))
         .sort((x, y) => x.createdAt - y.createdAt);
       if (!fresh.length) return st;
       const newlyMastered = [];
@@ -253,7 +255,7 @@
             }
           }
         }
-        st.syncedAt = a.createdAt;
+        st.done = [a.id, ...st.done].slice(0, 400);
       }
       write(KEYS.mistakes(), st);
       newlyMastered.forEach((id) => window.LabGame && window.LabGame.noteEvent({ type: "mastered", id }));

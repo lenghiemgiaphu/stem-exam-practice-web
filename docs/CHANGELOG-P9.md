@@ -27,3 +27,18 @@ Số đo dưới đây lấy trên máy Windows 11 của chủ dự án, bản `
 - **Chưa kiểm:** xóa trên Supabase thật và token Google thật (mới test bằng CSDL và khóa giả lập).
 - **Lưu ý khi đọc số liệu:** từ P9 dữ liệu chỉ gồm người tự bật, nên không đại diện cho mọi người dùng và không so trực tiếp được với trước P9.
 - **Chưa làm:** tự xóa theo thời hạn, đồng ý của phụ huynh, mã phiên khách do máy chủ ký, trần chi phí AI theo ngày.
+
+## P9.3 — Đồng bộ hai thiết bị
+| Lỗi (đều có test tái hiện, đỏ trên mã cũ) | Nay |
+|---|---|
+| `flush()` ghi đè mù: bài nộp trên máy kia biến mất khỏi đám mây, kể cả khi hai máy đều có mạng | Đọc → gộp → ghi trong một transaction |
+| XP và số đếm gộp bằng `max` nên mất điểm | Bộ đếm theo thiết bị (`by` trong khóa `game`), tổng = cộng các thiết bị |
+| Bài nộp lúc lượt đẩy trước đang chờ máy chủ bị xóa khỏi hàng đợi | Giữ trong hàng đợi và đẩy tiếp |
+| Hồ sơ/kế hoạch sửa ở hai máy không bao giờ khớp lại | Bản sửa sau thắng |
+| Câu sai của máy kia có thể không vào sổ tay lỗi sai | Sổ tay nhớ theo mã bài (`done`) thay cho một mốc giờ |
+
+- Gộp ba bên: `labluyen_sync_base_<uid>` giữ mã băm từng mục để phân biệt "đã xóa ở máy này" với "mới thêm ở máy kia". Mất base thì chỉ hợp, không xóa.
+- Test: `tests/sync.test.mjs`, `tests/sync-merge.test.mjs` (luật giao hoán/kết hợp/lặp lại với 400 bộ ba mỗi nhóm; 40 kịch bản ngẫu nhiên với 3 thiết bị, mất mạng, mất phản hồi, sai giờ). Firestore trong test là bản giả lập.
+- Đã thử thêm bằng Firestore Emulator với `firestore.rules` (script tạm, SDK 13 trên Node, không nằm trong repo). **Chưa kiểm:** Firestore thật, SDK 10.14.1 của ứng dụng và hai thiết bị thật.
+- **Giới hạn:** XP đã mất trước bản này không khôi phục được; hai máy cùng offline có thể cùng nhận thưởng chuỗi ngày hoặc cùng một nhiệm vụ; chuỗi ngày lấy theo máy học gần nhất, không ghép ngày học của hai máy; hai máy cùng sửa một đề tự tạo thì chỉ giữ một bản; "Thay thế" từ bản sao lưu không hạ được XP đã có trên đám mây.
+- **Tác giả:** hàm gộp và phần sửa `sync.js` do Claude viết theo yêu cầu của chủ dự án.
