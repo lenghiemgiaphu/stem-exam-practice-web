@@ -117,9 +117,10 @@
       bar.dataset.fxTts = "1";
       const pane = bar.closest(".passage-pane");
       if (!pane || !isEnglish($(".passage-body", pane)?.textContent)) return;
-      const btn = mk("button", "fx-say-bar", `${ICON.sound}<span>Nghe đoạn văn</span>`);
+      const btn = mk("button", "fx-say-bar", `${ICON.sound}<span>Nghe</span>`);
       btn.type = "button";
       btn.dataset.fxSay = "p";
+      btn.setAttribute("aria-label", "Nghe đoạn văn bằng tiếng Anh");
       btn.setAttribute("aria-pressed", "false");
       bar.insertBefore(btn, bar.lastElementChild);
     });
@@ -167,7 +168,7 @@
 
   /* ---------- Quan sát màn luyện tập / làm đề ---------- */
   const LV = { "Dễ": ["Nhận biết", 1], "Trung bình": ["Thông hiểu", 2], "Khó": ["Vận dụng", 3] };
-  const legend = () => mk("p", "fx-legend", [["", "Bỏ trống"], ["done-solid", "Đã làm"], ["cur", "Đang ở"]].map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join(""));
+  const legend = () => mk("p", "fx-legend", [["", "Chưa làm"], ["done-solid", "Đã làm"], ["cur", "Đang ở"], ["flag", "Đánh dấu"]].map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join(""));
   function enhanceStudy(v) {
     // 1) Chip mức độ: Dễ/Trung bình/Khó → Nhận biết/Thông hiểu/Vận dụng (chip tròn, có màu sẵn từ DIFFICULTY)
     $$("span.inline-flex.rounded-md:not([data-fx])").forEach((chip) => {
@@ -198,12 +199,6 @@
       const dock = mk("div", "fx-dock");
       dock.append(legend(), strip);
       view.appendChild(dock);
-    }
-    const sideLegend = v === "take" && $("aside .mt-4.flex.items-center.gap-4");
-    if (sideLegend && !sideLegend.querySelector("[data-fx-cur]")) {
-      const s = mk("span", "flex items-center gap-1.5", '<span class="h-3 w-3 rounded bg-white ring-2 ring-indigo-600 ring-offset-1" aria-hidden="true"></span>Đang ở');
-      s.dataset.fxCur = "1";
-      sideLegend.appendChild(s);
     }
     addSpeakers();
     syncFocus();
@@ -249,7 +244,7 @@
       if (input && !input.disabled) { input.click(); e.preventDefault(); }
       return;
     }
-    if ((key === "f" || key === "F") && v === "practice") click($('[data-action="toggle-flag"]'));
+    if (key === "f" || key === "F") click(v === "practice" ? $('[data-action="toggle-flag"]') : $(`[data-action="flag-q"][data-q="${CSS.escape(currentQid() || "")}"]`));
   });
 
   /* ---------- Trang kết quả ---------- */

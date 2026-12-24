@@ -79,3 +79,10 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. Có Redis: gọi `/api/analytics/identify` > 120 lần/phút từ một IP → 429 (kể cả sau khi khởi động lại/instance khác). Tắt Redis → vẫn chạy (bộ nhớ).
 3. Đặt `FIREBASE_PROJECT_ID`, đăng nhập Google → DevTools: các request analytics có `Authorization: Bearer …`; `identify` trả `"verified":true`. Thử sửa `userId` trong body thành uid khác bằng curl với token của bạn → 403; bỏ hẳn header `Authorization` → 401.
 4. PWA: `sw.js` không cache `/api/ai-plan` (DevTools → Application → Cache Storage).
+
+---
+## P12 — Phòng thi
+1. Điện thoại: **Thi thử** → mở một đề → thanh trên nằm trên một hàng, thấy số câu đã làm, giờ còn lại và nút "Nộp bài".
+2. Đánh dấu câu 2 và câu 8 → danh sách câu có chấm cam → tải lại trang → chấm còn nguyên.
+3. Bấm **Nộp bài** → hộp thoại liệt kê câu chưa trả lời và câu đã đánh dấu → bấm số 8 → về đúng câu 8, chưa nộp.
+4. Máy tính, cửa sổ rộng từ 1200 px: mở đề Tiếng Anh có bài đọc → kéo vạch giữa → tải lại → tỉ lệ còn nguyên. Bấm đúp vào vạch → về mặc định.

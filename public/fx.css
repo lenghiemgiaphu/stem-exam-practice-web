@@ -36,7 +36,7 @@ html.dark .timer-pill.fx-t10 { background: color-mix(in srgb, var(--color-yellow
 
 /* --- Công cụ: cỡ chữ, giãn dòng, đọc to, chế độ tập trung --- */
 .fx-tools { position: relative; display: inline-flex; gap: .35rem; }
-.fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 700 var(--fs-3)/1 inherit; cursor: pointer; transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.fx-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .7rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 700 var(--fs-3)/1 var(--font-text); cursor: pointer; transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
 .fx-btn:hover { border-color: var(--brand); }
 .fx-btn[aria-pressed="true"], .fx-btn[aria-expanded="true"] { background: var(--color-indigo-600); border-color: var(--color-indigo-600); color: #fff; }
 .fx-btn svg { width: 1.1rem; height: 1.1rem; flex: none; }
@@ -49,7 +49,7 @@ html.dark .timer-pill.fx-t10 { background: color-mix(in srgb, var(--color-yellow
 .fx-dots { display: flex; flex: 1; justify-content: center; gap: .3rem; }
 .fx-dots i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--line); }
 .fx-dots i.on { background: var(--brand); }
-.fx-switch { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 600 var(--fs-3) inherit; cursor: pointer; }
+.fx-switch { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: .75rem; min-height: 2.75rem; padding: 0 .75rem; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); color: var(--ink); font: 600 var(--fs-3) var(--font-text); cursor: pointer; }
 .fx-switch i { position: relative; width: 2.3rem; height: 1.3rem; border-radius: 999px; background: var(--line); transition: background var(--dur-base); }
 .fx-switch i::after { content: ""; position: absolute; top: .15rem; left: .15rem; width: 1rem; height: 1rem; border-radius: 50%; background: #fff; transition: transform var(--dur-base) var(--ease); }
 .fx-switch[aria-checked="true"] i { background: var(--color-indigo-600); }
@@ -59,7 +59,7 @@ html.dark .timer-pill.fx-t10 { background: color-mix(in srgb, var(--color-yellow
 .fx-say:hover { background: color-mix(in srgb, var(--color-indigo-600) 10%, transparent); }
 .fx-say[aria-pressed="true"] { background: var(--color-indigo-600); color: #fff; }
 .fx-say svg { width: 1.15rem; height: 1.15rem; }
-.fx-say-bar { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem 0 .25rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--brand); font: 700 var(--fs-2) inherit; cursor: pointer; }
+.fx-say-bar { display: inline-flex; align-items: center; gap: .3rem; padding: 0 .65rem 0 .25rem; min-height: 2.75rem; border: 0; border-radius: 999px; background: transparent; color: var(--brand); font: 700 var(--fs-2) var(--font-text); cursor: pointer; }
 .fx-say-bar[aria-pressed="true"] { background: var(--color-indigo-600); color: #fff; }
 .fx-say-bar svg { width: 1.1rem; height: 1.1rem; }
 
@@ -70,6 +70,7 @@ body.fx-focus[data-view="practice"] #practice-side { display: none !important; }
 body.fx-focus .pr-grid { grid-template-columns: minmax(0, 46rem); justify-content: center; }
 body.fx-focus[data-view="take"] aside { display: none !important; }
 body.fx-focus[data-view="take"] .exam-header + div { grid-template-columns: minmax(0, 52rem); justify-content: center; }
+body.fx-focus[data-view="take"] .exam-header + div:has(.passage-group) { grid-template-columns: minmax(0, 1fr); }
 body.fx-focus .q-text { font-size: calc(var(--fs-7) * var(--fx-fs, 1)); line-height: 1.7; }
 body.fx-focus .opt > span:not(.opt-key) { font-size: calc(var(--fs-6) * var(--fx-fs, 1)); }
 body.fx-focus .opt { padding-top: .8rem; padding-bottom: .8rem; }
@@ -79,15 +80,16 @@ body.fx-focus .opt { padding-top: .8rem; padding-bottom: .8rem; }
 .fx-legend span { display: inline-flex; align-items: center; gap: .3rem; }
 .fx-legend i { width: .75rem; height: .75rem; border-radius: var(--r-xs); border: 1.5px solid var(--color-slate-300); background: #fff; }
 .fx-legend i.done-solid { background: var(--color-indigo-600); border-color: var(--color-indigo-600); }
+.fx-legend i.flag { width: .6rem; height: .6rem; border: 0; border-radius: 50%; background: var(--color-orange-500); }
 .fx-legend i.cur { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px var(--color-indigo-600); }
 html.dark .fx-legend i { background: var(--surface-2); border-color: var(--line-2); }
+html.dark .fx-legend i.flag { background: var(--color-orange-400); }
 html.dark .fx-legend i.done-solid { background: var(--color-indigo-600); border-color: var(--color-indigo-400); }
 .fx-dock .palette-strip { margin: 0; padding: .35rem .15rem .15rem; }
 @media (max-width: 1023.98px) {
   .fx-dock { position: fixed; z-index: 44; left: 0; right: 0; bottom: calc(var(--fx-tab, 0px) + env(safe-area-inset-bottom, 0px)); padding: .5rem .75rem .45rem; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -10px 26px rgba(28,35,32,.1); }
   html.kb-open .fx-dock { --fx-tab: 0px; }
   body[data-view="take"] #view { padding-bottom: 6.5rem; }
-  .exam-header [data-action="submit-exam"] span { display: none; }
 }
 @media (min-width: 1024px) { .fx-dock { display: none; } }
 
@@ -181,9 +183,9 @@ html.dark .fx-tag.is-strong { background: color-mix(in srgb, var(--color-emerald
 .toast.pwa-update { display: flex; align-items: center; gap: .75rem; pointer-events: auto; }
 .toast.pwa-update::after { display: none; }
 #toast-root { pointer-events: none; } #toast-root .toast { pointer-events: auto; }
-.pwa-btn { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--r-md); background: var(--color-indigo-600); color: #fff; font: 700 var(--fs-3)/1 inherit; cursor: pointer; }
+.pwa-btn { min-height: 2.75rem; padding: 0 1rem; border: 0; border-radius: var(--r-md); background: var(--color-indigo-600); color: #fff; font: 700 var(--fs-3)/1 var(--font-text); cursor: pointer; }
 .pwa-btn:hover { filter: brightness(1.08); }
-.pwa-x, .pwa-ghost { min-width: 2.75rem; min-height: 2.75rem; border: 0; border-radius: var(--r-md); background: transparent; color: inherit; font: 700 var(--fs-3)/1 inherit; cursor: pointer; opacity: .85; }
+.pwa-x, .pwa-ghost { min-width: 2.75rem; min-height: 2.75rem; border: 0; border-radius: var(--r-md); background: transparent; color: inherit; font: 700 var(--fs-3)/1 var(--font-text); cursor: pointer; opacity: .85; }
 .pwa-x:hover, .pwa-ghost:hover { background: rgba(127,127,127,.15); opacity: 1; }
 .pwa-btn:focus-visible, .pwa-x:focus-visible, .pwa-ghost:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
 .pwa-banner { position: fixed; z-index: 60; left: .75rem; right: .75rem; bottom: calc(4.4rem + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: .8rem; max-width: 30rem; margin: 0 auto; padding: .75rem .8rem; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); color: var(--ink); box-shadow: var(--shadow-3); animation: pwa-in .4s var(--ease) both; }
@@ -195,7 +197,11 @@ html.dark .fx-tag.is-strong { background: color-mix(in srgb, var(--color-emerald
 @keyframes pwa-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .pwa-banner, .pwa-banner.is-out { animation: none; } }
 
-/* Thanh trên của đề thi ở điện thoại: nút Tập trung chỉ còn biểu tượng, đồng hồ gọn hơn để không tràn ngang */
+/* Thanh trên của đề thi: nhãn dài của nút Aa chỉ dành cho menu "⋯" ở màn luyện tập. Điện thoại: nút Tập trung chỉ còn biểu tượng, đồng hồ gọn hơn */
+.exam-header .pr-menu-t { display: none; }
+.exam-header .btn, .exam-header .fx-btn { white-space: nowrap; }
+.exam-header .timer-pill { flex: none; }
+aside .fx-legend { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
 @media (max-width: 640px) {
   .exam-header .fx-btn-t { display: none; }
   .exam-header .fx-tools .fx-btn { padding: 0; min-width: 2.75rem; }
@@ -203,8 +209,12 @@ html.dark .fx-tag.is-strong { background: color-mix(in srgb, var(--color-emerald
   .exam-header .ml-auto { gap: .35rem; }
 }
 
-/* ≤480px: không còn chỗ cho khối tên đề + "Đã làm x/y câu" trên thanh đề thi (bị nén thành cột 14px). Tên đề vẫn nằm đầu trang đề. */
-@media (max-width: 480px) { .exam-header .mx-auto > .min-w-0 { display: none; } }
+/* ≤480px: thanh đề thi chỉ giữ số câu đã làm, cỡ chữ, đồng hồ và nút nộp. Tên đề nằm đầu trang đề; ở cỡ này chế độ tập trung không ẩn thêm gì nên bỏ nút. */
+@media (max-width: 480px) {
+  .exam-header .ex-w, .exam-header [data-fx="focus"] { display: none; }
+  .exam-header > .mx-auto { gap: .35rem; padding-left: .5rem; padding-right: .75rem; }
+  .exam-header .btn { padding-left: .85rem; padding-right: .85rem; }
+}
 
 /* --- P10: màn luyện tập — một thanh trên, một hàng nút dưới ---
  * Điện thoại (<1024px): ẩn header, thanh tab và chân trang; #pr-tools là menu "⋯"; hàng nút dính đáy.

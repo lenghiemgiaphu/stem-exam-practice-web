@@ -848,7 +848,10 @@
         : saBody(q, a, !!g, g);
 
     const footer = reviewing ? reviewPanel(q, a, g) : "";
-    const head = practicing ? "" : `<div class="flex flex-wrap items-center gap-2"><span class="q-num">Câu ${num}</span>${meta}</div>`;
+    const flag = paper
+      ? `<button type="button" class="q-flag" data-action="flag-q" data-q="${q.id}" aria-pressed="${!!ctx.flagged[q.id]}" aria-label="Đánh dấu câu ${num} để xem lại"><i class="fa-solid fa-flag" aria-hidden="true"></i>Đánh dấu</button>`
+      : "";
+    const head = practicing ? "" : `<div class="flex flex-wrap items-center gap-2"><span class="q-num">Câu ${num}</span>${meta}${flag}</div>`;
 
     return `<article id="card-${q.id}" class="question-card ${paper || practicing ? "" : "card"}" data-qid="${q.id}">
       ${head}
@@ -891,6 +894,53 @@
       .join("");
   }
 
+  /* Vạch chia đoạn văn | câu hỏi (màn hình từ 1200px): kéo, phím mũi tên, bấm đúp để về mặc định. Tỉ lệ nhớ trên thiết bị. */
+  const SPLIT = { min: 30, max: 70, def: 52 };
+  const clampSplit = (v) => (Number.isFinite(v) ? Math.round(Math.min(SPLIT.max, Math.max(SPLIT.min, v))) : SPLIT.def);
+  let splitNow = SPLIT.def;
+  try {
+    splitNow = clampSplit(Number(localStorage.getItem("labluyen_split") || SPLIT.def));
+  } catch (_) {
+    /* bộ nhớ bị chặn: dùng tỉ lệ mặc định */
+  }
+  const splitStyle = () => `--split-a:${splitNow}fr;--split-b:${100 - splitNow}fr`;
+  function setSplit(v, save) {
+    splitNow = clampSplit(v);
+    $$(".passage-layout").forEach((el) => el.setAttribute("style", splitStyle()));
+    $$(".split-bar").forEach((el) => {
+      el.setAttribute("aria-valuenow", splitNow);
+      el.setAttribute("aria-valuetext", `Đoạn văn chiếm ${splitNow}%`);
+    });
+    if (!save) return;
+    try {
+      localStorage.setItem("labluyen_split", splitNow);
+    } catch (_) {
+      /* bộ nhớ bị chặn: tỉ lệ chỉ giữ trong lần mở này */
+    }
+  }
+  view.addEventListener("pointerdown", (e) => {
+    const bar = e.target.closest(".split-bar");
+    if (!bar || e.button) return;
+    e.preventDefault();
+    bar.focus({ preventScroll: true });
+    bar.setPointerCapture(e.pointerId);
+    const r = bar.parentElement.getBoundingClientRect();
+    const move = (ev) => setSplit(((ev.clientX - r.left) / r.width) * 100);
+    const done = () => {
+      bar.removeEventListener("pointermove", move);
+      setSplit(splitNow, true);
+    };
+    bar.addEventListener("pointermove", move);
+    bar.addEventListener("lostpointercapture", done, { once: true });
+  });
+  view.addEventListener("dblclick", (e) => e.target.closest(".split-bar") && setSplit(SPLIT.def, true));
+  view.addEventListener("keydown", (e) => {
+    const to = e.target.matches(".split-bar") && { ArrowLeft: splitNow - 2, ArrowRight: splitNow + 2, Home: SPLIT.min, End: SPLIT.max, Enter: SPLIT.def }[e.key];
+    if (!to) return;
+    e.preventDefault();
+    setSplit(to, true);
+  });
+
   // Một khối đoạn văn + các câu hỏi dùng chung nó. layout: "exam" (2 cột, ghim đoạn văn ở màn hình rộng),
   // "review" / "practice" (đoạn văn ở trên, có thể thu gọn).
   function passageGroupHtml(p, qs, layout) {
@@ -904,7 +954,7 @@
         <p class="passage-instruction">${rich(p.instruction || kind.instruction)}</p>
         <span class="passage-range">${range}</span>
       </div>
-      <div class="passage-layout">
+      <div class="passage-layout" style="${splitStyle()}">
         <section class="passage-pane" aria-label="${esc(kind.label)}">
           <header class="passage-bar">
             <span class="passage-kind"><i class="fa-solid fa-book-open" aria-hidden="true"></i>${esc(kind.label)}</span>
@@ -912,6 +962,7 @@
           </header>
           <div class="passage-body" id="${id}" tabindex="0" role="region" aria-label="Nội dung đoạn văn">${p.title ? `<h3 class="passage-title">${rich(p.title)}</h3>` : ""}${passageBodyHtml(p)}</div>
         </section>
+        ${layout === "review" ? "" : `<div class="split-bar" role="separator" tabindex="0" aria-orientation="vertical" aria-label="Độ rộng đoạn văn" aria-controls="${id}" aria-valuemin="${SPLIT.min}" aria-valuemax="${SPLIT.max}" aria-valuenow="${splitNow}" aria-valuetext="Đoạn văn chiếm ${splitNow}%" title="Kéo để đổi độ rộng, bấm đúp để trả về mặc định"></div>`}
         <div class="passage-questions">${cards}</div>
       </div>
     </div>`;
@@ -1856,7 +1907,7 @@
     const now = Date.now();
     Track.end(examHolder, "abandon"); // bài thi trước đó (nếu còn dở) bị thay thế
     examHolder.track = null;
-    session = { examId, startedAt: now, endsAt: now + minutes * 60000, durationSec: minutes * 60, answers: {} };
+    session = { examId, startedAt: now, endsAt: now + minutes * 60000, durationSec: minutes * 60, answers: {}, flagged: {} };
     saveSession();
     closeModal();
     if (location.hash === "#/take") route();
@@ -1866,6 +1917,8 @@
   /* =====================================================================
    * Exam engine (continuous vertical scroll)
    * ===================================================================== */
+  const EXAM_LEGEND = `<p class="fx-legend">${[["", "Chưa làm"], ["done-solid", "Đã làm"], ["cur", "Đang ở"], ["flag", "Đánh dấu"]].map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join("")}</p>`;
+
   function renderTake() {
     const exam = session && examById.get(session.examId);
     if (!exam) {
@@ -1874,7 +1927,8 @@
       return;
     }
     const list = orderQuestions(exam.questions);
-    ctx = { mode: "exam", answers: session.answers, checked: {}, list };
+    session.flagged = plainObj(session.flagged);
+    ctx = { mode: "exam", answers: session.answers, checked: {}, flagged: session.flagged, list };
     trackExam(exam, list);
     const user = Auth.user;
 
@@ -1896,16 +1950,16 @@
       <div class="mx-auto flex ${wide} items-center gap-3 px-4 py-3">
         <button type="button" data-action="exit-exam" class="flex h-10 w-10 flex-none items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100" aria-label="Thoát khỏi bài thi"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
         <div class="min-w-0">
-          <p class="truncate text-sm font-extrabold text-slate-900 sm:text-base">${esc(exam.title)}</p>
-          <p class="text-xs text-slate-500">Đã làm <strong id="progress-text" class="text-slate-700">0/${list.length}</strong> câu</p>
+          <p class="ex-w truncate text-sm font-extrabold text-slate-900 sm:text-base">${esc(exam.title)}</p>
+          <p class="whitespace-nowrap text-xs text-slate-500"><span class="ex-w">Đã làm </span><strong id="progress-text" class="text-slate-700">0/${list.length}</strong> câu</p>
         </div>
         <div class="ml-auto flex items-center gap-2 sm:gap-3">
           <div id="timer-pill" class="timer-pill" role="timer" aria-label="Thời gian còn lại"><i class="fa-regular fa-clock" aria-hidden="true"></i><span id="timer" class="timer text-lg">--:--</span></div>
-          <button type="button" class="btn btn-primary" data-action="submit-exam"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i><span>Nộp bài</span></button>
+          <button type="button" class="btn btn-primary" data-action="submit-exam">Nộp bài</button>
         </div>
       </div>
       <div class="h-1 bg-slate-200"><div id="progress-bar" class="h-full bg-indigo-500 transition-all" style="width:0%"></div></div>
-      <div class="palette-strip flex gap-2 overflow-x-auto px-4 py-2 lg:hidden" aria-label="Danh sách câu hỏi">${dots()}</div>
+      <div class="palette-strip flex gap-2 overflow-x-auto px-4 py-2 lg:hidden" role="group" aria-label="Danh sách câu hỏi">${dots()}</div>
     </div>
 
     <div class="mx-auto grid ${wide} items-start gap-6 px-4 py-6 lg:grid-cols-[1fr_17rem]">
@@ -1926,7 +1980,7 @@
         <div class="card flex max-h-[calc(100vh-8.5rem)] flex-col p-4">
           <h2 class="text-sm font-extrabold text-slate-900">Danh sách câu hỏi</h2>
           <div class="palette-scroll -mr-1 mt-1 min-h-0 flex-1 overflow-y-auto pr-1">${groupedDots}</div>
-          <div class="mt-4 flex items-center gap-4 text-xs text-slate-500"><span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded bg-indigo-600"></span>Đã làm</span><span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded border border-slate-300 bg-white"></span>Chưa làm</span></div>
+          <div class="mt-4">${EXAM_LEGEND}</div>
         </div>
       </aside>
     </div>
@@ -2017,7 +2071,32 @@
     const answered = ctx.list.filter((q) => isAnswered(q, ctx.answers[q.id])).length;
     $("#progress-text").textContent = `${answered}/${ctx.list.length}`;
     $("#progress-bar").style.width = `${(answered / ctx.list.length) * 100}%`;
-    $$("[data-nav-q]").forEach((el) => el.classList.toggle("answered", isAnswered(bankById.get(el.dataset.navQ), ctx.answers[el.dataset.navQ])));
+    $$("[data-nav-q]").forEach((el) => {
+      const qid = el.dataset.navQ;
+      const done = isAnswered(bankById.get(qid), ctx.answers[qid]);
+      const flagged = !!ctx.flagged[qid];
+      el.classList.toggle("answered", done);
+      el.classList.toggle("is-flagged", flagged);
+      el.setAttribute("aria-label", `Đến câu ${el.textContent}, ${done ? "đã làm" : "chưa làm"}${flagged ? ", đã đánh dấu" : ""}`);
+    });
+  }
+
+  function flagExamQuestion(qid) {
+    if (ctx.flagged[qid]) delete ctx.flagged[qid];
+    else ctx.flagged[qid] = true;
+    saveSession();
+    $(`#card-${qid} .q-flag`)?.setAttribute("aria-pressed", String(!!ctx.flagged[qid]));
+    updateExamProgress();
+  }
+
+  /** Cuộn tới một câu trong đề và đặt focus ở đó để phím Tab đi tiếp từ câu ấy. */
+  function gotoCard(qid) {
+    closeModal(); // bấm số câu trong hộp nộp bài hoặc trong khung xem nhanh đoạn văn thì đóng khung trước
+    const card = $(`#card-${qid}`);
+    if (!card) return;
+    card.tabIndex = -1;
+    card.focus({ preventScroll: true });
+    card.scrollIntoView({ behavior: window.LabPrefs?.reducedMotion?.() ? "auto" : "smooth", block: "start" });
   }
 
   function startTimer() {
@@ -2055,11 +2134,23 @@
   }
 
   function requestSubmit() {
-    const unanswered = ctx.list.filter((q) => !isAnswered(q, ctx.answers[q.id])).length;
+    const left = ctx.list.filter((q) => !isAnswered(q, ctx.answers[q.id]));
+    const marked = ctx.list.filter((q) => ctx.flagged[q.id]);
+    const group = (title, qs) =>
+      qs.length
+        ? `<section class="mt-4"><h3 class="text-sm font-bold text-slate-900">${title}: ${qs.length}</h3>
+          <div class="mt-2 flex max-h-40 flex-wrap gap-2 overflow-y-auto p-1">${qs
+            .map((q) => {
+              const n = ctx.list.indexOf(q) + 1;
+              return `<button type="button" class="nav-dot ${left.includes(q) ? "" : "answered"}" data-action="goto-q" data-q="${q.id}" aria-label="Đến câu ${n}">${n}</button>`;
+            })
+            .join("")}</div></section>`
+        : "";
     openModal(
       `<div class="p-6 sm:p-7">
         ${modalHeader("Nộp bài?")}
-        <p class="mt-3 text-slate-600">${unanswered ? `Bạn còn <strong class="text-rose-600">${unanswered}</strong> câu chưa trả lời. ` : "Bạn đã trả lời tất cả các câu. "}Sau khi nộp, bạn sẽ không thể chỉnh sửa bài làm.</p>
+        <p class="mt-3 text-slate-600">${left.length ? "" : "Bạn đã trả lời tất cả các câu. "}Sau khi nộp, bạn không sửa được bài làm.${left.length || marked.length ? " Bấm số câu để quay lại câu đó." : ""}</p>
+        ${group("Câu chưa trả lời", left)}${group("Câu đã đánh dấu", marked)}
         <div class="mt-6 flex justify-end gap-2.5"><button type="button" class="btn btn-ghost" data-action="close-modal" autofocus>Làm tiếp</button><button type="button" class="btn btn-primary" data-action="confirm-submit"><i class="fa-solid fa-paper-plane" aria-hidden="true"></i>Nộp bài</button></div>
       </div>`
     );
@@ -2824,6 +2915,7 @@
       case "practice-menu": togglePracticeMenu(el.getAttribute("aria-expanded") !== "true"); break;
       case "goto-practice-q": closeModal(); gotoQuestion(Number(el.dataset.i)); break;
       case "toggle-flag": toggleFlag(); break;
+      case "flag-q": flagExamQuestion(el.dataset.q); break;
       case "next-flagged": closeModal(); gotoNextFlagged(); break;
       case "finish-practice": requestFinishPractice(); break;
       case "confirm-finish-practice": finishPractice(); break;
@@ -2851,8 +2943,7 @@
         renderExams();
         break;
       case "goto-q":
-        closeModal(); // bấm số chỗ trống trong khung xem nhanh đoạn văn thì đóng khung rồi cuộn tới câu
-        $(`#card-${el.dataset.q}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        gotoCard(el.dataset.q);
         break;
       case "toggle-passage": {
         const pane = el.closest(".passage-pane");

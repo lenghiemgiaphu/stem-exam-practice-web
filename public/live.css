@@ -116,7 +116,7 @@ html.ar-proj { font-size: clamp(20px, 1.9vw, 44px); }
 .ar-bar .grow { flex: 1; min-width: 0; }
 .ar-room-id { margin: 0; font-size: var(--fs-2); font-weight: 700; opacity: .85; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ar-room-title { margin: 0; font-size: var(--fs-5); font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ar-ibtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .75rem; box-sizing: border-box; border: 1px solid rgba(255,255,255,.28); border-radius: var(--r-md); background: rgba(255,255,255,.1); color: #fff; font: 700 var(--fs-3)/1 inherit; cursor: pointer; text-decoration: none; transition: background var(--dur-fast) var(--ease); }
+.ar-ibtn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0 .75rem; box-sizing: border-box; border: 1px solid rgba(255,255,255,.28); border-radius: var(--r-md); background: rgba(255,255,255,.1); color: #fff; font: 700 var(--fs-3)/1 var(--font-text); cursor: pointer; text-decoration: none; transition: background var(--dur-fast) var(--ease); }
 .ar-ibtn:hover { background: rgba(255,255,255,.2); }
 .ar-ibtn svg { width: 1.2rem; height: 1.2rem; flex: none; }
 .ar-ibtn[aria-pressed="true"] { background: #fff; color: var(--color-indigo-900); }
