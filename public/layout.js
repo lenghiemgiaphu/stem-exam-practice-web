@@ -21,7 +21,6 @@
   "use strict";
   if (window.LabLayout) return;
 
-  const INTRO_KEY = "labluyen_home_intro"; // cùng khóa với today.js: giá trị JSON "0" = đã thu gọn phần giới thiệu
   const OFF = "lay-off";
   const FOOT_MODES = ["full", "compact", "hidden"];
   const FOOT_NAMES = ["learn", "tools", "info"];
@@ -289,28 +288,11 @@
   };
 
   /* =====================================================================
-   * 6. ĐĂNG KÝ KHỐI CỦA TỪNG TRANG (lượt này: Trang chủ + bảng Hôm nay, Thành tích)
+   * 6. ĐĂNG KÝ KHỐI CỦA TỪNG TRANG (hiện có: Hôm nay, Thành tích)
    *    Trang khác: gọi LabLayout.register("<trang>", [...]) ở lượt sau — không sửa phần lõi phía trên.
    * ===================================================================== */
 
-  /* ---- Phần giới thiệu bên dưới bảng "Hôm nay": cùng khóa/logic với today.js (applyIntro) ---- */
-  const introShown = () => {
-    try { return JSON.parse(localStorage.getItem(INTRO_KEY)) !== "0"; } catch { return true; }
-  };
-  function applyIntroDom(show) {
-    const today = document.getElementById("p7-today");
-    let n = today && today.nextElementSibling;
-    while (n) { n.hidden = !show; n = n.nextElementSibling; } // đúng như applyIntro() của today.js
-    const t = document.querySelector(".p7-intro-toggle");
-    if (t) { t.textContent = show ? "Thu gọn phần giới thiệu" : "Hiện phần giới thiệu"; t.setAttribute("aria-pressed", String(!show)); }
-  }
-  function setIntro(show) {
-    try { localStorage.setItem(INTRO_KEY, JSON.stringify(show ? "1" : "0")); } catch { /* không lưu được: vẫn áp dụng cho phiên này */ }
-    applyIntroDom(show);
-  }
-
   const TODAY = "Bảng Hôm nay";
-  const HOME = "Nội dung trang chủ";
   register("home", [
     { id: "today.countdown", label: "Đếm ngược kỳ thi", selector: ".p7-countdown", group: TODAY },
     { id: "today.goal", label: "Mục tiêu hằng ngày", selector: ".p7-goal", group: TODAY },
@@ -321,25 +303,8 @@
     { id: "today.cards", label: "Thẻ ghi nhớ", selector: "#p7-cards", group: TODAY, needsContent: true },
     { id: "today.quests", label: "Nhiệm vụ hôm nay", selector: "#p7-quests-slot", group: TODAY },
     { id: "today.weekly", label: "Tuần này so với tuần trước", selector: "#p7-weekly-slot", group: TODAY },
-    { id: "today.shortcuts", label: "Lối tắt", selector: ".p7-shortcuts", group: TODAY },
-    // Các khối do renderHome (app.js) dựng, nằm trực tiếp trong #view.
-    { id: "home.hero", label: "Banner đầu trang", selector: ".hero-bg", wrap: "#view", group: HOME, hintFrom: "h1, h2" },
-    { id: "home.new", label: "Giới thiệu tính năng mới", selector: 'section[aria-labelledby="new-title"]', group: HOME, hintFrom: "h2" },
-    { id: "home.engage", label: "Khối động lực học tập", selector: 'section[aria-labelledby="engage-title"]', group: HOME, hintFrom: "h2" },
-    { id: "home.features", label: "Tính năng chính", selector: 'section[aria-labelledby="features-title"]', group: HOME, hintFrom: "h2" },
-    { id: "home.flow", label: "Học theo 3 bước", selector: 'section[aria-labelledby="flow-title"]', group: HOME, hintFrom: "h2" },
-    { id: "home.cta", label: "Lời kêu gọi cuối trang", selector: "#view > section.mt-20.max-w-6xl:not([aria-labelledby])", group: HOME, hintFrom: "h2" },
-  ], {
-    title: "Trang chủ",
-    controls: [{
-      id: "home.intro", group: HOME, label: "Phần giới thiệu bên dưới",
-      hint: "Tắt = thu gọn phần giới thiệu, giống nút “Thu gọn phần giới thiệu” ở mục Lối tắt.",
-      present: () => !!document.getElementById("p7-today"),
-      get: introShown,
-      set: setIntro,
-      reset: () => { if (!introShown()) setIntro(true); },
-    }],
-  });
+    { id: "home.start", label: "Chọn môn để luyện", selector: "#home-start", group: TODAY },
+  ], { title: "Hôm nay" });
 
   register("profile", [
     { id: "profile.level", label: "Cấp độ và XP", selector: '[data-block="profile.level"]', group: "Thành tích" },

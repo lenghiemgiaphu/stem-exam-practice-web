@@ -12,7 +12,7 @@
   const readJson = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 
   /* =====================================================================
-   * 1. Header: thu nhỏ khi cuộn, gạch chân trượt, menu "Thêm", aria-current
+   * 1. Header: thu nhỏ khi cuộn, gạch chân trượt, mục con của nhóm đang mở, aria-current
    * ===================================================================== */
   const header = $("#site-header");
   const nav = header && $("nav", header);
@@ -25,7 +25,7 @@
     if (!nav || !ink) return;
     const list = $("#main-nav");
     const visible = list && list.offsetParent !== null;
-    const target = visible && ($("#main-nav > li > a.is-active") || ($("#more-toggle.is-active")));
+    const target = visible && $("#main-nav > li > a.is-active");
     if (!target) { ink.style.opacity = "0"; return; }
     const nr = nav.getBoundingClientRect();
     const r = target.getBoundingClientRect();
@@ -34,54 +34,31 @@
     ink.style.opacity = "1";
   }
 
+  // Menu 5 nhóm. Router (app.js, navKey) đánh dấu nhóm đang mở; các trang trong nhóm hiện ở #subnav. Thêm trang mới = thêm một dòng ở đây + navKey.
+  const SECTIONS = {
+    today: [["#/", "Hôm nay"], ["#/plan", "Kế hoạch học"]],
+    learn: [["#/bank", "Chuyên đề"], ["#/review", "Ôn tập"], ["#/mistakes", "Sổ tay lỗi sai"], ["#/flashcards", "Thẻ ghi nhớ"], ["#/ai-quiz", "Quiz AI"]],
+    progress: [["#/stats", "Thống kê"], ["#/history", "Lịch sử"], ["#/profile", "Thành tích"]],
+    class: [["#/live", "Đấu trực tiếp"], ["#/builder", "Trình tạo đề"]],
+  };
+  const subnav = $("#subnav");
+
   function syncActive() {
     const name = hashName();
-    // Router đặt navKey = "" cho #/profile nên tự bật is-active cho mục "Tôi/Thành tích".
-    $$('[data-nav="profile"]').forEach((a) => a.classList.toggle("is-active", name === "profile"));
-    $$("[data-nav]").forEach((a) => (a.classList.contains("is-active") ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-    const toggle = $("#more-toggle");
-    if (toggle) toggle.classList.toggle("is-active", !!$("#more-menu .is-active"));
+    const active = $("#tabbar .is-active");
+    const pages = (name !== "practice" && active && SECTIONS[active.dataset.nav]) || [];
+    if (subnav) {
+      subnav.hidden = !pages.length;
+      subnav.innerHTML = `<div class="subnav-in">${pages.map(([href, label]) => `<a href="${href}"${href === `#/${name}` ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</div>`;
+      const cur = $("[aria-current]", subnav);
+      if (cur) cur.parentElement.scrollLeft = cur.offsetLeft - 16; // màn hẹp: mục đang mở luôn nhìn thấy
+    }
+    // "page" chỉ khi liên kết trỏ đúng trang đang mở; đang ở trang con của nhóm thì là "true".
+    $$("[data-nav]").forEach((a) => (a.classList.contains("is-active") ? a.setAttribute("aria-current", a.getAttribute("href") === `#/${name}` ? "page" : "true") : a.removeAttribute("aria-current")));
     moveInk();
   }
 
-  // Menu "Thêm"
-  const moreToggle = $("#more-toggle");
-  const moreMenu = $("#more-menu");
-  const moreItems = () => $$("[role='menuitem']", moreMenu);
-  function openMore(focusFirst) {
-    if (!moreMenu) return;
-    moreMenu.classList.remove("hidden");
-    moreToggle.setAttribute("aria-expanded", "true");
-    moreItems().forEach((a, i) => a.setAttribute("tabindex", i === 0 ? "0" : "-1"));
-    if (focusFirst) (moreItems().find((a) => a.classList.contains("is-active")) || moreItems()[0]).focus();
-  }
-  function closeMore(refocus) {
-    if (!moreMenu || moreMenu.classList.contains("hidden")) return;
-    moreMenu.classList.add("hidden");
-    moreToggle.setAttribute("aria-expanded", "false");
-    if (refocus) moreToggle.focus();
-  }
-  if (moreToggle && moreMenu) {
-    moreToggle.addEventListener("click", () => (moreMenu.classList.contains("hidden") ? openMore(false) : closeMore(false)));
-    moreToggle.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowDown" || e.key === "Enter" || e.key === " ") { e.preventDefault(); openMore(true); }
-    });
-    moreMenu.addEventListener("keydown", (e) => {
-      const items = moreItems();
-      const i = items.indexOf(document.activeElement);
-      const go = (n) => { items.forEach((a) => a.setAttribute("tabindex", "-1")); items[n].setAttribute("tabindex", "0"); items[n].focus(); };
-      if (e.key === "ArrowDown") { e.preventDefault(); go((i + 1) % items.length); }
-      else if (e.key === "ArrowUp") { e.preventDefault(); go((i - 1 + items.length) % items.length); }
-      else if (e.key === "Home") { e.preventDefault(); go(0); }
-      else if (e.key === "End") { e.preventDefault(); go(items.length - 1); }
-      else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeMore(true); }
-      else if (e.key === "Tab") closeMore(false);
-    });
-    document.addEventListener("click", (e) => { if (!moreMenu.classList.contains("hidden") && !e.target.closest(".more-wrap")) closeMore(false); });
-    moreMenu.addEventListener("click", () => closeMore(false));
-  }
-
-  window.addEventListener("hashchange", () => { closeMore(false); syncActive(); renderChip(true); });
+  window.addEventListener("hashchange", () => { syncActive(); renderChip(true); });
   window.addEventListener("resize", moveInk);
   if (nav && "ResizeObserver" in window) new ResizeObserver(moveInk).observe(nav);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(moveInk);
@@ -174,7 +151,7 @@
 
   const RECENT_KEY = "labluyen_cmdk_recent";
   const PAGES = [
-    { id: "p:home", label: "Trang chủ", href: "#/", icon: "fa-house", extra: "home" },
+    { id: "p:home", label: "Hôm nay", href: "#/", icon: "fa-house", extra: "home trang chu" },
     { id: "p:bank", label: "Ngân hàng câu hỏi", href: "#/bank", icon: "fa-book-open", extra: "luyen tap cau hoi" },
     { id: "p:exams", label: "Đề thi thử", href: "#/exams", icon: "fa-file-pen", extra: "de thi thu kiem tra" },
     { id: "p:ai", label: "Quiz AI", href: "#/ai-quiz", icon: "fa-wand-magic-sparkles", extra: "tao quiz tai lieu" },

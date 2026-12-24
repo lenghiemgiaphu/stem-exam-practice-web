@@ -739,7 +739,7 @@
     return stage(s, "host", "finished", `<h1 class="ar-fin-title" id="ar-focus" tabindex="-1">Kết quả cuối cùng</h1>${podiumHtml(s.leaderboard)}
       ${teamBoardHtml(s, -1) ? `<div style="margin-top:1.25rem">${teamBoardHtml(s, -1)}</div>` : ""}
       <div class="ar-panel" style="margin-top:1.25rem"><h2 class="ar-title-s">Toàn bộ bảng xếp hạng cá nhân</h2>${board(s.leaderboard)}</div>
-      <div class="ar-fin-actions"><a href="#/live/host" class="btn btn-primary btn-lg">Chơi lại (tạo trận mới)</a><a href="#/" class="btn btn-secondary btn-lg">Về trang chủ</a><a href="#/live" class="btn btn-secondary btn-lg">Trang đấu trực tiếp</a></div>`);
+      <div class="ar-fin-actions"><a href="#/live/host" class="btn btn-primary btn-lg">Chơi lại (tạo trận mới)</a><a href="#/" class="btn btn-secondary btn-lg">Về trang Hôm nay</a><a href="#/live" class="btn btn-secondary btn-lg">Trang đấu trực tiếp</a></div>`);
   }
 
   /* ---------- Player ---------- */
@@ -832,7 +832,7 @@
       <div class="ar-reward" style="margin-top:1rem">${window.LabGame?.rewardHtml(L.reward) || ""}</div>
       ${teamBoardHtml(s, me.team) ? `<div style="margin-top:1rem">${teamBoardHtml(s, me.team)}</div>` : ""}
       <div class="ar-panel" style="margin-top:1rem"><h2 class="ar-title-s">Bảng xếp hạng</h2>${board(s.leaderboard, { me })}</div>
-      <div class="ar-fin-actions"><a href="#/live" class="btn btn-primary btn-lg">Chơi lại</a><a href="#/" class="btn btn-secondary btn-lg">Về trang chủ</a><a href="#/profile" class="btn btn-secondary btn-lg">Xem thành tích</a></div>`);
+      <div class="ar-fin-actions"><a href="#/live" class="btn btn-primary btn-lg">Chơi lại</a><a href="#/" class="btn btn-secondary btn-lg">Về trang Hôm nay</a><a href="#/profile" class="btn btn-secondary btn-lg">Xem thành tích</a></div>`);
   }
 
   /* ---------- Thẻ kết quả (canvas → PNG) ---------- */

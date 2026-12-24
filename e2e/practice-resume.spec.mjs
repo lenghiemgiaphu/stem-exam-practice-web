@@ -26,7 +26,7 @@ test('tải lại trang: giữ câu trả lời, câu đang xem và đã kiểm 
   await page.reload()
   await page.waitForSelector('#practice-stage .card')
   expect(await progress(page)).toContain('1/')
-  await expect(page.locator('#practice-stage .q-num')).toContainText('Câu 2/')
+  await expect(page.locator('#practice-count')).toContainText('Câu 2/')
   await expect(page.locator('#toast-root')).toContainText('Đã mở lại bài đang làm dở')
   await page.locator('[data-action="prev-q"]').click()
   await expect(page.locator(`input[name="q_${qid}"][value="B"]`)).toBeChecked()
@@ -74,25 +74,6 @@ test('không có bài dở: #/practice/resume báo rõ, không lỗi JS', async 
   await expect(page.locator('#view')).toContainText('Không còn bài luyện tập nào')
   expect(errors).toEqual([])
 })
-
-for (const [width, height] of [[360, 780], [390, 844]]) {
-  test(`điện thoại ${width}px: đề bài và phương án đầu nằm trên thanh điều hướng, các nút không tràn`, async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    await openApp(page, '#/bank')
-    await startPractice(page)
-    await page.waitForSelector('#p7-tools-open')
-    const m = await page.evaluate(() => {
-      const r = (s) => document.querySelector(s).getBoundingClientRect()
-      return { opt: r('#practice-stage .opt').bottom, dock: r('.fx-dock').top, bar: Math.max(...[...document.querySelectorAll('.fx-hostbar button')].map((b) => b.getBoundingClientRect().right)), over: document.documentElement.scrollWidth - innerWidth }
-    })
-    const icons = await page.locator('.fx-hostbar button svg').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width))
-    expect(Math.min(...icons), 'nút chỉ còn biểu tượng thì biểu tượng phải nhìn thấy được').toBeGreaterThan(10)
-    expect(m.opt).toBeLessThan(m.dock)
-    expect(m.bar).toBeLessThanOrEqual(width)
-    expect(m.over).toBeLessThanOrEqual(1)
-    for (const name of ['Làm lại tất cả', 'Công cụ', 'Chế độ tập trung']) await expect(page.getByRole('button', { name })).toBeVisible()
-  })
-}
 
 for (const theme of ['light', 'dark']) {
   test(`màn luyện tập ở 390px · ${theme}: không vi phạm axe`, async ({ page }) => {

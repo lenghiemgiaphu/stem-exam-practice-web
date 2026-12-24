@@ -238,7 +238,6 @@ mark { background: #fde68a; color: inherit; border-radius: 3px; padding: 0 1px; 
 }
 .btn-flag-on { background: #ffedd5; color: #c2410c; border: 1.5px solid #fdba74; }
 .btn-flag-on:hover:not(:disabled) { background: #fed7aa; }
-.timer-pill.done { background: #e2e8f0; color: #64748b; }
 
 /* ---------- Drag & drop ---------- */
 .dd-rows { display: grid; gap: .75rem; }

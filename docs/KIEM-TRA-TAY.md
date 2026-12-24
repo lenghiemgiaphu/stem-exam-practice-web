@@ -4,11 +4,11 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 
 ## M1 — Hôm nay, Sổ tay, Ghi chú, Sao lưu
 **Onboarding / Hôm nay**
-1. Xóa dữ liệu trang → mở `/index.html#/`: trang chủ cũ hiện nguyên vẹn, ~1 giây sau có hộp thoại 3 bước. Bấm "Bỏ qua" → tải lại: không hỏi lại.
+1. Xóa dữ liệu trang → mở `/index.html#/`: trang "Hôm nay" hiện phần chọn môn, ~1 giây sau có hộp thoại 3 bước. Bấm "Bỏ qua" → tải lại: không hỏi lại.
 2. Xóa dữ liệu, làm lại và hoàn thành 3 bước → toast "Đã lưu cá nhân hóa".
-3. Làm 1 bài luyện tập 5 câu → về `#/`: bảng "Hôm nay" nằm trên phần giới thiệu; vòng mục tiêu hiện đúng 5/20 (hoặc mục tiêu bạn chọn); chuỗi 1 ngày.
+3. Làm 1 bài luyện tập 5 câu → về `#/`: bảng "Hôm nay" chỉ có một nút chính (việc nên làm đầu tiên); vòng mục tiêu hiện đúng 5/20 (hoặc mục tiêu bạn chọn); chuỗi 1 ngày.
 4. Đặt ngày thi (Thành tích → Cá nhân hóa) → thẻ đếm ngược xuất hiện, bấm để sửa/xóa.
-5. Thử "Thu gọn phần giới thiệu".
+5. Menu có đúng 5 mục (điện thoại: thanh dưới); các trang con nằm ở hàng mục phụ ngay dưới header.
 
 **Sổ tay lỗi sai**
 1. Cố ý sai 3 câu trong một bài → `#/mistakes` liệt kê đúng 3 câu, "Sai 1 lần".
@@ -52,9 +52,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 ## Đợt M4 → M6 (kế hoạch học, gia sư AI, Live nâng cao, chất lượng)
 
 ### Kế hoạch học `#/plan`
-1. Làm vài bài ở các chuyên đề khác nhau (cố ý sai một chuyên đề ≥3 câu), vào **Thêm → Kế hoạch học** (hoặc Ctrl+K “kế hoạch”) → chọn 14 ngày, 45 phút → **Tạo kế hoạch**. Chuyên đề bạn làm sai nhiều phải xuất hiện sớm; ngày thứ 6 có “Đề thi thử”; ngày cuối nhẹ.
+1. Làm vài bài ở các chuyên đề khác nhau (cố ý sai một chuyên đề ≥3 câu), vào **Hôm nay → Kế hoạch học** (hoặc Ctrl+K “kế hoạch”) → chọn 14 ngày, 45 phút → **Tạo kế hoạch**. Chuyên đề bạn làm sai nhiều phải xuất hiện sớm; ngày thứ 6 có “Đề thi thử”; ngày cuối nhẹ.
 2. Bấm một nhiệm vụ → mở đúng trang luyện tập chuyên đề đó. Làm ≥60% số câu của nhiệm vụ rồi quay lại → nhiệm vụ tự được tick. Thử tick tay, **Dời**, **Bỏ**.
-3. **Hôm nay làm gì** cuộn tới khối hôm nay; trang chủ (bảng Hôm nay) có thẻ “Kế hoạch hôm nay”.
+3. **Hôm nay làm gì** cuộn tới khối hôm nay; trang Hôm nay có thẻ “Kế hoạch hôm nay”.
 4. **Tạo lại kế hoạch** hỏi xác nhận; **Hủy** trả focus về nút.
 5. Không có `GEMINI_API_KEY`: bấm **Viết lại kế hoạch bằng AI** → thông báo thân thiện, kế hoạch luật còn nguyên. Có khóa: kế hoạch đổi nhãn “AI (đã kiểm tra lại)”, mọi liên kết vẫn mở được; thử tắt mạng giữa chừng → vẫn an toàn.
 6. Sáng/tối, 360px, reduced-motion, bàn phím (Tab/Space tick).

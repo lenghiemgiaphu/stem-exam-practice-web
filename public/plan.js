@@ -387,7 +387,7 @@
     const d = P.parseDay(key);
     return d ? `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : key;
   };
-  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Kế hoạch học</span></nav>`;
+  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><span aria-current="page">Kế hoạch học</span></nav>`;
   const ui = { busy: false, mode: "14", minutes: 30, notice: "" };
 
   const subjChip = (key) => (SUBJ[key] ? `<span class="p7-chip-subj ${SUBJ[key].badge}">${esc(SUBJ[key].label)}</span>` : "");

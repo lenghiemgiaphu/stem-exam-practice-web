@@ -13,7 +13,7 @@
   const state = { tab: "all", subject: "", grade: "", topic: "", level: "", status: "open", shown: PAGE };
   let entries = [];
 
-  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Sổ tay lỗi sai</span></nav>`;
+  const crumbs = `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><span aria-current="page">Sổ tay lỗi sai</span></nav>`;
 
   function build() {
     const marks = Marks.load().items;
@@ -158,7 +158,6 @@
     App.startPracticeSession({
       list: qs,
       meta: { subject: first.subject, grade: first.grade, topic: "Sổ tay lỗi sai", types: [], levels: [], mistakes: true },
-      crumbs: `<a href="#/mistakes" class="hover:text-indigo-600">Sổ tay lỗi sai</a>`,
       heading: "Luyện lại câu sai",
     });
   }

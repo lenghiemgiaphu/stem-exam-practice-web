@@ -211,7 +211,7 @@
     W.counts = counts;
   }
 
-  const crumbs = (cur) => `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Trang chủ</a><span aria-hidden="true">/</span><a href="#/exams">Đề thi</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cur)}</span></nav>`;
+  const crumbs = (cur) => `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><a href="#/exams">Đề thi</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cur)}</span></nav>`;
   const stepper = () => `<ol class="p7-stepper" aria-label="Các bước tạo đề">${["Cấu trúc", "Chọn câu", "Hoàn tất"].map((t, i) => `<li class="${i + 1 < W.step ? "is-done" : ""}" ${i + 1 === W.step ? 'aria-current="step"' : ""}><b>${i + 1 < W.step ? "✓" : i + 1}</b><span>${t}</span></li>`).join("")}</ol>`;
 
   /* ---------- Bước 1 ---------- */

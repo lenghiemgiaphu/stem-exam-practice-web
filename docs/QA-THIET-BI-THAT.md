@@ -49,7 +49,7 @@ Những điều dưới đây **chưa từng được kiểm tự động** vì 
 ## E. Giao diện và trợ năng (5 phút)
 | # | Bước | Kết quả mong đợi |
 |---|---|---|
-| E1 | Đổi **sáng ↔ tối** (nút giao diện) rồi mở: Trang chủ, Ngân hàng, Thống kê, Trình tạo đề, Quyền riêng tư | Chữ rõ, không có vùng “trắng chói” lẫn trong nền tối |
+| E1 | Đổi **sáng ↔ tối** (nút giao diện) rồi mở: Hôm nay, Ngân hàng, Thống kê, Trình tạo đề, Quyền riêng tư | Chữ rõ, không có vùng “trắng chói” lẫn trong nền tối |
 | E2 | Mở khi hệ điều hành đang ở chế độ tối, chưa chọn giao diện | Tự theo hệ điều hành; **không nháy** sáng→tối khi tải |
 | E3 | Cỡ chữ lớn: tăng cỡ chữ hệ điều hành (hoặc “Cỡ chữ” trong ứng dụng) | Không chữ bị cắt/chồng; không phải cuộn ngang |
 | E4 | iPhone: **xoay ngang** | Bố cục vẫn dùng được |

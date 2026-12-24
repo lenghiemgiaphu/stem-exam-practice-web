@@ -82,10 +82,6 @@
     }
     return idx;
   })();
-  const topicCount = Object.values(topicIndex).reduce(
-    (sum, grades) => sum + Object.values(grades).reduce((s, topics) => s + Object.keys(topics).length, 0),
-    0
-  );
 
   const practiceHref = (subject, grade, topic, cfg) => {
     const base = `#/practice/${subject}/${grade}/${encodeURIComponent(topic)}`;
@@ -355,7 +351,7 @@
     }
   }
 
-  /** Thông tin bài luyện tập đang dở cho thẻ "Tiếp tục" ở trang chủ; null nếu không có hoặc câu hỏi không còn. */
+  /** Thông tin bài luyện tập đang dở cho thẻ "Tiếp tục" ở trang Hôm nay; null nếu không có hoặc câu hỏi không còn. */
   function practiceInProgress() {
     const s = readPractice();
     if (!s || !s.ids.every((id) => bankById.has(id))) return null;
@@ -620,10 +616,10 @@
         let mark = "";
         if (locked && k === q.correctAnswer) {
           cls += " is-correct";
-          mark = '<i class="fa-solid fa-circle-check ml-auto pt-1 text-emerald-600" aria-label="Đáp án đúng"></i>';
+          mark = '<i class="fa-solid fa-circle-check ml-auto pt-1 text-emerald-600" role="img" aria-label="Đáp án đúng"></i>';
         } else if (locked && k === a) {
           cls += " is-wrong";
-          mark = '<i class="fa-solid fa-circle-xmark ml-auto pt-1 text-rose-500" aria-label="Bạn đã chọn"></i>';
+          mark = '<i class="fa-solid fa-circle-xmark ml-auto pt-1 text-rose-500" role="img" aria-label="Bạn đã chọn"></i>';
         }
         return `<label class="opt ${cls}">
           <input class="sr-only" type="radio" name="q_${q.id}" value="${k}" data-q="${q.id}" ${a === k ? "checked" : ""} ${locked ? "disabled" : ""}>
@@ -1095,7 +1091,6 @@
    * Home
    * ===================================================================== */
   function renderHome() {
-    // Bước 1: danh sách gọn 5 môn (số câu và khối lớp tính từ dữ liệu thực tế).
     const gradeLabel = `Lớp ${GRADES.join(", ")}`;
     const subjectCards = Object.entries(SUBJECTS)
       .map(([key, s]) => {
@@ -1108,184 +1103,22 @@
       })
       .join("");
 
-    // H1: tên viết tắt của từng môn, màu lấy từ cấu hình môn học; mỗi từ không bị ngắt dòng giữa chừng.
-    const shortNames = { Math: "Toán", Physics: "Lý", Chemistry: "Hóa", Biology: "Sinh", English: "Anh" };
-    const subjectKeys = Object.keys(SUBJECTS);
-    const heroSubjects = subjectKeys
-      .map(
-        (key, i) =>
-          `<span class="whitespace-nowrap"><span class="${SUBJECTS[key].text}">${shortNames[key] || SUBJECTS[key].label}</span>${i < subjectKeys.length - 1 ? "," : ""}</span>`
-      )
-      .join(" ");
-
+    // Người đã có dấu vết học: chừa sẵn chỗ cho bảng việc cần làm (today.js, nạp lười) để trang không nhảy khi bảng hiện ra.
+    const known = hasStudyTrace();
+    const h = known ? "h2" : "h1";
     view.innerHTML = `
-    <section class="hero-bg">
-      <div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-20 pt-14 lg:grid-cols-[1.05fr_.95fr] lg:pt-20">
-        <div>
-          <ul class="flex flex-wrap gap-2" aria-label="Điểm nổi bật">
-            <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-layer-group text-indigo-600" aria-hidden="true"></i>5 môn cốt lõi</li>
-            <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-graduation-cap text-indigo-600" aria-hidden="true"></i>Chương trình THPT</li>
-            <li class="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-slate-700 shadow-sm ring-1 ring-slate-200"><i class="fa-solid fa-infinity text-indigo-600" aria-hidden="true"></i>Miễn phí, làm lại bao nhiêu lần cũng được</li>
-          </ul>
-          <h1 class="mt-6 text-balance text-4xl font-extrabold leading-[1.12] tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem]">
-            Chinh phục ${heroSubjects} cùng đề thi như thật.
-          </h1>
-          <p class="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">
-            Ngân hàng câu hỏi phân loại theo chuyên đề, đề thi cuộn dọc như đề giấy có đồng hồ đếm ngược, chấm điểm thang 10 và gia sư AI giải thích từng câu.
-          </p>
-          <div class="mt-8 flex flex-wrap gap-3">
-            <a href="#/bank" class="btn btn-primary btn-lg"><i class="fa-solid fa-book-open" aria-hidden="true"></i>Bắt đầu luyện tập</a>
-            <a href="#/exams" class="btn btn-secondary btn-lg"><i class="fa-regular fa-clock" aria-hidden="true"></i>Làm đề thi thử</a>
-            <a href="#/about" class="btn btn-ghost btn-lg">Tìm hiểu thêm</a>
-          </div>
-          <dl class="mt-10 grid max-w-md grid-cols-3 gap-4 border-t border-slate-200 pt-6">
-            <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Câu hỏi</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${questionBank.length}</dd></div>
-            <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Chuyên đề</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${topicCount}</dd></div>
-            <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Đề thi</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${mockExams.filter(isExamVisible).length}</dd></div>
-          </dl>
-        </div>
-
-        <div class="relative mx-auto w-full max-w-md" aria-hidden="true">
-          <div class="paper float-slow !p-6">
-            <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-              <span class="text-xs font-extrabold uppercase tracking-wide text-slate-500">Đề thi thử · Vật lí</span>
-              <span class="timer-pill warn !py-1 text-xs"><i class="fa-regular fa-clock"></i><span class="timer">49:12</span></span>
-            </div>
-            <p class="mt-4 text-sm font-semibold leading-relaxed text-slate-900"><span class="q-num mr-2">Câu 1</span>Một ô tô đang chuyển động với vận tốc 10 m/s thì tăng tốc. Đây là chuyển động gì?</p>
-            <div class="mt-3 grid gap-2 text-sm">
-              <div class="opt"><span class="opt-key">A</span>Thẳng đều</div>
-              <div class="opt" style="border-color:#4f46e5;background:#eef2ff"><span class="opt-key" style="background:#4f46e5;border-color:#4f46e5;color:#fff">B</span>Thẳng nhanh dần đều</div>
-              <div class="opt"><span class="opt-key">C</span>Thẳng chậm dần đều</div>
-            </div>
-            <div class="mt-4 h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full w-1/3 rounded-full bg-indigo-500"></div></div>
-          </div>
-          <div class="absolute -bottom-6 -left-4 flex items-center gap-3 rounded-2xl bg-white px-4 py-3 shadow-xl ring-1 ring-slate-200">
-            <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600"><i class="fa-solid fa-chart-line"></i></span>
-            <span><span class="block text-xs font-semibold text-slate-500">Điểm ước tính</span><span class="block text-lg font-extrabold text-slate-900">8,5 / 10</span></span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-6xl px-4 pt-16" aria-labelledby="new-title">
-      <div class="flex items-center gap-3"><span class="rounded-full bg-emerald-100 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-emerald-700">Tính năng mới</span></div>
-      <h2 id="new-title" class="mt-3 max-w-3xl text-3xl font-extrabold tracking-tight text-slate-900">Từ một tài liệu đến bộ quiz, từ điểm số đến bài giảng đúng trọng tâm</h2>
-      <div class="mt-8 grid gap-5 lg:grid-cols-2">
-        <article class="card flex flex-col p-6 sm:p-8">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-xl text-violet-700"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
-          <h3 class="mt-5 text-xl font-extrabold text-slate-900">Tạo quiz tự động bằng AI</h3>
-          <p class="mt-2 leading-relaxed text-slate-600">Tải lên tài liệu hoặc dán đường dẫn, AI sẽ đọc, tóm tắt các ý chính và soạn bộ câu hỏi kèm lời giải, phân loại theo chủ đề để bạn luyện ngay.</p>
-          <ul class="mt-4 flex flex-wrap gap-2" aria-label="Nguồn tài liệu hỗ trợ">
-            ${[["fa-file-pdf", "PDF"], ["fa-file-word", "Word"], ["fa-file-powerpoint", "PowerPoint"], ["fa-newspaper", "Link bài báo"], ["fa-brands fa-youtube", "Video YouTube"]]
-              .map(([icon, label]) => `<li class="inline-flex items-center gap-1.5 rounded-lg bg-slate-50 px-3 py-1.5 text-sm font-semibold text-slate-700 ring-1 ring-slate-200"><i class="fa-solid ${icon} text-violet-600" aria-hidden="true"></i>${label}</li>`)
-              .join("")}
-          </ul>
-          <ul class="mt-5 grid gap-2 text-sm text-slate-700">
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Tóm tắt nội dung và liệt kê ý chính cần nhớ</li>
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Chọn số câu, độ khó và dạng câu hỏi theo ý bạn</li>
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Lưu lại để làm lại và theo dõi tiến bộ</li>
-          </ul>
-          <div class="mt-auto pt-6"><a href="#/ai-quiz" class="btn btn-primary btn-lg"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i>Tạo quiz từ tài liệu</a></div>
-        </article>
-
-        <article class="card flex flex-col p-6 sm:p-8">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-xl text-rose-700"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
-          <h3 class="mt-5 text-xl font-extrabold text-slate-900">Thống kê chủ đề hay sai</h3>
-          <p class="mt-2 leading-relaxed text-slate-600">Biểu đồ trực quan cho thấy học sinh sai nhiều nhất ở chương nào, câu nào và em nào cần hỗ trợ, để giáo viên biết chính xác mảng kiến thức cần giảng lại.</p>
-          <div class="mt-5 grid gap-3 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200" aria-hidden="true">
-            ${[["Động lực học chất điểm", 68, "bg-rose-500"], ["Cân bằng hóa học", 52, "bg-rose-500"], ["Di truyền học", 37, "bg-amber-500"], ["Dao động cơ", 18, "bg-emerald-500"]]
-              .map(([name, v, color]) => `<div><div class="flex justify-between text-xs font-semibold text-slate-600"><span>${name}</span><span>${v}% sai</span></div><div class="mt-1 h-2.5 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full ${color}" style="width:${v}%"></div></div></div>`)
-              .join("")}
-          </div>
-          <div class="mt-auto flex flex-wrap gap-3 pt-6">
-            <a href="#/stats" class="btn btn-primary btn-lg"><i class="fa-solid fa-chart-line" aria-hidden="true"></i>Xem thống kê</a>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-6xl px-4 pt-6" aria-labelledby="engage-title">
-      <div class="grid gap-5 lg:grid-cols-2">
-        <article class="card flex flex-col p-6 sm:p-8">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-xl text-orange-600"><i class="fa-solid fa-fire" aria-hidden="true"></i></span>
-          <h3 id="engage-title" class="mt-5 text-xl font-extrabold text-slate-900">Chuỗi ngày học, XP và huy hiệu</h3>
-          <p class="mt-2 leading-relaxed text-slate-600">Mỗi ngày học giữ chuỗi lửa, mỗi câu đúng nhận điểm kinh nghiệm. Lên cấp, mở khóa huy hiệu và biến việc ôn tập thành thói quen hằng ngày.</p>
-          <ul class="mt-4 flex flex-wrap gap-2" aria-label="Ví dụ huy hiệu">
-            ${[["fa-fire", "Một tuần bền bỉ", "bg-orange-100 text-orange-700"], ["fa-star", "Điểm tuyệt đối", "bg-amber-100 text-amber-700"], ["fa-brain", "Cỗ máy kiến thức", "bg-indigo-100 text-indigo-700"], ["fa-trophy", "Đứng trên bục", "bg-rose-100 text-rose-700"]]
-              .map(([icon, label, tone]) => `<li class="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</li>`)
-              .join("")}
-          </ul>
-          <div class="mt-auto pt-6"><a href="#/profile" class="btn btn-primary btn-lg"><i class="fa-solid fa-medal" aria-hidden="true"></i>Xem thành tích của tôi</a></div>
-        </article>
-        <article class="card flex flex-col p-6 sm:p-8">
-          <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-rose-100 text-xl text-rose-600"><i class="fa-solid fa-gamepad" aria-hidden="true"></i></span>
-          <h3 class="mt-5 text-xl font-extrabold text-slate-900">Đấu trắc nghiệm trực tiếp</h3>
-          <p class="mt-2 leading-relaxed text-slate-600">Giáo viên mở phòng, học sinh nhập mã trên điện thoại và cùng trả lời. Điểm tính theo tốc độ, bảng xếp hạng cập nhật sau mỗi câu.</p>
-          <ul class="mt-5 grid gap-2 text-sm text-slate-700">
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Kiểm tra nhanh tại lớp, xem tỉ lệ chọn từng đáp án</li>
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Học sinh cũng có thể tự mở phòng để đấu với bạn bè</li>
-            <li class="flex gap-2.5"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-500" aria-hidden="true"></i>Nhận XP và huy hiệu sau mỗi trận</li>
-          </ul>
-          <div class="mt-auto flex flex-wrap gap-3 pt-6"><a href="#/live" class="btn btn-primary btn-lg"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>Tham gia bằng mã</a><a href="#/live/host" class="btn btn-secondary btn-lg">Tạo phòng</a></div>
-        </article>
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-6xl px-4 pt-16" aria-labelledby="features-title">
-      <div class="max-w-2xl"><p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Tính năng</p>
-        <h2 id="features-title" class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Mọi thứ bạn cần để ôn thi hiệu quả</h2></div>
-      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        ${[
-          ["fa-layer-group", "bg-indigo-100 text-indigo-700", `${questionBank.length} câu hỏi có lời giải`, "Câu hỏi được phân loại theo môn, lớp và chuyên đề, dễ tìm đúng phần cần ôn."],
-          ["fa-bolt", "bg-amber-100 text-amber-700", "Phản hồi tức thì", "Biết đúng sai ngay sau mỗi câu, xem giải thích và làm lại không giới hạn số lần."],
-          ["fa-list-check", "bg-sky-100 text-sky-700", "Đủ dạng câu hỏi chuẩn", "Hỗ trợ trắc nghiệm, đúng/sai, trả lời ngắn và kéo thả, mỗi câu được phân mức Nhận biết, Thông hiểu, Vận dụng."],
-          ["fa-wand-magic-sparkles", "bg-emerald-100 text-emerald-700", "Gia sư AI", "Không hiểu lời giải? Bấm “Hỏi AI lý do” để được giải thích từng bước."],
-        ]
-          .map(
-            ([icon, tone, title, desc]) => `<article class="card p-5">
-              <span class="flex h-11 w-11 items-center justify-center rounded-xl text-lg ${tone}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
-              <h3 class="mt-4 font-bold text-slate-900">${title}</h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-slate-600">${desc}</p>
-            </article>`
-          )
-          .join("")}
-      </div>
-    </section>
-
-    <section class="mx-auto max-w-6xl px-4 pt-20" aria-labelledby="flow-title">
-      <div class="max-w-2xl"><p class="text-sm font-bold uppercase tracking-wide text-indigo-600">Lộ trình</p>
-        <h2 id="flow-title" class="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">Học theo 3 bước đơn giản</h2></div>
-      <ol class="mt-8 grid gap-4 lg:grid-cols-2">
-        <li class="card p-6 lg:row-span-2">
-          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-extrabold text-white">1</span>
-          <h3 class="mt-4 text-lg font-bold text-slate-900">Chọn môn học</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-slate-600">Bắt đầu với môn bạn muốn cải thiện nhất.</p>
-          <div class="mt-5 grid gap-2.5">${subjectCards}</div>
-        </li>
-        <li class="card flex flex-col p-6">
-          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-extrabold text-white">2</span>
-          <h3 class="mt-4 text-lg font-bold text-slate-900">Luyện tập theo chuyên đề</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-slate-600">Truy cập ngân hàng câu hỏi, tìm chuyên đề và tập trung vào phần kiến thức còn yếu.</p>
-          <div class="mt-auto pt-5"><a href="#/bank" class="btn btn-secondary"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>Mở ngân hàng câu hỏi</a></div>
-        </li>
-        <li class="card flex flex-col p-6">
-          <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 text-sm font-extrabold text-white">3</span>
-          <h3 class="mt-4 text-lg font-bold text-slate-900">Thi thử và thi thật</h3>
-          <p class="mt-1.5 text-sm leading-relaxed text-slate-600">Làm đề có bấm giờ, ước tính điểm thang 10 và biết chuyên đề nào cần tập trung thêm.</p>
-          <div class="mt-auto pt-5"><a href="#/exams" class="btn btn-secondary"><i class="fa-regular fa-clock" aria-hidden="true"></i>Xem danh sách đề thi</a></div>
-        </li>
-      </ol>
-    </section>
-
-    <section class="mx-auto mt-20 max-w-6xl px-4">
-      <div class="flex flex-col items-start justify-between gap-6 rounded-3xl border border-slate-200 p-8 sm:flex-row sm:items-center sm:p-12" style="background:radial-gradient(30rem 16rem at 100% 0%,rgba(99,102,241,.13),transparent 65%),linear-gradient(135deg,#F5F7FF 0%,#FFFFFF 60%)">
-        <div><h2 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">Sẵn sàng cho đề thi tiếp theo?</h2>
-          <p class="mt-2 max-w-lg text-slate-600">Làm thử một đề ngay bây giờ, không cần đăng ký.</p></div>
-        <a href="#/exams" class="btn btn-primary btn-lg flex-none">Làm đề thi thử<i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
-      </div>
+    ${known ? '<section id="p7-today" class="mx-auto max-w-6xl px-4 pt-8" style="min-height:30rem" aria-busy="true"><p class="text-slate-500" role="status">Đang tải việc hôm nay…</p></section>' : ""}
+    <section id="home-start" class="mx-auto max-w-6xl px-4 pb-12 pt-8" aria-labelledby="start-title">
+      <${h} id="start-title" class="${known ? "text-xl" : "text-2xl sm:text-3xl"} font-extrabold tracking-tight text-slate-900">${known ? "Chọn môn khác để luyện" : "Hôm nay bạn muốn học môn nào?"}</${h}>
+      ${known ? "" : '<p class="mt-2 max-w-xl text-slate-600">Chọn một môn rồi chọn chuyên đề. Làm xong bài đầu tiên, trang này sẽ gợi ý việc nên làm tiếp.</p>'}
+      <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${subjectCards}</div>
+      ${known ? "" : `<div class="mt-6 flex flex-wrap gap-3">
+        <a href="#/exams" class="btn btn-secondary"><i class="fa-regular fa-clock" aria-hidden="true"></i>Làm thử một đề</a>
+        <a href="#/about" class="btn btn-ghost">LabLuyen là gì?</a>
+      </div>`}
     </section>`;
-    // P7·M1: bảng "Hôm nay" / onboarding (today.js, nạp lười). Người mới đã bỏ qua onboarding thì không nạp gì.
-    if (needsTodayModule()) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"]);
+    // P7·M1: bảng "Hôm nay" / onboarding. Người mới đã bỏ qua onboarding thì không nạp gì.
+    if (needsTodayModule()) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"], () => $("#p7-today[aria-busy]")?.remove());
   }
 
   /* =====================================================================
@@ -1329,7 +1162,7 @@
 
     view.innerHTML = `
     <section id="bank-body" class="mx-auto max-w-6xl px-4 pt-10">
-      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Trang chủ</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ngân hàng câu hỏi</span></nav>
+      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ngân hàng câu hỏi</span></nav>
       <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ngân hàng câu hỏi</h1>
       <p class="mt-1.5 text-slate-600">Lọc theo môn, lớp và mức độ tư duy; luyện tập tức thì hoặc xuất đề ra PDF/Word để in.</p>
 
@@ -1568,7 +1401,7 @@
     const list = s ? s.ids.map((id) => bankById.get(id)) : [];
     if (!list.length || !list.every(Boolean)) return renderNotFound("Không còn bài luyện tập nào đang làm dở trên thiết bị này.");
     const heading = String(s.heading || "Luyện tập");
-    startPracticeSession({ list, meta: s.meta, crumbs: `<span class="font-semibold text-slate-700">Bài đang làm dở</span>`, heading });
+    startPracticeSession({ list, meta: s.meta, heading });
   }
 
   function renderPractice(subject, grade, topic, params = new URLSearchParams()) {
@@ -1592,18 +1425,12 @@
     startPracticeSession({
       list,
       meta: { subject, grade: Number(grade), topic, types, levels },
-      crumbs: `<a href="#/bank" class="hover:text-indigo-600">Ngân hàng câu hỏi</a><span class="mx-1">/</span>
-        <a href="#/bank/${subject}" class="hover:text-indigo-600">${s.label}</a><span class="mx-1">/</span>
-        <span class="font-semibold text-slate-700">Lớp ${grade}</span>`,
       heading: topic,
     });
   }
 
-  function startPracticeSession({ list, meta, crumbs, heading }) {
+  function startPracticeSession({ list, meta, heading }) {
     const s = subjOf(meta.subject);
-    const grade = meta.grade;
-    const types = Object.keys(QUESTION_TYPES);
-
     Track.end(ctx, "abandon"); // phiên luyện tập trước đó (nếu còn dở) được ghi nhận là bỏ dở
     ddSel = null;
     ctx = {
@@ -1622,35 +1449,26 @@
     trackPractice(ctx, ctx.analyticsId);
     document.body.dataset.view = "practice"; // phiên mở từ sổ tay lỗi sai / ôn tập / quiz AI cũng dùng bố cục luyện tập
 
-    const typeChips = types
-      .filter((t) => list.some((q) => q.type === t))
-      .map((t) => `<span class="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">${QUESTION_TYPES[t].label}</span>`)
-      .join("");
-
+    // Một thanh duy nhất (P10): thoát · câu n/N (mở danh sách câu) · thời gian · tùy chọn. Trên điện thoại #pr-tools là menu "⋯", trên máy tính nằm ngang.
     view.innerHTML = `
-    <section class="mx-auto max-w-6xl px-4 pb-6 pt-8">
-      <nav aria-label="Breadcrumb" class="text-sm text-slate-500">${crumbs}</nav>
-      <div class="mt-3 flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${s.badge}"><i class="fa-solid ${meta.aiQuiz ? "fa-wand-magic-sparkles" : s.icon}" aria-hidden="true"></i>${meta.aiQuiz ? "Quiz AI" : s.label} · Lớp ${grade}</span>
-          <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">${esc(heading)}</h1>
-          <div class="mt-2 flex flex-wrap gap-1.5">${typeChips}</div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <div class="timer-pill" role="timer" aria-label="Tổng thời gian luyện tập"><i class="fa-regular fa-clock" aria-hidden="true"></i><span class="text-xs font-semibold text-slate-500">Tổng</span><span id="total-timer-text" class="timer text-base">00:00</span></div>
+    <section class="pr mx-auto max-w-6xl px-4">
+      <div class="pr-bar">
+        <button type="button" class="pr-ico" data-action="exit-practice" aria-label="Thoát bài luyện tập"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+        <button type="button" class="pr-count" data-action="open-palette" aria-haspopup="dialog"><span id="practice-count"></span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i><span class="sr-only">, mở danh sách câu hỏi</span></button>
+        <span id="practice-progress-text" class="pr-done"></span>
+        <div class="timer-pill" role="timer" aria-label="Tổng thời gian luyện tập"><i class="fa-regular fa-clock" aria-hidden="true"></i><span id="total-timer-text" class="timer">00:00</span></div>
+        <button type="button" class="pr-ico pr-more" data-action="practice-menu" aria-expanded="false" aria-controls="pr-tools" aria-label="Tùy chọn khác"><span aria-hidden="true">⋯</span></button>
+        <div id="pr-tools" class="pr-tools">
           <button type="button" class="btn btn-secondary btn-sm" data-action="reset-practice"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Làm lại tất cả</button>
-          <button type="button" class="btn btn-primary btn-sm" data-action="finish-practice"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>Kết thúc</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="finish-practice"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>Kết thúc</button>
         </div>
+        <div class="pr-track" aria-hidden="true"><div id="practice-progress-bar" class="${s.bar}" style="width:0%"></div></div>
       </div>
-
-      <div class="mt-5 rounded-xl bg-white p-4 ring-1 ring-slate-200">
-        <div class="flex items-center justify-between text-sm"><span class="font-semibold text-slate-700">Tiến độ</span><span id="practice-progress-text" class="font-bold text-slate-900"></span></div>
-        <div class="mt-2 h-2 overflow-hidden rounded-full bg-slate-100"><div id="practice-progress-bar" class="h-full rounded-full ${s.bar} transition-all" style="width:0%"></div></div>
+      <div class="pr-head">
+        <p>${meta.aiQuiz ? "Quiz AI" : s.label} · Lớp ${meta.grade}</p>
+        <h1>${esc(heading)}</h1>
       </div>
-
-      <div id="palette-mobile" class="mt-4 flex gap-2 overflow-x-auto pb-2 lg:hidden" aria-label="Danh sách câu hỏi"></div>
-
-      <div class="mt-5 grid items-start gap-6 lg:grid-cols-[1fr_18rem]">
+      <div class="pr-grid">
         <div>
           <div id="practice-stage"></div>
           <div id="practice-actions"></div>
@@ -1682,12 +1500,6 @@
   }
 
   function paintTimers() {
-    const q = ctx.list[ctx.current];
-    const text = $("#q-timer-text");
-    if (q && text) {
-      text.textContent = fmtClock(qTimeSec(q.id));
-      $("#q-timer")?.classList.toggle("done", !!ctx.checked[q.id]);
-    }
     const total = $("#total-timer-text");
     if (total) total.textContent = fmtClock(totalTimeSec());
   }
@@ -1696,14 +1508,12 @@
     const num = ctx.current + 1;
     const d = DIFFICULTY[q.difficulty];
     return `<div class="card overflow-hidden">
-      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 sm:px-5">
         <div class="flex flex-wrap items-center gap-2">
-          <span class="q-num">Câu ${num}/${ctx.list.length}</span>
           <span class="rounded-md bg-white px-2 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">${QUESTION_TYPES[q.type].label}</span>
           <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${d.badge}"><span class="h-1.5 w-1.5 rounded-full ${d.dot}" aria-hidden="true"></span>${d.label}</span>
           ${ctx.flagged[q.id] ? '<span class="inline-flex items-center gap-1 rounded-md bg-orange-100 px-2 py-0.5 text-xs font-bold text-orange-700"><i class="fa-solid fa-flag" aria-hidden="true"></i>Xem lại sau</span>' : ""}
         </div>
-        <div id="q-timer" class="timer-pill" role="timer" aria-label="Thời gian làm câu này"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span id="q-timer-text" class="timer text-lg">00:00</span></div>
       </div>
       <div class="p-4 sm:p-5">${passageOf(q) ? passageGroupHtml(passageOf(q), [q], "practice") : cardHtml(q, num)}</div>
     </div>`;
@@ -1715,12 +1525,12 @@
     const first = ctx.current === 0;
     const last = ctx.current === ctx.list.length - 1;
     const flagged = !!ctx.flagged[q.id];
-    const nextLabel = checked ? "Câu tiếp theo" : answered ? "Tiếp, kiểm tra sau" : "Bỏ qua câu này";
-    return `<div class="mt-4 flex flex-wrap items-center gap-2">
-      <button type="button" class="btn btn-secondary" data-action="prev-q" ${first ? "disabled" : ""}><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Câu trước</span></button>
-      <button type="button" class="btn ${flagged ? "btn-flag-on" : "btn-secondary"}" data-action="toggle-flag" aria-pressed="${flagged}"><i class="fa-${flagged ? "solid" : "regular"} fa-flag" aria-hidden="true"></i><span>${flagged ? "Bỏ đánh dấu" : "Đánh dấu xem lại"}</span></button>
-      <div class="ml-auto flex flex-wrap items-center gap-2">
-        ${checked ? "" : `<button type="button" class="btn btn-primary" data-action="check-question" data-q="${q.id}"><i class="fa-solid fa-check" aria-hidden="true"></i>Kiểm tra đáp án</button>`}
+    const nextLabel = checked ? "Câu tiếp theo" : answered ? "Để sau" : "Bỏ qua";
+    return `<div class="pr-actions">
+      <button type="button" class="btn btn-secondary" data-action="prev-q" ${first ? "disabled" : ""}><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="pr-lbl">Câu trước</span></button>
+      <button type="button" class="btn ${flagged ? "btn-flag-on" : "btn-secondary"}" data-action="toggle-flag" aria-pressed="${flagged}"><i class="fa-${flagged ? "solid" : "regular"} fa-flag" aria-hidden="true"></i><span class="pr-lbl">${flagged ? "Bỏ đánh dấu" : "Đánh dấu xem lại"}</span></button>
+      <div class="pr-main">
+        ${checked ? "" : `<button type="button" class="btn btn-primary" data-action="check-question" data-q="${q.id}"><i class="fa-solid fa-check" aria-hidden="true"></i><span>Kiểm tra<span class="pr-wide"> đáp án</span></span></button>`}
         ${
           last
             ? `<button type="button" class="btn ${checked ? "btn-primary" : "btn-secondary"}" data-action="finish-practice"><span>Hoàn thành</span><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i></button>`
@@ -1747,7 +1557,8 @@
       .join("");
   }
 
-  function practiceSideHtml() {
+  /** Bảng câu hỏi: dùng chung cho cột bên (máy tính) và ngăn kéo mở từ "Câu n/N". */
+  function practicePaletteHtml() {
     const checkedN = ctx.list.filter((q) => ctx.checked[q.id]).length;
     const correctN = ctx.list.filter((q) => ctx.checked[q.id] && gradeQuestion(q, ctx.answers[q.id]).fraction === 1).length;
     const flaggedN = ctx.list.filter((q) => ctx.flagged[q.id]).length;
@@ -1757,30 +1568,48 @@
       ["bg-emerald-500", "Đúng"],
       ["bg-rose-500", "Sai"],
       ["bg-orange-500", "Xem lại sau"],
+      ["bg-white ring-2 ring-indigo-600 ring-offset-1", "Đang ở"],
     ]
       .map(([cls, label]) => `<span class="flex items-center gap-1.5"><span class="h-3 w-3 rounded ${cls}"></span>${label}</span>`)
       .join("");
-    return `<div class="card p-4">
-      <h2 class="text-sm font-extrabold text-slate-900">Danh sách câu hỏi</h2>
-      <div class="mt-3 grid grid-cols-5 gap-2.5">${paletteHtml()}</div>
+    return `<div class="mt-3 grid grid-cols-5 gap-2.5">${paletteHtml()}</div>
       <div class="mt-4 grid grid-cols-2 gap-x-3 gap-y-1.5 text-xs text-slate-500">${legend}</div>
       <dl class="mt-4 grid grid-cols-3 gap-2 border-t border-slate-100 pt-4 text-center">
         <div class="rounded-lg bg-slate-50 p-2"><dt class="text-[11px] font-semibold text-slate-500">Đã kiểm tra</dt><dd class="text-lg font-extrabold text-slate-900">${checkedN}</dd></div>
         <div class="rounded-lg bg-emerald-50 p-2"><dt class="text-[11px] font-semibold text-emerald-700">Đúng</dt><dd class="text-lg font-extrabold text-emerald-700">${correctN}</dd></div>
         <div class="rounded-lg bg-orange-50 p-2"><dt class="text-[11px] font-semibold text-orange-700">Đánh dấu</dt><dd class="text-lg font-extrabold text-orange-700">${flaggedN}</dd></div>
       </dl>
-      <button type="button" class="btn btn-secondary btn-sm mt-3 w-full" data-action="next-flagged" ${flaggedN ? "" : "disabled"}><i class="fa-solid fa-flag" aria-hidden="true"></i>Tới câu đã đánh dấu</button>
-    </div>`;
+      <button type="button" class="btn btn-secondary btn-sm mt-3 w-full" data-action="next-flagged" ${flaggedN ? "" : "disabled"}><i class="fa-solid fa-flag" aria-hidden="true"></i>Tới câu đã đánh dấu</button>`;
+  }
+
+  const openPalette = () => openModal(`<div class="p-5">${modalHeader("Danh sách câu hỏi")}${practicePaletteHtml()}</div>`);
+
+  function togglePracticeMenu(open) {
+    const tools = $("#pr-tools");
+    if (!tools || tools.classList.contains("is-open") === open) return;
+    tools.classList.toggle("is-open", open);
+    $(".pr-more").setAttribute("aria-expanded", String(open));
+  }
+
+  /** Rời bài mà không kết thúc: route() tự lưu bài dở; quay về nơi đã mở bài. */
+  function exitPractice() {
+    savePractice();
+    const saved = readPractice();
+    if (saved && saved.ids.join(",") === practiceSig(ctx.list)) toast("Đã lưu bài đang làm dở. Mở lại ở trang Hôm nay.", "info");
+    const m = ctx.meta;
+    const href = m.mistakes ? "#/mistakes" : m.spacedReview ? "#/review" : m.aiQuiz ? `#/ai-quiz/${m.aiQuiz}` : `#/bank/${m.subject}`;
+    if (location.hash === href) route();
+    else location.hash = href;
   }
 
   function paintPracticeChrome() {
     const q = ctx.list[ctx.current];
     const done = ctx.list.filter((x) => ctx.checked[x.id]).length;
+    $("#practice-count").textContent = `Câu ${ctx.current + 1}/${ctx.list.length}`;
     $("#practice-progress-text").textContent = `${done}/${ctx.list.length} câu đã kiểm tra`;
     $("#practice-progress-bar").style.width = `${(done / ctx.list.length) * 100}%`;
     $("#practice-actions").innerHTML = practiceActionsHtml(q);
-    $("#practice-side").innerHTML = practiceSideHtml();
-    $("#palette-mobile").innerHTML = paletteHtml();
+    $("#practice-side").innerHTML = `<div class="card p-4"><h2 class="text-sm font-extrabold text-slate-900">Danh sách câu hỏi</h2>${practicePaletteHtml()}</div>`;
     savePractice();
   }
 
@@ -1793,11 +1622,15 @@
 
   function gotoQuestion(i) {
     if (i < 0 || i >= ctx.list.length) return;
+    const before = passageOf(ctx.list[ctx.current]);
     ctx.current = i;
     ctx.tickAt = Date.now();
     ddSel = null;
     paintPractice();
-    $("#practice-stage")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    // Câu mới bắt đầu từ đầu thẻ; riêng các câu cùng một đoạn văn thì giữ nguyên chỗ đang đọc.
+    const stage = $("#practice-stage");
+    const samePassage = before && before === passageOf(ctx.list[i]);
+    if (!samePassage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: "start" });
   }
 
   function toggleFlag() {
@@ -1834,7 +1667,11 @@
     ctx.checked[qid] = true;
     Track.record(ctx, [q]);
     ddSel = null;
+    const fromButton = document.activeElement?.dataset.action === "check-question";
     paintPractice();
+    // Nút vừa bấm đã bị thay: đưa focus sang nút đi tiếp để người dùng bàn phím không bị rơi về đầu trang.
+    if (fromButton) $("#practice-actions .btn-primary")?.focus({ preventScroll: true });
+    $("#practice-stage .explain-box")?.scrollIntoView({ block: "nearest" });
   }
 
   function retryQuestion(qid) {
@@ -2450,10 +2287,11 @@
   }
 
   function renderNotFound(message = "Trang bạn tìm không tồn tại.") {
+    if (document.body.dataset.view === "practice") document.body.dataset.view = "missing"; // màn luyện tập ẩn menu trên điện thoại; trang báo lỗi thì cần menu
     view.innerHTML = `<section class="mx-auto max-w-xl px-4 pt-24 text-center">
       <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-500"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
       <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Không tìm thấy nội dung</h1><p class="mt-2 text-slate-600">${esc(message)}</p>
-      <a href="#/" class="btn btn-primary mt-6">Về trang chủ</a></section>`;
+      <a href="#/" class="btn btn-primary mt-6">Về trang Hôm nay</a></section>`;
   }
 
   /* =====================================================================
@@ -2658,17 +2496,22 @@
     for (const f of list) await loadAsset(f); // tuần tự: p7.js phải chạy trước các mô-đun dùng nó
   };
   // Gọi LabFeatures[name]() (nạp mô-đun nếu chưa có); lỗi nạp không làm hỏng trang.
-  const callHook = (name, mods) => {
+  const callHook = (name, mods, onFail = () => {}) => {
     const run = () => { const f = window.LabFeatures && window.LabFeatures[name]; if (typeof f === "function") f(); };
-    loadModules(mods).then(run).catch(() => {}); // đã nạp rồi thì loadModules trả về ngay
+    loadModules(mods).then(run).catch(onFail); // đã nạp rồi thì loadModules trả về ngay
   };
-  // Trang chủ chỉ nạp today.js khi có dấu vết học, hoặc người dùng chưa bỏ qua onboarding.
-  function needsTodayModule() {
+  const hasStudyTrace = () => {
     try {
       const uid = Auth.user ? Auth.user.uid : "guest";
-      if (Store.list().length || practiceInProgress()) return true;
-      if (JSON.parse(localStorage.getItem(`labluyen_game_${uid}`) || "{}").xp > 0) return true;
-      return !localStorage.getItem(`labluyen_profile_${uid}`);
+      return !!(Store.list().length || practiceInProgress() || JSON.parse(localStorage.getItem(`labluyen_game_${uid}`) || "{}").xp > 0);
+    } catch {
+      return false;
+    }
+  };
+  // Trang "Hôm nay" chỉ nạp today.js khi có dấu vết học, hoặc người dùng chưa bỏ qua onboarding.
+  function needsTodayModule() {
+    try {
+      return hasStudyTrace() || !localStorage.getItem(`labluyen_profile_${Auth.user ? Auth.user.uid : "guest"}`);
     } catch {
       return false;
     }
@@ -2700,15 +2543,18 @@
     const params = new URLSearchParams(queryPart);
     const [name, ...rest] = parts;
     ddSel = null;
-    const navKey = { "": "home", bank: "bank", practice: "bank", exams: "exams", take: "exams", result: "history", history: "history", "ai-quiz": "ai", review: "review", "stats": "stats", live: "live", about: "about", privacy: "about", profile: "", mistakes: "mistakes", flashcards: "flashcards", plan: "plan", builder: "builder", "exam-share": "exams" }[name] || "";
+    const navKey = {
+      "": "today", plan: "today", bank: "learn", practice: "learn", review: "learn", mistakes: "learn", flashcards: "learn", "ai-quiz": "learn",
+      exams: "exam", take: "exam", "exam-share": "exam", stats: "progress", history: "progress", result: "progress", profile: "progress", live: "class", builder: "class",
+    }[name] || "";
 
     document.body.dataset.view = name || "home";
     $$("[data-nav]").forEach((a) => a.classList.toggle("is-active", a.dataset.nav === navKey));
     $("#mobile-menu").classList.add("hidden");
     $("#menu-toggle").setAttribute("aria-expanded", "false");
 
-    const titles = { "": "LabLuyen – Luyện thi Toán, Lý, Hóa, Sinh, Anh THPT", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", privacy: "Quyền riêng tư & dữ liệu – LabLuyen", profile: "Thành tích – LabLuyen", mistakes: "Sổ tay lỗi sai – LabLuyen", flashcards: "Thẻ ghi nhớ – LabLuyen", plan: "Kế hoạch học – LabLuyen", builder: "Trình tạo đề – LabLuyen", "exam-share": "Đề được chia sẻ – LabLuyen" };
-    document.title = titles[name] || titles[""];
+    const titles = { "": "Hôm nay – LabLuyen", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", privacy: "Quyền riêng tư & dữ liệu – LabLuyen", profile: "Thành tích – LabLuyen", mistakes: "Sổ tay lỗi sai – LabLuyen", flashcards: "Thẻ ghi nhớ – LabLuyen", plan: "Kế hoạch học – LabLuyen", builder: "Trình tạo đề – LabLuyen", "exam-share": "Đề được chia sẻ – LabLuyen" };
+    document.title = titles[name] || "LabLuyen";
     if (name !== "take" && name !== "practice" && name !== "result") ctx = { mode: "none", answers: {}, checked: {}, list: [] };
 
     switch (name) {
@@ -2902,6 +2748,11 @@
       closeModal();
       return;
     }
+    if (e.key === "Escape" && $("#pr-tools.is-open")) {
+      togglePracticeMenu(false);
+      $(".pr-more").focus();
+      return;
+    }
     if (e.key === "Tab" && modalRoot.firstChild) {
       const focusable = $$('a[href],button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])', modalRoot);
       if (!focusable.length) return;
@@ -2946,6 +2797,7 @@
     if (menu && !e.target.closest("[data-user-menu]")) menu.classList.add("hidden");
 
     const el = e.target.closest("[data-action]");
+    if (!e.target.closest('[data-action="practice-menu"], [data-fx="pop"], .fx-pop')) togglePracticeMenu(false);
     if (!el) return;
     const { action } = el.dataset;
 
@@ -2978,9 +2830,12 @@
       case "start-practice": startPractice(el); break;
       case "prev-q": gotoQuestion(ctx.current - 1); break;
       case "next-q": gotoQuestion(ctx.current + 1); break;
-      case "goto-practice-q": gotoQuestion(Number(el.dataset.i)); break;
+      case "exit-practice": exitPractice(); break;
+      case "open-palette": openPalette(); break;
+      case "practice-menu": togglePracticeMenu(el.getAttribute("aria-expanded") !== "true"); break;
+      case "goto-practice-q": closeModal(); gotoQuestion(Number(el.dataset.i)); break;
       case "toggle-flag": toggleFlag(); break;
-      case "next-flagged": gotoNextFlagged(); break;
+      case "next-flagged": closeModal(); gotoNextFlagged(); break;
       case "finish-practice": requestFinishPractice(); break;
       case "confirm-finish-practice": finishPractice(); break;
       case "review-flagged": closeModal(); gotoNextFlagged(); break;

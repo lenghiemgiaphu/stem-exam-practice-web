@@ -21,7 +21,7 @@ html[data-fx-loose] .passage-body p + p { margin-top: 1.25rem; }
 .fx-lv { border-radius: 999px !important; padding: .15rem .65rem !important; box-shadow: inset 0 0 0 1px rgba(15,23,42,.1); }
 html.dark .fx-lv { box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
 
-/* --- Đồng hồ và thanh tiến độ mảnh dính mép trên --- */
+/* --- Đồng hồ --- */
 .timer-pill { font-family: var(--font-mono); border-radius: 999px; box-shadow: inset 0 0 0 1px var(--line); }
 .timer-pill .timer { font-size: 1.05rem; }
 .timer-pill.fx-t10 { background: #FEF9C3; color: #854D0E; box-shadow: inset 0 0 0 1px #FDE047; }
@@ -34,8 +34,6 @@ html.dark .timer-pill.fx-t10 { background: rgba(250,204,21,.16); color: #FDE68A;
 .exam-header > .mx-auto { width: 100%; }
 .exam-header > .h-1 { order: -1; height: 3px; background: transparent; }
 .exam-header > .h-1 > div { background: var(--brand-grad, #4F46E5) !important; }
-#fx-topbar { position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 70; pointer-events: none; background: transparent; }
-#fx-topbar i { display: block; height: 100%; width: 0; background: var(--brand-grad, #4F46E5); border-radius: 0 3px 3px 0; transition: width .45s var(--ease, ease); }
 
 /* --- Công cụ: cỡ chữ, giãn dòng, đọc to, chế độ tập trung --- */
 .fx-tools { position: relative; display: inline-flex; gap: .35rem; }
@@ -68,11 +66,9 @@ html.dark .timer-pill.fx-t10 { background: rgba(250,204,21,.16); color: #FDE68A;
 
 /* --- Chế độ tập trung --- */
 body.fx-focus #site-header, body.fx-focus #site-footer, body.fx-focus .tabbar { display: none !important; }
-body.fx-focus .fx-pbar { position: sticky; top: 0; z-index: 40; margin: 0 -1rem; padding: .6rem 1rem; background: var(--surface); border-bottom: 1px solid var(--line); justify-content: flex-end; }
-body.fx-focus .fx-pbar > :first-child:not(.fx-hostbar) { display: none; }
-body.fx-focus[data-view="practice"] nav[aria-label="Breadcrumb"],
+body.fx-focus .pr-bar { position: sticky; top: 0; z-index: 40; }
 body.fx-focus[data-view="practice"] #practice-side { display: none !important; }
-body.fx-focus[data-view="practice"] .fx-pgrid { grid-template-columns: minmax(0, 46rem); justify-content: center; }
+body.fx-focus .pr-grid { grid-template-columns: minmax(0, 46rem); justify-content: center; }
 body.fx-focus[data-view="take"] aside { display: none !important; }
 body.fx-focus[data-view="take"] .exam-header + div { grid-template-columns: minmax(0, 52rem); justify-content: center; }
 body.fx-focus .q-text { font-size: calc(1.28rem * var(--fx-fs, 1)); line-height: 1.7; }
@@ -83,22 +79,14 @@ body.fx-focus .opt { padding-top: .8rem; padding-bottom: .8rem; }
 .fx-legend { display: flex; flex-wrap: wrap; gap: .25rem .8rem; margin: 0; padding: 0 .1rem .35rem; font-size: .7rem; font-weight: 600; color: var(--muted); }
 .fx-legend span { display: inline-flex; align-items: center; gap: .3rem; }
 .fx-legend i { width: .75rem; height: .75rem; border-radius: .25rem; border: 1.5px solid #CBD5E1; background: #fff; }
-.fx-legend i.done { background: #C7D2FE; border-color: #A5B4FC; }
 .fx-legend i.done-solid { background: #4F46E5; border-color: #4F46E5; }
-.fx-legend i.ok { background: #10B981; border-color: #10B981; }
-.fx-legend i.bad { background: #F43F5E; border-color: #F43F5E; }
-.fx-legend i.flag { position: relative; background: var(--surface); }
-.fx-legend i.flag::after { content: ""; position: absolute; top: -3px; right: -3px; width: .5rem; height: .5rem; border-radius: 50%; background: #F97316; border: 1.5px solid var(--surface); }
 .fx-legend i.cur { box-shadow: 0 0 0 1.5px var(--surface), 0 0 0 3px #4F46E5; }
 html.dark .fx-legend i { background: var(--surface-2); border-color: #3A4772; }
-html.dark .fx-legend i.done { background: rgba(129,140,248,.35); border-color: #818CF8; }
 html.dark .fx-legend i.done-solid { background: #4F46E5; border-color: #818CF8; }
-.fx-dock .palette-strip, .fx-dock #palette-mobile { margin: 0; padding: .35rem .15rem .15rem; }
+.fx-dock .palette-strip { margin: 0; padding: .35rem .15rem .15rem; }
 @media (max-width: 1023.98px) {
   .fx-dock { position: fixed; z-index: 44; left: 0; right: 0; bottom: calc(var(--fx-tab, 0px) + env(safe-area-inset-bottom, 0px)); padding: .5rem .75rem .45rem; background: var(--surface); border-top: 1px solid var(--line); box-shadow: 0 -10px 26px rgba(15,23,42,.1); }
-  body[data-view="practice"] .fx-dock { --fx-tab: 3.9rem; }
   html.kb-open .fx-dock { --fx-tab: 0px; }
-  body[data-view="practice"] #view { padding-bottom: 9.5rem; }
   body[data-view="take"] #view { padding-bottom: 6.5rem; }
   .exam-header [data-action="submit-exam"] span { display: none; }
 }
@@ -189,7 +177,7 @@ html.dark .fx-badge::after { background: radial-gradient(10rem circle at var(--m
 @keyframes fx-drop { from { transform: translate(-50%, -140%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 @keyframes fx-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
 @media (prefers-reduced-motion: reduce) {
-  .fx-lvl, .fx-lvl *, .fx-bpop, .fx-bpop *, .timer-pill.danger, #chat-log .typing span, .fx-bar-anim, #fx-topbar i, .fx-hero circle, .fx-hero .h-3 > div, .fx-badge { animation: none !important; transition: none !important; }
+  .fx-lvl, .fx-lvl *, .fx-bpop, .fx-bpop *, .timer-pill.danger, #chat-log .typing span, .fx-bar-anim, .fx-hero circle, .fx-hero .h-3 > div, .fx-badge { animation: none !important; transition: none !important; }
   .fx-bpop { transform: translateX(-50%); }
   .fx-badge:hover { transform: none; }
 }
@@ -224,27 +212,62 @@ html.dark .fx-badge::after { background: radial-gradient(10rem circle at var(--m
 /* ≤480px: không còn chỗ cho khối tên đề + "Đã làm x/y câu" trên thanh đề thi (bị nén thành cột 14px). Tên đề vẫn nằm đầu trang đề. */
 @media (max-width: 480px) { .exam-header .mx-auto > .min-w-0 { display: none; } }
 
-/* --- P9.1: luyện tập trên điện thoại — đề bài phải nằm trong màn hình đầu tiên ---
- * Trước đó ở 360×780 câu hỏi bắt đầu tại y=615, đúng mép thanh điều hướng dưới (y=614), nên mở bài ra không thấy đề.
- * Chỉ ẩn phần lặp lại: tiến độ đã có ở thanh mảnh mép trên + "Câu n/N" + dải số câu; thời gian từng câu ở thẻ câu hỏi.
- * Chữ của nút chỉ-hiện-biểu-tượng vẫn nằm trong DOM (font-size: 0) nên trình đọc màn hình vẫn đọc được tên nút. */
+/* --- P10: màn luyện tập — một thanh trên, một hàng nút dưới ---
+ * Điện thoại (<1024px): ẩn header, thanh tab và chân trang; #pr-tools là menu "⋯"; hàng nút dính đáy.
+ * Máy tính: cùng DOM đó, #pr-tools nằm ngang trong thanh. */
+.pr { padding-top: 1.25rem; padding-bottom: 1.5rem; }
+.pr-bar { position: relative; display: flex; align-items: center; gap: .5rem; min-height: 3.5rem; padding: .3rem .6rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); color: var(--ink); }
+.pr-ico, .pr-count { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 2.75rem; min-height: 2.75rem; border-radius: 10px; color: var(--ink); font-weight: 800; }
+.pr-count { padding: 0 .6rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pr-count i { font-size: .65rem; color: var(--muted); }
+.pr-ico:hover, .pr-count:hover { background: var(--surface-2); }
+.pr-ico:focus-visible, .pr-count:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+.pr-done { font-size: .85rem; color: var(--muted); }
+.pr-bar .timer-pill { margin-left: auto; padding: .35rem .7rem; }
+.pr-more, .pr-menu-t { display: none; }
+.pr-tools { display: flex; align-items: center; gap: .4rem; }
+.pr-tools .btn { min-height: 2.75rem; }
+.pr-track { position: absolute; left: 14px; right: 14px; bottom: -1px; height: 3px; overflow: hidden; border-radius: 3px; }
+.pr-track > div { height: 100%; border-radius: inherit; transition: width .3s var(--ease, ease); }
+.pr-head { margin: 1.1rem 0 1rem; }
+.pr-head p { font-size: .85rem; color: var(--muted); }
+.pr-head h1 { font-size: 1.5rem; line-height: 1.3; font-weight: 800; letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
+.pr-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.pr-actions, .pr-main { display: flex; align-items: center; gap: .5rem; }
+.pr-actions { margin-top: 1rem; }
+.pr-actions .btn { min-height: 2.75rem; }
+.pr-main { margin-left: auto; }
+#practice-stage, .explain-box { scroll-margin: 5rem 0 1.5rem; }
+@media (min-width: 1024px) {
+  .pr-grid { grid-template-columns: minmax(0, 1fr) 18rem; }
+  .pr-bar .timer-pill { order: 1; margin-left: 0; }
+  .pr-tools { margin-left: auto; }
+  .pr-tools [data-action="finish-practice"] { order: 2; }
+}
+@media (max-width: 1023.98px) {
+  body[data-view="practice"] #site-header, body[data-view="practice"] .tabbar, body[data-view="practice"] #site-footer { display: none; }
+  .pr { padding-top: 0; padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  .pr-bar { position: sticky; top: 0; z-index: 45; margin: 0 -1rem; padding: .25rem .5rem; border-width: 0 0 1px; border-radius: 0; }
+  .pr-track { left: 0; right: 0; }
+  .pr-head { margin: .75rem 0 .6rem; }
+  .pr-head p { font-size: .78rem; }
+  .pr-head h1 { font-size: 1.05rem; }
+  .pr-more { display: inline-flex; font-size: 1.4rem; line-height: 1; }
+  .pr-tools { position: absolute; right: .5rem; top: calc(100% + .4rem); display: none; flex-direction: column; align-items: stretch; gap: 0; width: 15.5rem; padding: .35rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--shadow-3, 0 18px 40px rgba(15,23,42,.18)); }
+  .pr-tools.is-open { display: flex; }
+  .pr-tools .fx-tools { flex-direction: column; gap: 0; }
+  .pr-tools .btn, .pr-tools .fx-tools > .fx-btn { justify-content: flex-start; gap: .75rem; width: 100%; min-height: 2.9rem; padding: 0 .75rem; border: 0; border-radius: 10px; box-shadow: none; font-size: .92rem; font-weight: 600; }
+  .pr-tools .btn:not(:hover):not(:focus-visible), .pr-tools .fx-tools > .fx-btn:not(:hover):not(:focus-visible) { background: transparent; }
+  .pr-tools .btn > i, .pr-tools .btn > svg, .pr-tools .fx-tools > .fx-btn > svg, .pr-tools .fx-tools > .fx-btn > span:first-child { flex: none; width: 1.3rem; text-align: center; }
+  .pr-menu-t { display: inline; }
+  .pr-actions { position: fixed; z-index: 44; left: 0; right: 0; bottom: 0; margin: 0; padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface); }
+  .pr-actions .btn { min-height: 3rem; padding-left: .9rem; padding-right: .9rem; }
+  .pr-main { flex: 1; margin: 0; }
+  .pr-main .btn { white-space: nowrap; }
+  .pr-main .btn-primary { flex: 1; }
+  .explain-box { scroll-margin-bottom: 6rem; }
+}
 @media (max-width: 640px) {
-  body[data-view="practice"] #view > section { padding-top: .75rem; }
-  body[data-view="practice"] #view nav[aria-label="Breadcrumb"],
-  body[data-view="practice"] .fx-pbar h1 + div,
-  body[data-view="practice"] .fx-pbar + div,
-  body[data-view="practice"] .fx-hostbar > .timer-pill,
-  body[data-view="practice"] #practice-stage .q-num + span,
-  body[data-view="practice"] .fx-dock .fx-legend { display: none; }
-  body[data-view="practice"] .fx-pbar { margin-top: 0; gap: .5rem; }
-  body[data-view="practice"] .fx-pbar h1 { margin-top: .25rem; font-size: 1.15rem; line-height: 1.35; }
-  body[data-view="practice"] .fx-hostbar { width: 100%; flex-wrap: nowrap; gap: .35rem; }
-  body[data-view="practice"] .fx-hostbar [data-action="finish-practice"] { margin-left: auto; white-space: nowrap; }
-  body[data-view="practice"] .fx-hostbar .fx-btn[data-fx="focus"],
-  body[data-view="practice"] .fx-hostbar [data-action="reset-practice"],
-  body[data-view="practice"] .fx-hostbar #p7-tools-open { width: 2.75rem; min-width: 2.75rem; padding: 0; gap: 0; justify-content: center; font-size: 0; }
-  body[data-view="practice"] .fx-hostbar [data-action="reset-practice"] i { font-size: .9rem; }
-  body[data-view="practice"] .fx-hostbar #p7-tools-open svg { width: 1.1rem; height: 1.1rem; }
-  body[data-view="practice"] .fx-pgrid { margin-top: .75rem; }
-  body[data-view="practice"] #practice-stage .card > div:first-child { padding-top: .5rem; padding-bottom: .5rem; }
+  .pr-wide, .pr-done { display: none; }
+  .pr-lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }

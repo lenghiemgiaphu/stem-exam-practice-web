@@ -86,7 +86,7 @@
 
   <header id="site-header" class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/85 backdrop-blur">
     <nav class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4" aria-label="Điều hướng chính">
-      <a href="#/" class="flex flex-none items-center gap-2.5 font-extrabold tracking-tight text-slate-900" aria-label="LabLuyen – Trang chủ">
+      <a href="#/" class="flex flex-none items-center gap-2.5 font-extrabold tracking-tight text-slate-900" aria-label="LabLuyen – Hôm nay">
         <span class="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm shadow-indigo-600/30">
           <i class="fa-solid fa-atom" aria-hidden="true"></i>
         </span>
@@ -94,24 +94,11 @@
       </a>
 
       <ul id="main-nav" class="ml-3 hidden items-center gap-0.5 lg:flex">
-        <li><a href="#/bank" data-nav="bank" class="nav-link">Luyện tập</a></li>
-        <li><a href="#/exams" data-nav="exams" class="nav-link">Đề thi</a></li>
-        <li><a href="#/ai-quiz" data-nav="ai" class="nav-link">Quiz AI</a></li>
-        <li><a href="#/live" data-nav="live" class="nav-link">Đấu trực tiếp</a></li>
-        <li><a href="#/stats" data-nav="stats" class="nav-link">Thống kê</a></li>
-        <li class="more-wrap">
-          <button id="more-toggle" type="button" class="nav-link" aria-haspopup="menu" aria-expanded="false" aria-controls="more-menu">Thêm<i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
-          <div id="more-menu" class="more-menu hidden" role="menu" aria-label="Thêm mục điều hướng">
-            <a href="#/review" data-nav="review" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-rotate" aria-hidden="true"></i>Ôn tập</a>
-            <a href="#/mistakes" data-nav="mistakes" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-list-check" aria-hidden="true"></i>Sổ tay lỗi sai</a>
-            <a href="#/flashcards" data-nav="flashcards" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>Thẻ ghi nhớ</a>
-            <a href="#/plan" data-nav="plan" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>Kế hoạch học</a>
-            <a href="#/builder" data-nav="builder" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-pen-to-square" aria-hidden="true"></i>Trình tạo đề</a>
-            <a href="#/history" data-nav="history" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>Lịch sử</a>
-            <a href="#/about" data-nav="about" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>Giới thiệu</a>
-<a href="#/privacy" data-nav="about" role="menuitem" tabindex="-1" class="more-item"><i class="fa-solid fa-lock" aria-hidden="true"></i>Quyền riêng tư</a>
-          </div>
-        </li>
+        <li><a href="#/" data-nav="today" class="nav-link">Hôm nay</a></li>
+        <li><a href="#/bank" data-nav="learn" class="nav-link">Luyện tập</a></li>
+        <li><a href="#/exams" data-nav="exam" class="nav-link">Thi thử</a></li>
+        <li><a href="#/stats" data-nav="progress" class="nav-link">Tiến bộ</a></li>
+        <li><a href="#/live" data-nav="class" class="nav-link">Lớp học</a></li>
       </ul>
       <span id="nav-ink" aria-hidden="true"></span>
 
@@ -127,26 +114,20 @@
         </button>
       </div>
     </nav>
+    <!-- Chỉ dùng khi người học đã ẩn thanh tab dưới (html[data-hide-tabbar]); bình thường thanh tab là menu trên điện thoại. -->
     <div id="mobile-menu" class="hidden border-t border-slate-200 bg-white px-4 py-3 lg:hidden">
       <ul class="grid gap-1">
-        <li><a href="#/" data-nav="home" class="nav-link block">Trang chủ</a></li>
-        <li><a href="#/bank" data-nav="bank" class="nav-link block">Luyện tập</a></li>
-        <li><a href="#/exams" data-nav="exams" class="nav-link block">Đề thi</a></li>
-        <li><a href="#/review" data-nav="review" class="nav-link block">Ôn tập</a></li>
-        <li><a href="#/mistakes" data-nav="mistakes" class="nav-link block">Sổ tay lỗi sai</a></li>
-        <li><a href="#/flashcards" data-nav="flashcards" class="nav-link block">Thẻ ghi nhớ</a></li>
-        <li><a href="#/plan" data-nav="plan" class="nav-link block">Kế hoạch học</a></li>
-        <li><a href="#/builder" data-nav="builder" class="nav-link block">Trình tạo đề</a></li>
-        <li><a href="#/ai-quiz" data-nav="ai" class="nav-link block">Quiz AI</a></li>
-        <li><a href="#/live" data-nav="live" class="nav-link block">Đấu trực tiếp</a></li>
-        <li><a href="#/stats" data-nav="stats" class="nav-link block">Thống kê</a></li>
-        <li><a href="#/history" data-nav="history" class="nav-link block">Lịch sử</a></li>
-        <li><a href="#/profile" data-nav="profile" class="nav-link block">Thành tích</a></li>
-        <li><a href="#/about" data-nav="about" class="nav-link block">Giới thiệu</a></li>
-<li><a href="#/privacy" data-nav="about" class="nav-link block">Quyền riêng tư</a></li>
+        <li><a href="#/" data-nav="today" class="nav-link block">Hôm nay</a></li>
+        <li><a href="#/bank" data-nav="learn" class="nav-link block">Luyện tập</a></li>
+        <li><a href="#/exams" data-nav="exam" class="nav-link block">Thi thử</a></li>
+        <li><a href="#/stats" data-nav="progress" class="nav-link block">Tiến bộ</a></li>
+        <li><a href="#/live" data-nav="class" class="nav-link block">Lớp học</a></li>
       </ul>
     </div>
   </header>
+
+  <!-- Mục con của nhóm đang mở (shell.js dựng từ bảng SECTIONS). Nằm ngoài header dính để không chiếm chỗ khi cuộn. -->
+  <nav id="subnav" class="subnav" aria-label="Mục con" hidden></nav>
 
   <main id="view" tabindex="-1" class="outline-none"></main>
 
@@ -220,11 +201,11 @@
     </footer>
 
   <nav id="tabbar" class="tabbar" aria-label="Điều hướng nhanh">
-    <a href="#/" data-nav="home" class="tab"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Trang chủ</span></a>
-    <a href="#/bank" data-nav="bank" class="tab"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Luyện tập</span></a>
-    <a href="#/exams" data-nav="exams" class="tab"><i class="fa-solid fa-file-pen" aria-hidden="true"></i><span>Đề thi</span></a>
-    <a href="#/live" data-nav="live" class="tab"><i class="fa-solid fa-bolt" aria-hidden="true"></i><span>Đấu</span></a>
-    <a href="#/profile" data-nav="profile" class="tab"><i class="fa-solid fa-user" aria-hidden="true"></i><span>Tôi</span></a>
+    <a href="#/" data-nav="today" class="tab"><i class="fa-solid fa-house" aria-hidden="true"></i><span>Hôm nay</span></a>
+    <a href="#/bank" data-nav="learn" class="tab"><i class="fa-solid fa-book-open" aria-hidden="true"></i><span>Luyện tập</span></a>
+    <a href="#/exams" data-nav="exam" class="tab"><i class="fa-solid fa-file-pen" aria-hidden="true"></i><span>Thi thử</span></a>
+    <a href="#/stats" data-nav="progress" class="tab"><i class="fa-solid fa-chart-column" aria-hidden="true"></i><span>Tiến bộ</span></a>
+    <a href="#/live" data-nav="class" class="tab"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Lớp học</span></a>
   </nav>
 
   <div id="modal-root"></div>

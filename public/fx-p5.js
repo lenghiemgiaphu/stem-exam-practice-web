@@ -143,7 +143,7 @@
       <small>Chế độ tập trung: phím ←/→ chuyển câu, 1–4 chọn A–D, F gắn cờ. Không hoạt động khi đang gõ vào ô nhập.</small>`;
   }
   function toolsEl() {
-    const el = mk("div", "fx-tools", `<button type="button" class="fx-btn" data-fx="pop" aria-haspopup="true" aria-expanded="false" aria-label="Tùy chỉnh cỡ chữ và đọc to"><span aria-hidden="true">Aa</span></button>
+    const el = mk("div", "fx-tools", `<button type="button" class="fx-btn" data-fx="pop" aria-haspopup="true" aria-expanded="false" aria-label="Tùy chỉnh cỡ chữ và đọc to"><span aria-hidden="true">Aa</span><span class="pr-menu-t" aria-hidden="true">Cỡ chữ, đọc to</span></button>
       <button type="button" class="fx-btn" data-fx="focus" aria-pressed="${focusOn}" aria-label="Chế độ tập trung">${ICON.focus}<span class="fx-btn-t">Tập trung</span></button>`);
     return el;
   }
@@ -167,12 +167,7 @@
 
   /* ---------- Quan sát màn luyện tập / làm đề ---------- */
   const LV = { "Dễ": ["Nhận biết", 1], "Trung bình": ["Thông hiểu", 2], "Khó": ["Vận dụng", 3] };
-  const legend = (v) => {
-    const items = v === "practice"
-      ? [["", "Chưa làm"], ["done", "Đã làm"], ["ok", "Đúng"], ["bad", "Sai"], ["flag", "Gắn cờ"], ["cur", "Đang ở"]]
-      : [["", "Bỏ trống"], ["done-solid", "Đã làm"], ["cur", "Đang ở"]];
-    return mk("p", "fx-legend", items.map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join(""));
-  };
+  const legend = () => mk("p", "fx-legend", [["", "Bỏ trống"], ["done-solid", "Đã làm"], ["cur", "Đang ở"]].map(([c, t]) => `<span><i class="${c}" aria-hidden="true"></i>${t}</span>`).join(""));
   function enhanceStudy(v) {
     // 1) Chip mức độ: Dễ/Trung bình/Khó → Nhận biết/Thông hiểu/Vận dụng (chip tròn, có màu sẵn từ DIFFICULTY)
     $$("span.inline-flex.rounded-md:not([data-fx])").forEach((chip) => {
@@ -184,35 +179,27 @@
       if (chip.lastChild && chip.lastChild.nodeType === 3) chip.lastChild.nodeValue = LV[label][0];
     });
     // 2) Công cụ trên thanh trên
-    const host = v === "practice" ? $('[data-action="finish-practice"]')?.parentElement : $("#timer-pill")?.parentElement;
+    const host = v === "practice" ? $("#pr-tools") : $("#timer-pill")?.parentElement;
     if (host && !host.querySelector(".fx-tools")) {
       host.prepend(toolsEl());
-      host.classList.add("fx-hostbar");
-      if (v === "practice") host.parentElement.classList.add("fx-pbar");
+      if (v === "take") host.classList.add("fx-hostbar");
       const nm = $('[data-action="submit-exam"]');
       if (nm && !nm.getAttribute("aria-label")) nm.setAttribute("aria-label", "Nộp bài");
     }
-    if (v === "practice") $("#practice-stage")?.closest(".grid")?.classList.add("fx-pgrid");
-    // 3) Thanh tiến độ mảnh dính mép trên (luyện tập); làm đề thì CSS đưa thanh có sẵn lên mép trên
-    let tb = document.getElementById("fx-topbar");
-    if (v === "practice") {
-      if (!tb) { tb = mk("div", "", "<i></i>"); tb.id = "fx-topbar"; tb.setAttribute("aria-hidden", "true"); body.appendChild(tb); }
-      tb.firstChild.style.width = $("#practice-progress-bar")?.style.width || "0%";
-    } else if (tb) tb.remove();
-    // 4) Đồng hồ: vàng khi còn ≤ 10 phút (app.js tự xử lý ≤ 5 phút và ≤ 1 phút bằng .warn/.danger)
+    // 3) Đồng hồ: vàng khi còn ≤ 10 phút (app.js tự xử lý ≤ 5 phút và ≤ 1 phút bằng .warn/.danger)
     if (v === "take") {
       const m = ($("#timer")?.textContent || "").trim().split(":").map(Number);
       const sec = m.length === 3 ? m[0] * 3600 + m[1] * 60 + m[2] : m.length === 2 ? m[0] * 60 + m[1] : NaN;
       $("#timer-pill")?.classList.toggle("fx-t10", sec <= 600 && sec > 300);
     }
-    // 5) Bảng điều hướng câu dính đáy (điện thoại) + chú giải trạng thái
-    const strip = v === "practice" ? $("#palette-mobile") : $(".palette-strip");
+    // 4) Làm đề: bảng điều hướng câu dính đáy (điện thoại) + chú giải trạng thái. Luyện tập dùng ngăn kéo của app.js.
+    const strip = v === "take" && $(".palette-strip");
     if (strip && !strip.closest(".fx-dock")) {
       const dock = mk("div", "fx-dock");
-      dock.append(legend(v), strip);
+      dock.append(legend(), strip);
       view.appendChild(dock);
     }
-    const sideLegend = v === "practice" ? $("#practice-side .grid.grid-cols-2.gap-x-3") : $("aside .mt-4.flex.items-center.gap-4");
+    const sideLegend = v === "take" && $("aside .mt-4.flex.items-center.gap-4");
     if (sideLegend && !sideLegend.querySelector("[data-fx-cur]")) {
       const s = mk("span", "flex items-center gap-1.5", '<span class="h-3 w-3 rounded bg-white ring-2 ring-indigo-600 ring-offset-1" aria-hidden="true"></span>Đang ở');
       s.dataset.fxCur = "1";
@@ -554,7 +541,7 @@
   }
   const schedule = () => { if (!raf) raf = requestAnimationFrame(enhance); };
   new MutationObserver(schedule).observe(view, { childList: true, subtree: true });
-  new MutationObserver(() => { stopSpeak(); closePop(); document.getElementById("fx-topbar")?.remove(); syncFocus(); schedule(); }).observe(body, { attributes: true, attributeFilter: ["data-view"] });
+  new MutationObserver(() => { stopSpeak(); closePop(); syncFocus(); schedule(); }).observe(body, { attributes: true, attributeFilter: ["data-view"] });
   window.addEventListener("beforeunload", stopSpeak);
   schedule();
 })();

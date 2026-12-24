@@ -237,7 +237,6 @@ html.dark .exam-header { background: rgba(11,16,32,.92); border-color: var(--lin
 html.dark .timer-pill { background: var(--surface-2); color: var(--ink); }
 html.dark .timer-pill.warn { background: rgba(245,158,11,.18); color: #FCD34D; }
 html.dark .timer-pill.danger { background: rgba(244,63,94,.2); color: #FDA4AF; }
-html.dark .timer-pill.done { background: var(--surface-2); color: var(--muted); }
 html.dark .paper { background: #12182F; color: var(--ink); border-color: #243056; box-shadow: 0 1px 2px rgba(0,0,0,.4), 0 18px 40px -22px rgba(0,0,0,.7); }
 html.dark .paper .question-card { border-bottom-color: #2A3563; }
 html.dark .paper-section { border-top-color: #5B6B8C; }

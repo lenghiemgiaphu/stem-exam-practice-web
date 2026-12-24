@@ -106,7 +106,7 @@
     const sessionN = q.due.length + q.fresh.length;
     const quizzes = aiQuizzes();
     const openM = P.Mistakes.unmastered().length;
-    App.view.innerHTML = `<section class="p7-page p7-cards-page" data-p7-cards><nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Trang chủ</a><span aria-hidden="true">/</span><span aria-current="page">Thẻ ghi nhớ</span></nav>
+    App.view.innerHTML = `<section class="p7-page p7-cards-page" data-p7-cards><nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><span aria-current="page">Thẻ ghi nhớ</span></nav>
       <h1 class="p7-h1">Thẻ ghi nhớ</h1><p class="p7-muted p7-lead">Ôn đúng lúc sắp quên (SM-2). Thẻ lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
       <p class="p7-note-info" role="status" aria-live="polite" ${msg ? "" : "hidden"}>${esc(msg)}</p>
       <div class="p7-stats" role="list"><div class="p7-stat" role="listitem"><b>${total}</b><span>Tổng số thẻ</span></div><div class="p7-stat" role="listitem"><b>${q.dueTotal}</b><span>Đến hạn hôm nay</span></div><div class="p7-stat" role="listitem"><b>${q.freshTotal}</b><span>Thẻ mới</span></div></div>

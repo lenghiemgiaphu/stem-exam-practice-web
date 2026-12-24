@@ -81,8 +81,8 @@
     if (v !== "practice" && v !== "take") return;
     if (v === "take" && toolsPref().hideInExam) return; // mặc định tắt ở đề thi nghiêm túc
     if (document.getElementById("p7-tools-open")) return;
-    const pill = v === "take" ? document.getElementById("timer-pill") : view.querySelector(".timer-pill");
-    if (!pill || !pill.parentElement) return;
+    const before = v === "take" ? document.getElementById("timer-pill") : view.querySelector('#pr-tools [data-action="reset-practice"]');
+    if (!before) return;
     const b = document.createElement("button");
     b.type = "button";
     b.id = "p7-tools-open";
@@ -90,7 +90,7 @@
     b.setAttribute("aria-haspopup", "dialog");
     b.setAttribute("aria-expanded", "false");
     b.innerHTML = `${ICON.tool}<span>Công cụ</span>`;
-    pill.parentElement.insertBefore(b, pill);
+    before.parentElement.insertBefore(b, before);
   }
 
   let raf = 0;

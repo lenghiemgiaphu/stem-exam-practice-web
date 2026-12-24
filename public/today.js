@@ -6,7 +6,6 @@
   if (!P) return;
   const { App, esc, ICON, Profile, Mistakes } = P;
   const SUBJ = typeof SUBJECTS !== "undefined" ? SUBJECTS : {};
-  const INTRO_KEY = "labluyen_home_intro"; // "0" = đã thu gọn phần giới thiệu
 
   /* ---------- Tiện ích ---------- */
   const greeting = () => {
@@ -97,7 +96,6 @@
     const resume = resumeInfo();
     const practice = App.practiceInProgress ? App.practiceInProgress() : null;
     const days = examCountdown(profile);
-    const intro = P.read(INTRO_KEY, "1") !== "0";
 
     const countdown =
       days == null
@@ -108,92 +106,93 @@
     return `<div class="p7-wrap">
       <div class="p7-today-head">
         <div class="p7-today-hello">
-          <p class="p7-eyebrow">Hôm nay</p>
-          <h2 id="p7-today-title" class="p7-h2">${greeting()}${name ? `, ${esc(name)}` : ""}!</h2>
+          <h1 id="p7-today-title" class="p7-h2">${greeting()}${name ? `, ${esc(name)}` : ""}!</h1>
           <p class="p7-muted">${kept ? "Bạn đã giữ chuỗi hôm nay. Học thêm một chút nữa nhé." : streak ? `Chuỗi ${streak} ngày đang chờ bạn — làm một bài để giữ nó.` : "Bắt đầu một bài luyện tập để khởi động chuỗi ngày mới."}</p>
-          ${resume ? `<a class="btn btn-primary p7-continue" href="#/take">${ICON.play}Tiếp tục làm bài: ${esc(resume.title)} <small>(còn ~${resume.minutes} phút)</small></a>` : ""}
-          ${practice ? `<a class="btn ${resume ? "btn-secondary" : "btn-primary"} p7-continue" href="${practice.href}">${ICON.play}Tiếp tục luyện tập: ${esc(practice.title)} <small>(${practice.done}/${practice.total} câu)</small></a>` : ""}
         </div>
         ${countdown}
       </div>
 
+      <h2 class="p7-sr">Việc nên làm</h2>
+      <ul class="p7-tasks">
+        ${resume ? taskHtml("p7-exam", "Đề đang làm", esc(resume.title), `Còn khoảng ${resume.minutes} phút`, "#/take", "Tiếp tục làm bài") : ""}
+        ${practice ? taskHtml("p7-resume", "Bài đang làm dở", esc(practice.title), `Đã kiểm tra ${practice.done}/${practice.total} câu`, practice.href, "Tiếp tục luyện tập") : ""}
+        <li class="p7-task" id="p7-due">${skeleton("Đang tính số câu cần ôn…")}</li>
+        <li class="p7-task" id="p7-cards" hidden></li>
+        <li class="p7-task" id="p7-topic"></li>
+      </ul>
+
       <div class="p7-grid">
         <section class="p7-card p7-goal" aria-labelledby="p7-goal-t">
           ${ringSvg(done, goal)}
-          <div><h3 id="p7-goal-t" class="p7-h3">Mục tiêu hằng ngày</h3>
+          <div><h2 id="p7-goal-t" class="p7-h3">Mục tiêu hằng ngày</h2>
             <p class="p7-big"><b>${done}</b> / ${goal} <span class="p7-muted">câu</span></p>
             <p class="p7-muted">${done >= goal ? "Hoàn thành mục tiêu hôm nay!" : `Còn ${goal - done} câu nữa là đạt mục tiêu.`}</p></div>
         </section>
 
         <section class="p7-card p7-streak" aria-labelledby="p7-streak-t">
           <span class="p7-flame ${streak ? "on" : ""}">${ICON.flame}</span>
-          <div><h3 id="p7-streak-t" class="p7-h3">Chuỗi ngày</h3>
+          <div><h2 id="p7-streak-t" class="p7-h3">Chuỗi ngày</h2>
             <p class="p7-big"><b>${streak}</b> <span class="p7-muted">ngày liên tiếp</span></p>
             <p class="p7-muted">${kept ? "Hôm nay đã giữ chuỗi ✓" : "Hôm nay chưa giữ chuỗi"}${snap && snap.freezes ? ` · ❄ ${snap.freezes} băng` : ""}</p></div>
         </section>
 
-        <section class="p7-card" id="p7-due" aria-labelledby="p7-due-t"><h3 id="p7-due-t" class="p7-h3">Cần ôn hôm nay</h3>${skeleton("Đang tính số câu cần ôn…")}</section>
-
-        <section class="p7-card" id="p7-topic" aria-labelledby="p7-topic-t"><h3 id="p7-topic-t" class="p7-h3">Chuyên đề nên luyện tiếp</h3><div id="p7-topic-body"></div></section>
-
         <section class="p7-card" id="p7-plan" aria-labelledby="p7-plan-t" hidden><div id="p7-plan-body"></div></section>
-
-        <section class="p7-card" id="p7-cards" aria-labelledby="p7-cards-t" hidden><h3 id="p7-cards-t" class="p7-h3">Thẻ ghi nhớ</h3><div id="p7-cards-body"></div></section>
       </div>
 
       <div class="p7-grid p7-grid-2">
         <div id="p7-quests-slot">${window.LabGame ? window.LabGame.questsHtml() : ""}</div>
         <div id="p7-weekly-slot">${window.LabGame ? window.LabGame.weeklyHtml() : ""}</div>
       </div>
-
-      <nav class="p7-shortcuts" aria-label="Lối tắt">
-        <a class="btn btn-secondary btn-sm" href="#/live"><i class="fa-solid fa-bolt" aria-hidden="true"></i>Đấu trực tiếp</a>
-        <a class="btn btn-secondary btn-sm" href="#/ai-quiz"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>Quiz AI</a>
-        <a class="btn btn-secondary btn-sm" href="#/mistakes">${ICON.book}Sổ tay lỗi sai</a>
-        <a class="btn btn-secondary btn-sm" href="#/flashcards">${ICON.cards}Thẻ ghi nhớ</a>
-        <a class="btn btn-secondary btn-sm" href="#/builder">${ICON.plus}Tạo đề</a>
-        <button type="button" class="btn btn-ghost btn-sm p7-intro-toggle" data-p7="toggle-intro" aria-pressed="${!intro}">${intro ? "Thu gọn phần giới thiệu" : "Hiện phần giới thiệu"}</button>
-      </nav>
       ${profile && !profile.skipped ? "" : `<p class="p7-muted p7-hint">Muốn gợi ý sát hơn? <a href="#/profile">Cá nhân hóa trong Thành tích</a> (lớp, môn trọng tâm, ngày thi).</p>`}
     </div>`;
   }
 
+  /* Danh sách việc: thứ tự cố định (dở dang → đến hạn → thẻ → chuyên đề). Việc đầu tiên còn hiện là việc chính, chỉ nó có nút đậm. */
+  const taskBody = (label, title, note, href, cta) =>
+    `<div class="p7-task-main"><p class="p7-h3">${label}</p><p class="p7-task-t">${title}</p><p class="p7-muted">${note}</p></div><a class="btn btn-secondary" href="${href}">${cta}</a>`;
+  function taskHtml(id, ...rest) {
+    return `<li class="p7-task" id="${id}">${taskBody(...rest)}</li>`;
+  }
+  function markFirst() {
+    let first = true;
+    document.querySelectorAll(".p7-task").forEach((li) => {
+      const on = first && !li.hidden && !li.classList.contains("lay-off");
+      if (on) first = false;
+      li.classList.toggle("is-first", on);
+      const a = li.querySelector(".btn");
+      if (a) { a.classList.toggle("btn-primary", on); a.classList.toggle("btn-secondary", !on); }
+    });
+  }
+
   function fillTopic(profile) {
-    const el = document.getElementById("p7-topic-body");
+    const el = document.getElementById("p7-topic");
     if (!el) return;
     const t = nextTopic(profile);
-    if (!t) {
-      el.innerHTML = `<p class="p7-muted">Bạn đã luyện hết các chuyên đề có trong ngân hàng. Hãy thử một đề thi thử!</p><a class="btn btn-secondary btn-sm" href="#/exams">Xem đề thi</a>`;
-      return;
-    }
-    el.innerHTML = `<p class="p7-topic-name">${subjectChip(t.subject)} <span>Lớp ${t.grade}</span></p><p class="p7-topic-title">${esc(t.topic)}</p>
-      <p class="p7-muted">${t.kind === "weak" ? `Độ chính xác ${Math.round(t.accuracy)}% sau ${t.n} câu — đây là chuyên đề cần củng cố nhất.` : "Bạn chưa luyện chuyên đề này."}</p>
-      <a class="btn btn-primary btn-sm" href="${P.practiceHref(t.subject, t.grade, t.topic)}">${ICON.play}Luyện ngay</a>`;
+    el.innerHTML = !t
+      ? taskBody("Chuyên đề", "Bạn đã luyện hết các chuyên đề có trong ngân hàng", "Hãy thử một đề có bấm giờ.", "#/exams", "Xem đề thi")
+      : taskBody(t.kind === "weak" ? "Chuyên đề cần củng cố" : "Chuyên đề mới", esc(t.topic),
+          `${subjectChip(t.subject)} Lớp ${t.grade} · ${t.kind === "weak" ? `đúng ${Math.round(t.accuracy)}% sau ${t.n} câu` : "chưa luyện lần nào"}`,
+          P.practiceHref(t.subject, t.grade, t.topic), "Luyện ngay");
   }
 
   async function fillDue() {
-    const el = document.getElementById("p7-due");
-    if (!el) return;
+    if (!document.getElementById("p7-due")) return;
     const info = await dueInfo();
     const host = document.getElementById("p7-due");
     if (!host) return; // đã rời trang
-    const body =
-      info.kind === "due"
-        ? `<p class="p7-big"><b>${info.n}</b> <span class="p7-muted">câu đến hạn ôn</span></p><p class="p7-muted">Ôn đúng lúc sắp quên giúp nhớ lâu hơn.</p><a class="btn btn-primary btn-sm" href="#/review">${ICON.play}Bắt đầu ôn tập</a>`
-        : info.n
-          ? `<p class="p7-big"><b>${info.n}</b> <span class="p7-muted">câu sai chưa thuộc</span></p><p class="p7-muted">Làm lại để chuyển chúng sang “đã thuộc”.</p><a class="btn btn-primary btn-sm" href="#/mistakes">${ICON.book}Mở sổ tay lỗi sai</a>`
-          : `<p class="p7-big"><b>0</b> <span class="p7-muted">câu cần ôn</span></p><p class="p7-muted">Bạn không còn câu nào cần ôn. Tuyệt vời!</p>`;
-    host.innerHTML = `<h3 id="p7-due-t" class="p7-h3">Cần ôn hôm nay</h3>${body}`;
+    host.hidden = !info.n;
+    host.innerHTML = !info.n ? ""
+      : info.kind === "due" ? taskBody("Cần ôn hôm nay", `${info.n} câu đến hạn ôn`, "Ôn đúng lúc sắp quên giúp nhớ lâu hơn.", "#/review", "Bắt đầu ôn tập")
+      : taskBody("Cần ôn hôm nay", `${info.n} câu sai chưa thuộc`, "Làm lại để chuyển chúng sang “đã thuộc”.", "#/mistakes", "Mở sổ tay lỗi sai");
+    markFirst();
   }
 
   function fillCards() {
     const host = document.getElementById("p7-cards");
     if (!host || !P.Cards) return;
-    const { due, total } = P.Cards.counts();
-    if (!total) return;
-    host.hidden = false;
-    document.getElementById("p7-cards-body").innerHTML = `<p class="p7-big"><b>${due}</b> <span class="p7-muted">thẻ đến hạn / ${total} thẻ</span></p>
-      <a class="btn ${due ? "btn-primary" : "btn-secondary"} btn-sm" href="#/flashcards">${ICON.cards}${due ? "Ôn thẻ ngay" : "Mở thẻ ghi nhớ"}</a>`;
+    const { due } = P.Cards.counts();
+    host.hidden = !due;
+    if (due) host.innerHTML = taskBody("Thẻ ghi nhớ", `${due} thẻ đến hạn`, "Lật thẻ và tự chấm mức nhớ.", "#/flashcards", "Ôn thẻ ngay");
   }
 
   // Kế hoạch học: chỉ nạp plan.js khi đã có kế hoạch (khóa labluyen_plan_<uid>) — người chưa tạo không tốn thêm yêu cầu mạng.
@@ -208,16 +207,6 @@
         h.hidden = false;
       })
       .catch(() => {});
-  }
-
-  function applyIntro() {
-    const collapsed = P.read(INTRO_KEY, "1") === "0";
-    const panel = document.getElementById("p7-today");
-    let n = panel && panel.nextElementSibling;
-    while (n) {
-      n.hidden = collapsed;
-      n = n.nextElementSibling;
-    }
   }
 
   /* ---------- Hộp thoại sửa ngày thi ---------- */
@@ -309,7 +298,7 @@
   /* ---------- Điểm vào: LabFeatures.todayPanel ---------- */
   function renderPanel() {
     const view = App.view;
-    if (document.body.dataset.view !== "home" || !view.querySelector(".hero-bg")) return; // đã rời trang chủ
+    if (document.body.dataset.view !== "home" || !view.querySelector("#home-start")) return; // đã rời trang chủ
     document.getElementById("p7-today")?.remove();
     if (!hasTrace()) return;
     const profile = Profile.get();
@@ -319,12 +308,15 @@
     section.setAttribute("aria-labelledby", "p7-today-title");
     section.innerHTML = panelHtml(profile);
     view.insertBefore(section, view.firstChild);
-    applyIntro();
     fillTopic(profile);
     fillCards();
     fillPlan();
+    markFirst();
     fillDue();
   }
+
+  // Ẩn/hiện khối ở bảng "Giao diện & Cá nhân hóa" có thể làm đổi việc đầu tiên.
+  if (window.LabLayout) window.LabLayout.onChange(markFirst);
 
   function todayPanel() {
     if (document.body.dataset.view !== "home") return;
@@ -342,13 +334,6 @@
     const b = e.target.closest && e.target.closest("[data-p7]");
     if (!b) return;
     if (b.dataset.p7 === "edit-exam-date") openExamDate();
-    else if (b.dataset.p7 === "toggle-intro") {
-      P.write(INTRO_KEY, P.read(INTRO_KEY, "1") === "0" ? "1" : "0");
-      const t = document.querySelector(".p7-intro-toggle");
-      const collapsed = P.read(INTRO_KEY, "1") === "0";
-      if (t) { t.textContent = collapsed ? "Hiện phần giới thiệu" : "Thu gọn phần giới thiệu"; t.setAttribute("aria-pressed", String(collapsed)); }
-      applyIntro();
-    }
   });
   /* ---------- Hồ sơ: Cá nhân hóa + Sao lưu (hook profileExtras) ---------- */
   function profileExtras() {

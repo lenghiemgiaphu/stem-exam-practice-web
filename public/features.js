@@ -119,7 +119,7 @@
 
     view.innerHTML = `
     <section class="mx-auto max-w-4xl px-4 pb-16 pt-10">
-      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Trang chủ</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Tạo quiz bằng AI</span></nav>
+      <nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Tạo quiz bằng AI</span></nav>
       <div class="mt-3 flex items-center gap-3">
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Tạo quiz bằng AI</h1>
         <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-emerald-700">Mới</span>
@@ -480,8 +480,6 @@
     startPracticeSession({
       list,
       meta: { subject: quiz.questions[0].subject, grade: quiz.questions[0].grade, topic: topic || quiz.title, types: [], levels: [], aiQuiz: id },
-      crumbs: `<a href="#/ai-quiz" class="hover:text-indigo-600">Tạo quiz bằng AI</a><span class="mx-1">/</span>
-        <a href="#/ai-quiz/${id}" class="hover:text-indigo-600">${esc(clip(quiz.title, 40))}</a>`,
       heading: topic ? `${quiz.title} · ${topic}` : quiz.title,
     });
   }
@@ -811,7 +809,7 @@
     view.innerHTML = `
     <section class="st-root mx-auto max-w-6xl px-4 pb-16 pt-10">
       <div class="st-print-head"><h2>Báo cáo ${isClass ? "lớp học" : "cá nhân"} · Thống kê kiến thức LabLuyen</h2><p>Ngày xuất: ${new Date().toLocaleDateString("vi-VN")} · ${students.length} học sinh · Môn: ${statsState.subject === "all" ? "tất cả" : esc(subjOf(statsState.subject).label)}</p></div>
-      <nav aria-label="Breadcrumb" class="st-noprint text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Trang chủ</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Thống kê kiến thức</span></nav>
+      <nav aria-label="Breadcrumb" class="st-noprint text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Thống kê kiến thức</span></nav>
       <div class="mt-3 flex flex-wrap items-center gap-3">
         <h1 class="text-3xl font-extrabold tracking-tight text-slate-900">Thống kê kiến thức</h1>
         <span class="st-noprint rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-extrabold uppercase text-emerald-700">Mới</span>
@@ -908,7 +906,7 @@
 
   async function renderReview() {
     const A = window.Analytics;
-    const crumbs = `<nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Trang chủ</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ôn tập ngắt quãng</span></nav>`;
+    const crumbs = `<nav aria-label="Breadcrumb" class="text-sm text-slate-500"><a href="#/" class="hover:text-indigo-600">Hôm nay</a> <span class="mx-1">/</span> <span class="font-semibold text-slate-700">Ôn tập ngắt quãng</span></nav>`;
     const shell = (inner) => `<section class="mx-auto max-w-3xl px-4 pb-16 pt-10">${crumbs}
       <h1 class="mt-3 text-3xl font-extrabold tracking-tight text-slate-900">Ôn tập ngắt quãng</h1>
       <p class="mt-1.5 text-slate-600">Hệ thống nhắc bạn làm lại đúng những câu đã đến lúc dễ quên: làm đúng thì lần ôn sau cách xa hơn (1 → 6 ngày → lâu hơn), làm sai thì được ôn lại sớm vào ngày hôm sau.</p>
@@ -973,7 +971,6 @@
       startPracticeSession({
         list,
         meta: { subject: first.subject, grade: first.grade, topic: "Ôn tập ngắt quãng", types: [], levels: [], spacedReview: true },
-        crumbs,
         heading: "Ôn tập ngắt quãng",
       });
     });

@@ -18,7 +18,7 @@ Số đo dưới đây lấy trên máy Windows 11 của chủ dự án, bản `
 ## P9.1 — Màn luyện tập
 - Bài đang làm dở được lưu trên thiết bị (khóa `labluyen_practice_<uid>`, 7 ngày, không đồng bộ), có URL `#/practice/resume` và nút "Tiếp tục" ở trang chủ.
 - Điện thoại 360×780: câu hỏi bắt đầu ở y=270 (trước: 615, bị thanh điều hướng ở y=614 che).
-- **Chưa làm:** wireframe mới, xáo phương án, đánh dấu câu trong phòng thi, chia đôi màn hình kéo được.
+- **Chưa làm:** wireframe mới (đã làm ở P10), xáo phương án, đánh dấu câu trong phòng thi, chia đôi màn hình kéo được.
 
 ## P9.2 — Danh tính và dữ liệu
 - Khai uid Firebase phải kèm token hợp lệ của đúng người (401/403). **Cần `FIREBASE_PROJECT_ID` trên máy chủ.**
