@@ -1,25 +1,37 @@
-// Gia sư tìm chỗ hiểu sai: đối chiếu từng mô hình với ngân hàng câu hỏi và kiểm phần Bayes.
+// Gia sư tìm chỗ hiểu sai: đối chiếu từng mô hình với ngân hàng câu hỏi, tính lại từng đường tính, kiểm phần Bayes.
 // Các test này chứng minh mã tính đúng theo giả định, KHÔNG chứng minh gia sư đoán đúng học sinh thật.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { loadData, runFile } from "./helpers/load-app.mjs";
+import { loadTutor, mulberry } from "./helpers/load-tutor.mjs";
 
-const { ctx, get } = loadData();
-runFile(ctx, "diagnose-core.js");
-runFile(ctx, "diagnose-data.js");
-const C = ctx.LabDxCore;
-const { ERRORS, MODELS, probeOf } = ctx.LabDxData;
-const bank = new Map(get("questionBank").map((q) => [q.id, q]));
+const { C, ERRORS, MODELS, probeOf, bank } = loadTutor();
 const sum = (a) => a.reduce((x, y) => x + y, 0);
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg ?? ""} ${a} ≠ ${b}`);
+const probesOf = (m, seed = 1) => { const pick = C.picker(mulberry(seed)); return [...new Map([...C.errorsOf(m)].map((e) => probeOf(e, pick)).map((p) => [p.id, p])).values()]; };
+
+/** "½ × 0,05 × 3²" → số. Chỉ dùng để kiểm đường tính hiển thị cho học sinh. */
+function evaluate(parts) {
+  const text = parts.slice(1).map((p) => (typeof p === "string" ? p : p.bad ?? p.as)).join(" ");
+  const js = text.replace(/\s+/g, "")
+    .replace(/,/g, ".").replace(/−/g, "-").replace(/×|·/g, "*").replace(/:/g, "/").replace(/½/g, "0.5").replace(/⅓/g, "(1/3)")
+    .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => `**(${[...s].map((c) => (c === "⁻" ? "-" : "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c))).join("")})`)
+    .replace(/([\d)])(?=[√π(])/g, "$1*").replace(/√(\d+)/g, "Math.sqrt($1)").replace(/√\(/g, "Math.sqrt(").replace(/π/g, "Math.PI").replace(/cos\(/g, "Math.cos(")
+    .replace(/Math\.PI(?=\d)/g, "Math.PI*");
+  assert.match(js, /^[\d.+\-*/()]*(?:(?:Math\.(?:sqrt|cos|PI))[\d.+\-*/()]*)*$/, `không đọc được: ${text}`);
+  return Function(`"use strict"; return (${js})`)();
+}
+const optionValue = (t) => { const m = /^\$?(-?\d+(?:\{,\}\d+|,\d+)?)\$?$/.exec(t.trim()); return m ? Number(m[1].replace("{,}", ".").replace(",", ".")) : NaN; };
 
 test("mỗi mô hình trỏ tới một câu thật, chỉ dùng lỗi đã khai báo", () => {
   for (const [id, m] of Object.entries(MODELS)) {
     const q = bank.get(id);
     assert.ok(q, id);
     assert.ok(["multiple_choice", "short_answer"].includes(q.type), id);
+    assert.ok(C.errorsOf(m).length, `${id}: không lỗi nào để lại dấu vết`);
     for (const e of C.errorsOf(m)) assert.ok(ERRORS[e], `${id}: ${e}`);
     if (m.wrong) for (const k of Object.keys(m.wrong)) assert.ok(k in q.options && k !== q.correctAnswer, `${id}: phương án ${k}`);
+    if (m.values) assert.deepEqual(Object.keys(m.values).sort(), Object.keys(q.options).sort(), id);
+    assert.equal(!!m.values || !!m.wrong, q.type === "multiple_choice", id);
   }
 });
 
@@ -37,37 +49,76 @@ test("số khai ở values khớp chữ của phương án (câu không có π, 
   for (const [id, m] of Object.entries(MODELS)) {
     if (!m.values) continue;
     for (const [k, v] of Object.entries(m.values)) {
-      const t = bank.get(id).options[k];
-      const hit = /^(\d+(?:,\d+)?) (cm|cm\/s|cm\/s²|J|mJ)\.?$/.exec(t);
+      const hit = /^(−?\d+(?:[ ,]\d+)*) (cm|cm\/s|cm\/s²|m\/s²|J|mJ|Hz|μJ|μF|s)\.?$/.exec(bank.get(id).options[k]);
       if (!hit) continue;
       checked++;
-      assert.ok(C.close(v, Number(hit[1].replace(",", ".")) * (hit[2] === "mJ" ? 1e-3 : 1)), `${id} ${k}: ${t} ≠ ${v}`);
+      assert.ok(C.close(v, Number(hit[1].replace(/ /g, "").replace(",", ".").replace("−", "-")) * (hit[2] === "mJ" ? 1e-3 : 1)), `${id} ${k}: ${bank.get(id).options[k]} ≠ ${v}`);
     }
   }
-  assert.ok(checked >= 20, String(checked));
+  assert.ok(checked >= 60, String(checked));
 });
 
-test("mỗi lỗi có câu kiểm tra hợp lệ và được dùng ở ít nhất một câu", () => {
+test("đường tính hiển thị cho học sinh, khi tính lại, ra đúng con số của lỗi đó và có tô chỗ sai", () => {
+  let shown = 0;
+  for (const [id, m] of Object.entries(MODELS)) {
+    if (!m.line) continue;
+    const q = bank.get(id);
+    const right = m.calc && m.line(() => false);
+    if (right) {
+      assert.ok(right.every((p) => typeof p === "string"), `${id}: cách đúng không được tô chỗ sai`);
+      assert.ok(C.close(evaluate(right), m.calc(() => false)), `${id}: ${evaluate(right)} ≠ ${m.calc(() => false)}`);
+    }
+    for (const h of C.hypotheses(m)) {
+      for (const pick of h.picks) {
+        const parts = m.line((e) => h.errs.includes(e), pick);
+        if (!parts) continue;
+        shown++;
+        const want = h.value ?? optionValue(q.options[pick]);
+        assert.ok(C.close(evaluate(parts), want), `${id} ${h.key} ${pick}: ${JSON.stringify(parts)} = ${evaluate(parts)}, cần ${want}`);
+        assert.ok(parts.filter((p) => typeof p !== "string").length >= 1, `${id} ${h.key}: không tô chỗ nào`);
+      }
+    }
+  }
+  assert.ok(shown >= 120, String(shown));
+});
+
+test("mỗi lỗi: câu kiểm tra hợp lệ với mọi bộ số, có câu dùng tới, và đổi số thật", () => {
   const used = new Set(Object.values(MODELS).flatMap((m) => [...C.errorsOf(m)]));
+  let fresh = 0;
   for (const [id, e] of Object.entries(ERRORS)) {
     assert.ok(used.has(id), `${id} không câu nào dùng`);
-    assert.ok(e.options[e.ok] && e.options[e.trap] && e.ok !== e.trap, id);
-    assert.equal(new Set(e.options).size, e.options.length, id);
-    assert.ok(e.name && e.ask && e.fix, id);
+    assert.ok(e.name && e.fix && e.probe, id);
+    const seen = new Set();
+    for (let seed = 0; seed < 120; seed++) {
+      const p = probeOf(id, C.picker(mulberry(seed)));
+      assert.ok(id in p.traps, `${id}: câu dùng chung ${p.id} không có bẫy cho lỗi này`);
+      assert.ok(p.options.length >= 2 && p.options.length <= 3, id);
+      assert.equal(new Set(p.options).size, p.options.length, `${id}: trùng phương án ${p.options}`);
+      assert.doesNotMatch([p.ask, ...p.options].join(" "), /undefined|NaN|Infinity|\[object/, id);
+      for (const [err, i] of Object.entries(p.traps)) assert.ok(ERRORS[err] && p.options[i] && i !== p.ok, `${id}: bẫy ${err}`);
+      seen.add(p.ask + p.options);
+    }
+    if (seen.size > 1) fresh++;
   }
+  assert.ok(fresh / Object.keys(ERRORS).length > 0.85, `${fresh} lỗi có câu hỏi đổi số`);
 });
 
 test("phy_11_33: ba phương án sai tương ứng đúng ba tổ hợp lỗi", () => {
-  const top = (o) => [...C.diagnose(MODELS.phy_11_33, o)].sort((a, b) => b.p - a.p)[0].key;
+  const m = MODELS.phy_11_33;
+  const top = (o) => [...C.diagnose(m, o)].sort((a, b) => b.p - a.p)[0].key;
   assert.equal(top("D"), "half");
   assert.equal(top("C"), "unit");
-  const pair = C.diagnose(MODELS.phy_11_33, "B").find((h) => h.key === "half+unit");
+  const pair = C.diagnose(m, "B").find((h) => h.key === "half+unit");
   assert.ok(pair.picks.includes("B"));
   assert.equal(top("B"), "other", "hai lỗi cùng lúc vẫn hiếm hơn nguyên nhân khác, nên phải hỏi thêm");
-  const probes = ["half", "unit"].map(probeOf);
-  const one = C.update(C.diagnose(MODELS.phy_11_33, "B"), probes[0], probes[0].trap);
-  assert.equal(C.followUp(one, probes, [{ err: "half", right: false }]).probe.err, "unit");
-  assert.deepEqual([...C.verdict(C.update(one, probes[1], probes[1].trap)).errs].sort(), ["half", "unit"]);
+  const pick = C.picker(mulberry(3));
+  const probes = [probeOf("half", pick), probeOf("unit", pick)];
+  const one = C.update(C.diagnose(m, "B"), probes[0], probes[0].traps.half);
+  assert.equal(C.followUp(one, probes, [{ id: "half", right: false }]).probe.id, "unit");
+  const found = C.verdict(C.update(one, probes[1], probes[1].traps.unit)).errs;
+  assert.deepEqual([...found].sort(), ["half", "unit"]);
+  assert.equal(C.explain(m, found, "B").key, "half+unit");
+  assert.equal(C.explain(m, ["half"], "B"), null, "một lỗi không giải thích được phương án B");
 });
 
 test("Bayes: tính tay cho mat_11_06 chọn C", () => {
@@ -77,6 +128,16 @@ test("Bayes: tính tay cho mat_11_06 chọn C", () => {
   near(post.find((h) => h.key === "fval").p, 0.09 / z);
   near(post.find((h) => h.key === "coef").p, 0.005 / z);
   near(post.find((h) => h.key === "other").p, 0.05 / z);
+});
+
+test("một câu kiểm tra tách được hai lỗi: mỗi lỗi có bẫy riêng, xác suất các phương án cộng lại bằng 1", () => {
+  const p = probeOf("vphase", C.picker(mulberry(5)));
+  assert.deepEqual({ ...p.traps }, { vphase: 0, vlead: 2 });
+  const start = C.diagnose(MODELS.phy_11_20, "A");
+  const at = (post, e) => C.marginals(post).find((m) => m.err === e).p;
+  assert.ok(at(C.update(start, p, 0), "vphase") > at(start, "vphase"));
+  assert.ok(at(C.update(start, p, 2), "vlead") > at(start, "vlead"));
+  for (const h of start) near(sum(p.options.map((_, i) => C.answerLikelihood(p, h, i))), 1, h.key);
 });
 
 const wrongAnswers = function* () {
@@ -91,42 +152,42 @@ test("mọi đáp án sai: xác suất cộng lại bằng 1, lượng tin trong
   for (const [id, m, o] of wrongAnswers()) {
     let post = C.diagnose(m, o);
     near(sum(post.map((h) => h.p)), 1, id);
-    const probes = C.errorsOf(m).map(probeOf);
+    const probes = probesOf(m);
     for (const p of probes) {
       const g = C.gain(post, p);
-      assert.ok(g >= 0 && g <= C.entropy(post) + 1e-9, `${id} ${p.err} ${g}`);
+      assert.ok(g >= 0 && g <= C.entropy(post) + 1e-9, `${id} ${p.id} ${g}`);
     }
     const asked = [];
     for (let next; (next = C.nextProbe(post, probes, asked)); ) {
-      assert.ok(!asked.includes(next.probe.err));
-      asked.push(next.probe.err);
-      post = C.update(post, next.probe, next.probe.trap);
+      assert.ok(!asked.includes(next.probe.id));
+      asked.push(next.probe.id);
+      post = C.update(post, next.probe, 0);
     }
     assert.ok(asked.length <= 2, id);
     if ((C.marginals(C.diagnose(m, o))[0]?.p ?? 0) >= C.P.clue) assert.ok(asked.length >= 1, `${id}: phải hỏi ít nhất một câu trước khi kết luận`);
   }
 });
 
-test("câu đầu tiên hỏi đúng lỗi đang bị nghi nhất, không hỏi lạc đề", () => {
+test("câu đầu tiên hỏi đúng lỗi đang bị nghi, không hỏi lạc đề", () => {
   for (const [id, m, o] of wrongAnswers()) {
     const post = C.diagnose(m, o);
     const [top, second] = C.marginals(post);
     if (!top || top.p < C.P.clue) continue;
-    const { err } = C.nextProbe(post, C.errorsOf(m).map(probeOf)).probe;
-    if (!second || second.p < C.P.suspect) assert.equal(err, top.err, `${id} ${o}`);
-    else assert.ok(C.marginals(post).find((x) => x.err === err).p >= C.P.suspect, `${id} ${o}`);
+    const { probe } = C.nextProbe(post, probesOf(m));
+    if (!second || second.p < C.P.suspect) assert.ok(top.err in probe.traps, `${id} ${o}`);
+    else assert.ok(C.marginals(post).some((x) => x.err in probe.traps && x.p >= C.P.suspect), `${id} ${o}`);
   }
 });
 
 test("mắc bẫy ở câu kiểm tra thì tin hơn, trả lời đúng thì bớt tin; kết luận theo đó", () => {
   const post = C.diagnose(MODELS.mat_12_14, "B");
-  const p = probeOf("reverse");
+  const p = probeOf("reverse", C.picker(mulberry(1)));
   const at = (x) => C.marginals(x).find((m) => m.err === "reverse").p;
-  const bad = C.update(post, p, p.trap);
+  const bad = C.update(post, p, p.traps.reverse);
   const good = C.update(post, p, p.ok);
   assert.ok(at(bad) > at(post) && at(good) < at(post));
-  assert.equal(C.verdict(bad, [{ err: "reverse", right: false }]).kind, "found");
-  assert.equal(C.verdict(good, [{ err: "reverse", right: true }]).kind, "slip");
+  assert.equal(C.verdict(bad, [{ id: "reverse", right: false }]).kind, "found");
+  assert.equal(C.verdict(good, [{ id: "reverse", right: true }]).kind, "slip");
 });
 
 test("lịch sử: từng mắc một lỗi thì lần sau nghi lỗi đó hơn; làm đúng nhiều thì nghi ít hơn", () => {
@@ -138,8 +199,11 @@ test("lịch sử: từng mắc một lỗi thì lần sau nghi lỗi đó hơn;
   assert.ok(at(slipped) > at({}) && at({}) > at(solid));
 });
 
-test("câu điền số: con số lạ không bị gán cho lỗi nào", () => {
+test("câu điền số: con số lạ không bị gán cho lỗi nào; số đã làm tròn vẫn khớp", () => {
   const post = C.diagnose(MODELS.phy_11_138, 123);
   assert.ok(post.find((h) => h.key === "other").p > 0.2);
   assert.ok(C.marginals(C.diagnose(MODELS.phy_11_138, 50)).find((m) => m.err === "vmax").p > 0.8);
+  // phy_11_56 làm sai kiểu "đi đều" ra 0,0976 s. Đề yêu cầu làm tròn hai chữ số nên học sinh gõ 0,10; 0,15 thì không phải lỗi này.
+  assert.ok(C.explain(MODELS.phy_11_56, ["uniform"], 0.1, 0.005));
+  assert.equal(C.explain(MODELS.phy_11_56, ["uniform"], 0.15, 0.005), null);
 });

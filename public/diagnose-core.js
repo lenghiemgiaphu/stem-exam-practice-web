@@ -1,10 +1,11 @@
 /* diagnose-core.js — lõi của gia sư tìm chỗ hiểu sai. Thuần tính toán: không DOM, không mạng, không lưu gì.
  *
- * Bài toán: học sinh chọn một phương án sai. Em ấy đã sai ở bước nào?
+ * Bài toán: học sinh trả lời sai. Em ấy đã sai ở bước nào?
  *  1. Mỗi câu có một "mô hình": giải lại câu đó khi cố ý mắc một hoặc hai lỗi (diagnose-data.js). Mỗi tổ hợp lỗi là một giả thuyết.
  *  2. Bayes: P(giả thuyết | đáp án đã chọn) ∝ P(giả thuyết) × P(đáp án đã chọn | giả thuyết). Luôn có thêm giả thuyết "nguyên nhân khác".
  *  3. Chọn câu hỏi kiểm tra có lượng tin kì vọng lớn nhất: entropy hiện tại trừ entropy trung bình sau khi biết câu trả lời.
  * Các hằng số trong P là ƯỚC LƯỢNG BAN ĐẦU, chưa hiệu chỉnh bằng dữ liệu học sinh. Không trình bày kết quả như xác suất đã kiểm chứng.
+ * Đo bằng học sinh giả lập: scripts/tutor-sim.mjs, kết quả ở docs/TUTOR-SIM.md.
  */
 (() => {
   "use strict";
@@ -22,10 +23,12 @@
   };
   const OTHER = "other";
 
-  const close = (a, b) => Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= P.tol * Math.max(Math.abs(b), 1e-12);
+  /** slack: nửa đơn vị của chữ số cuối mà học sinh gõ ("0,11" → 0,005), để số đã làm tròn vẫn khớp; không bao giờ quá 10%. */
+  const close = (a, b, slack = 0) =>
+    Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= Math.max(P.tol * Math.abs(b), Math.min(slack, 0.1 * Math.abs(b)), 1e-12);
   const keyOf = (errs) => errs.join("+") || "none";
 
-  /** Mọi giả thuyết của một câu: [{ key, errs, picks }]. picks = phương án (hoặc [số]) mà giả thuyết dẫn tới. */
+  /** Mọi giả thuyết của một câu: [{ key, errs, picks, value? }]. picks = phương án (hoặc [số]) mà giả thuyết dẫn tới. */
   function hypotheses(model) {
     if (model.wrong) {
       const byKey = new Map();
@@ -48,7 +51,7 @@
       // Bỏ tổ hợp không làm sai kết quả, và cặp cho kết quả y như một lỗi đơn trong cặp (lỗi thứ hai không để lại dấu vết).
       if (close(value, right) || (errs.length > 1 && errs.some((e) => close(value, run([e]))))) continue;
       const picks = model.values ? Object.keys(model.values).filter((k) => close(value, model.values[k])) : [value];
-      out.push({ key: keyOf(errs), errs, picks });
+      out.push({ key: keyOf(errs), errs, picks, value });
     }
     return out;
   }
@@ -71,12 +74,14 @@
     return p.length < 2 ? p[0] : Math.min(p[0] * p[1] * P.together, ...p);
   };
 
+  const leadsTo = (h, observed, slack) => (typeof observed === "number" ? h.picks.some((v) => close(observed, v, slack)) : h.picks.includes(observed));
+
   /** Phân phối hậu nghiệm sau khi thấy đáp án sai. observed: chữ cái (trắc nghiệm) hoặc số (điền đáp án). */
-  function diagnose(model, observed, history) {
+  function diagnose(model, observed, history, slack = 0) {
     const typed = typeof observed === "number";
     const wrongN = 3; // trắc nghiệm luôn có 4 phương án, trong đó 3 phương án sai
     const list = hypotheses(model).map((h) => {
-      const hit = typed ? h.picks.some((v) => close(observed, v)) : h.picks.includes(observed);
+      const hit = leadsTo(h, observed, slack);
       const like = typed
         ? (hit ? P.fit : (1 - P.fit) * P.typedOther)
         : !h.picks.length ? 0 // lỗi này dẫn tới một con số không có trong bốn phương án
@@ -88,6 +93,10 @@
     return normalize(list);
   }
 
+  /** Giả thuyết gồm đúng các lỗi đã kết luận và dẫn tới đúng đáp án đã thấy; dùng để dựng lại cách tính của học sinh. */
+  const explain = (model, errs, observed, slack = 0) =>
+    hypotheses(model).find((h) => h.errs.length === errs.length && h.errs.every((e) => errs.includes(e)) && leadsTo(h, observed, slack)) || null;
+
   /** P(lỗi e có mặt) = tổng xác suất các giả thuyết chứa e, xếp giảm dần. */
   function marginals(post) {
     const m = {};
@@ -97,11 +106,12 @@
 
   const entropy = (post) => post.reduce((s, h) => (h.p > 0 ? s - h.p * Math.log2(h.p) : s), 0);
 
-  /** P(chọn phương án i ở câu kiểm tra | giả thuyết). probe = { err, options, ok, trap }. */
+  /** P(chọn phương án i ở câu kiểm tra | giả thuyết). probe = { id, options, ok, traps: { lỗi: phương án bẫy } }. */
   function answerLikelihood(probe, h, i) {
     const k = probe.options.length;
     if (h.key === OTHER) return 1 / k;
-    if (h.errs.includes(probe.err)) return i === probe.trap ? P.trap : (1 - P.trap) / (k - 1);
+    const caught = [...new Set(h.errs.filter((e) => e in probe.traps).map((e) => probe.traps[e]))];
+    if (caught.length) return caught.length === k ? 1 / k : caught.includes(i) ? P.trap / caught.length : (1 - P.trap) / (k - caught.length);
     return i === probe.ok ? P.know : (1 - P.know) / (k - 1);
   }
 
@@ -117,21 +127,21 @@
     return Math.max(0, entropy(post) - after);
   }
 
-  /** Câu kiểm tra nên hỏi tiếp, hoặc null khi đã đủ chắc, đã hỏi đủ hay hỏi thêm cũng không biết gì hơn. */
+  /** Câu kiểm tra nên hỏi tiếp, hoặc null khi đã đủ chắc, đã hỏi đủ hay hỏi thêm cũng không biết gì hơn. asked = id các câu đã hỏi. */
   function nextProbe(post, probes, asked = []) {
     if (asked.length >= P.maxProbes) return null;
     const [top, ...rest] = marginals(post);
-    if (!top || (asked.length && top.p >= P.sure)) return null;
+    if (!top || (asked.length && top.p >= P.sure && !rest.some((m) => m.p >= P.clue && m.p < P.found))) return null;
     // Chỉ hỏi về lỗi đang bị nghi. Nếu không, một câu hỏi lạc đề vẫn "có tin" vì nó tách được người đoán mò.
     const suspects = [top, ...rest].filter((m) => m.p >= P.suspect).map((m) => m.err);
     const best = probes
-      .filter((q) => suspects.includes(q.err) && !asked.includes(q.err))
+      .filter((q) => !asked.includes(q.id) && suspects.some((e) => e in q.traps))
       .map((probe) => ({ probe, gain: gain(post, probe) }))
-      .sort((a, b) => b.gain - a.gain || a.probe.err.localeCompare(b.probe.err))[0];
+      .sort((a, b) => b.gain - a.gain || a.probe.id.localeCompare(b.probe.id))[0];
     return best && (!asked.length || best.gain >= P.minGain) ? best : null; // câu đầu luôn hỏi: gia sư kiểm tra trước khi nói
   }
 
-  /** results = [{ err, right }]. found: khá chắc; slip: đúng hết câu kiểm tra; unsure: chưa biết. */
+  /** results = [{ id, right }]. found: khá chắc; slip: đúng hết câu kiểm tra; unsure: chưa biết. */
   function verdict(post, results = []) {
     const errs = marginals(post).filter((m) => m.p >= P.found).map((m) => m.err);
     if (errs.length) return { kind: "found", errs };
@@ -142,22 +152,25 @@
   function followUp(post, probes, results) {
     const half = marginals(post).some((m) => m.p >= P.clue && m.p < P.found);
     if (verdict(post, results).kind === "found" && !half) return null;
-    return nextProbe(post, probes, results.map((r) => r.err));
+    return nextProbe(post, probes, results.map((r) => r.id));
   }
 
-  /**
-   * Học từ bài đã làm: mỗi câu có mô hình cộng 1 vào n của các lỗi có thể gặp; câu sai cộng thêm xác suất hậu nghiệm vào hits.
-   * items = [{ model, observed }], observed = null khi làm đúng.
-   */
-  function historyFrom(items) {
-    const hist = {};
-    for (const { model, observed } of items) {
-      for (const e of errorsOf(model)) (hist[e] = hist[e] || { hits: 0, n: 0 }).n += 1;
-      if (observed === null || observed === undefined) continue;
-      for (const { err, p } of marginals(diagnose(model, observed))) hist[err].hits += p;
-    }
+  /** Cộng một lần gặp vào lịch sử: mỗi lỗi có thể mắc ở câu đó thêm 1 vào n, phần xác suất đã gán cho lỗi thêm vào hits. post = null khi làm đúng. */
+  function addEvidence(hist, model, post) {
+    for (const e of errorsOf(model)) (hist[e] = hist[e] || { hits: 0, n: 0 }).n += 1;
+    if (post) for (const { err, p } of marginals(post)) hist[err].hits += p;
     return hist;
   }
 
-  window.LabDxCore = { P, OTHER, close, hypotheses, errorsOf, diagnose, marginals, entropy, gain, update, nextProbe, followUp, verdict, historyFrom };
+  /** Học từ bài đã làm. items = [{ model, observed, slack? }], observed = null khi làm đúng. */
+  function historyFrom(items) {
+    const hist = {};
+    for (const { model, observed, slack } of items) addEvidence(hist, model, observed === null || observed === undefined ? null : diagnose(model, observed, undefined, slack));
+    return hist;
+  }
+
+  /** Bộ chọn ngẫu nhiên cho câu kiểm tra: pick(a, b, c) trả một trong các giá trị. rand thay được để kiểm thử lặp lại. */
+  const picker = (rand = Math.random) => (...items) => items[Math.min(items.length - 1, Math.floor(rand() * items.length))];
+
+  window.LabDxCore = { P, OTHER, close, hypotheses, errorsOf, diagnose, explain, marginals, entropy, answerLikelihood, gain, update, nextProbe, followUp, verdict, addEvidence, historyFrom, picker };
 })();

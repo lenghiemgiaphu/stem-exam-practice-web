@@ -16,6 +16,7 @@
     "typecheck": "tsc --noEmit",
     "topics:build": "node scripts/build-topics.mjs",
     "topics:check": "node scripts/build-topics.mjs --check",
+    "tutor:sim": "node scripts/tutor-sim.mjs",
     "perf:js": "node scripts/measure-js.mjs --budget=200",
     "e2e": "playwright test",
     "e2e:install": "playwright install chromium",
