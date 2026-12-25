@@ -60,3 +60,34 @@ test("Redis lỗi hoặc quá chậm → rơi về bộ nhớ (không chặn ng�
   const fast = R.withTimeout(async () => true, 50);
   assert.equal(await fast("k", 1, 1000), true);
 });
+
+test("bộ nhớ (P17): cửa sổ dài không bị xóa khi một endpoint khác có cửa sổ ngắn dọn dẹp", async () => {
+  const memory = R.createMemoryLimit();
+  const real = Date.now; let now = 1_800_000_000_000; Date.now = () => now;
+  try {
+    for (let i = 0; i < 10; i++) assert.equal(await memory("quiz", 10, 600_000), true);
+    now += 90_000;
+    await memory("khac", 5, 60_000); // lượt này kích hoạt dọn dẹp
+    assert.equal(await memory("quiz", 10, 600_000), false, "vẫn trong 10 phút nên phải bị chặn");
+    now += 600_000;
+    assert.equal(await memory("quiz", 10, 600_000), true);
+  } finally { Date.now = real; }
+});
+
+test("bộ nhớ (P17): bị chặn thì lượt gọi thêm không làm phình danh sách, cũng không kéo dài thời gian khóa", async () => {
+  const memory = R.createMemoryLimit();
+  const real = Date.now; let now = 1_800_000_000_000; Date.now = () => now;
+  try {
+    for (let i = 0; i < 3; i++) await memory("k", 3, 60_000);
+    for (let i = 0; i < 59; i++) { now += 1000; assert.equal(await memory("k", 3, 60_000), false); }
+    now += 1001;
+    assert.equal(await memory("k", 3, 60_000), true);
+  } finally { Date.now = real; }
+});
+
+test("bộ nhớ (P17): đổi khóa liên tục không làm bộ nhớ tăng mãi", async () => {
+  const memory = R.createMemoryLimit(100);
+  await memory("nan-nhan", 1, 60_000);
+  for (let i = 0; i < 5000; i++) await memory(`u${i}`, 1, 60_000);
+  assert.ok(memory.size() <= 100, String(memory.size()));
+});

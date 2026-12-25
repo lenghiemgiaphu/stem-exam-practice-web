@@ -53,3 +53,17 @@ export async function enforceRateLimit(req: Request, bucket: string, userId: str
   const ok = await checkLimits({ redis: getRedisLimit(), memory, onError }, { bucket, ip: clientIp(req), userId, limits })
   if (!ok) throw new HttpError(429, message ?? 'Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.')
 }
+
+const DAY_MS = 24 * 3_600_000
+
+/**
+ * Trần theo NGÀY cho các endpoint tốn tiền AI (P17). Giới hạn theo phút chỉ chặn được gọi dồn: 90 lượt/phút/IP vẫn là 129.600 lượt/ngày.
+ * Gọi sau giới hạn theo phút và ngay trước khi gọi mô hình. Đặt AI_DAILY_LIMIT (số nguyên dương) để có thêm trần tổng cho cả trang.
+ */
+export async function enforceDailyQuota(req: Request, bucket: string, userId: string | undefined, limits: { ip: number; user?: number }) {
+  await enforceRateLimit(req, `${bucket}-day`, userId, { ...limits, windowMs: DAY_MS }, 'Đã dùng hết lượt AI của hôm nay. Vui lòng quay lại vào ngày mai.')
+  const total = Number(process.env.AI_DAILY_LIMIT)
+  if (!Number.isInteger(total) || total <= 0) return
+  const ok = await checkLimits({ redis: getRedisLimit(), memory, onError }, { bucket: 'ai-total', ip: 'all', limits: { ip: total, windowMs: DAY_MS } })
+  if (!ok) throw new HttpError(429, 'Tính năng AI đã hết lượt cho hôm nay. Vui lòng quay lại vào ngày mai.')
+}

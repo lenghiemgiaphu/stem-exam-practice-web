@@ -1,5 +1,6 @@
 import { generateText, Output, type FilePart, type TextPart } from 'ai'
-import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { assertSameOrigin, readBytes } from '@/lib/analytics/http'
+import { enforceDailyQuota, enforceRateLimit } from '@/lib/analytics/rate-limit'
 import { HttpError } from '@/lib/quiz/errors'
 import { extractDocx, extractHtmlArticle, extractPptx, parseYoutubeUrl, tidyText } from '@/lib/quiz/extract'
 import { fetchPublicPage } from '@/lib/quiz/safe-fetch'
@@ -60,7 +61,8 @@ async function loadMaterial(form: FormData): Promise<{ parts: Array<TextPart | F
       throw new HttpError(422, 'Nội dung quá ngắn hoặc không đọc được văn bản. Hãy thử tài liệu khác.')
     }
     // Nội dung do người dùng/trang web cung cấp: không cho tự đóng thẻ <tai_lieu> để thoát khỏi vùng "chỉ là dữ liệu".
-    const body = cleaned.slice(0, MAX_TEXT_CHARS).replace(/<\s*\/?\s*tai_lieu\s*>/gi, '')
+    // Đổi dấu `<` chứ không xóa thẻ: xóa thì `</tai_<tai_lieu>lieu>` ghép lại thành thẻ đóng thật.
+    const body = cleaned.slice(0, MAX_TEXT_CHARS).replace(/<(?=\s*\/?\s*tai_lieu)/gi, '‹')
     return {
       label,
       parts: [{ type: 'text' as const, text: `<tai_lieu>\n${body}\n</tai_lieu>` }],
@@ -137,13 +139,12 @@ function describeFailure(error: unknown): HttpError {
 
 export async function POST(req: Request) {
   try {
+    assertSameOrigin(req) // không có dòng này, trang web khác gửi được biểu mẫu tới đây bằng trình duyệt của người dùng
     // 10 lần / 10 phút / IP (Redis khi có, bộ nhớ khi không) — tốn token AI nên giữ chặt.
     await enforceRateLimit(req, 'generate-quiz', undefined, { ip: 10, windowMs: 10 * 60_000 }, 'Bạn tạo quiz quá nhanh. Vui lòng thử lại sau vài phút.')
 
-    const declared = Number(req.headers.get('content-length') ?? 0)
-    if (declared > MAX_BODY_BYTES) throw new HttpError(413, 'Tệp vượt quá 4 MB. Hãy nén hoặc cắt bớt trang rồi thử lại.')
-
-    const form = await req.formData().catch(() => {
+    const raw = await readBytes(req, MAX_BODY_BYTES, 'Tệp vượt quá 4 MB. Hãy nén hoặc cắt bớt trang rồi thử lại.')
+    const form = await new Response(raw, { headers: { 'content-type': req.headers.get('content-type') ?? '' } }).formData().catch(() => {
       throw new HttpError(400, 'Dữ liệu gửi lên không hợp lệ.')
     })
     const parsed = optionsSchema.safeParse({
@@ -151,13 +152,14 @@ export async function POST(req: Request) {
       grade: form.get('grade'),
       count: form.get('count'),
       difficulty: form.get('difficulty'),
-      types: form.getAll('types'),
+      types: [...new Set(form.getAll('types'))],
     })
     if (!parsed.success) throw new HttpError(400, 'Tùy chọn tạo quiz không hợp lệ.')
     const options = parsed.data
 
     const material = await loadMaterial(form)
 
+    await enforceDailyQuota(req, 'generate-quiz', undefined, { ip: 100 })
     const { output } = await generateText({
       model: MODEL,
       output: Output.object({ schema: generatedQuizSchema }),

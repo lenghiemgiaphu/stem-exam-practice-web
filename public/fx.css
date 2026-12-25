@@ -227,6 +227,8 @@ aside .fx-legend { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
 .pr-actions, .pr-main { display: flex; align-items: center; gap: .5rem; }
 .pr-actions { margin-top: 1rem; }
 .pr-actions .btn { min-height: 2.75rem; }
+.pr-actions:has(.pr-need) { flex-wrap: wrap; }
+.pr-need { flex: 1 0 100%; margin: 0; padding: .5rem .75rem; border-radius: var(--r-md); background: var(--marker); color: var(--ink); font-size: var(--fs-3); font-weight: 600; }
 .pr-main { margin-left: auto; }
 #practice-stage, .explain-box { scroll-margin: 5rem 0 1.5rem; }
 @media (min-width: 1024px) {
@@ -254,6 +256,9 @@ aside .fx-legend { display: grid; grid-template-columns: 1fr 1fr; padding: 0; }
   .pr-actions { position: fixed; z-index: 44; left: 0; right: 0; bottom: 0; margin: 0; padding: .6rem .75rem calc(.6rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); background: var(--surface); }
   .pr-actions .btn { min-height: 3rem; padding-left: .9rem; padding-right: .9rem; }
   .pr-main { flex: 1; margin: 0; }
+  .pr-actions:has(.pr-need) { flex-wrap: nowrap; }
+  .pr-need { position: absolute; left: .75rem; right: .75rem; bottom: calc(100% + .5rem); }
+  .pr-main [data-action="finish-practice"] i { display: none; } /* đủ chỗ cho chữ ở 360px */
   .pr-main .btn { white-space: nowrap; }
   .pr-main .btn-primary { flex: 1; }
   .explain-box { scroll-margin-bottom: 6rem; }

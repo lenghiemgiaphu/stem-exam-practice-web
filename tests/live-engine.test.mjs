@@ -41,6 +41,8 @@ test("CLIENT CŨ: tạo phòng không có tùy chọn, chơi trọn trận; đi�
   // Câu 2: An đúng liên tiếp → +50 chuỗi
   await E.hostAction(code, host, "next"); clock += 2000;
   await E.submitAnswer(code, a.pid, "A");
+  assert.equal((await state(code, { pid: a.pid })).me.gained, 0, "P17: Bình chưa trả lời nên An chưa được biết đúng hay sai");
+  await E.hostAction(code, host, "next"); // đóng câu
   s = await state(code, { pid: a.pid });
   assert.equal(s.me.gained, legacyPts(2000, 20, 1)); assert.equal(s.me.streak, 2);
   await rejects(E.submitAnswer(code, a.pid, "A"), 409);
@@ -234,7 +236,7 @@ test("Phiên bản: ?v= trùng → {unchanged:true} rất nhỏ; đổi khi có 
   await E.submitAnswer(code, a.pid, "A");
   r = await state(code, { hostToken: host, v: full.version }); assert.equal(r.unchanged, undefined); assert.equal(r.answeredCount, 1);
   full = r;
-  clock += 21_000; // qua hạn giờ: câu tự chuyển sang reveal mà không có lệnh ghi
+  clock += 21_201; // qua hạn giờ và 1,2 giây nhận bài gửi sát giờ (P17): câu tự chuyển sang reveal mà không có lệnh ghi
   r = await state(code, { hostToken: host, v: full.version });
   assert.equal(r.unchanged, undefined); assert.equal(r.phase, "reveal");
   full = r;

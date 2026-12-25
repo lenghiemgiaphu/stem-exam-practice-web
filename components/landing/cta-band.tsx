@@ -34,7 +34,7 @@ export function CtaBand() {
             </h2>
           </div>
           <div className="ln-actions">
-            <AppLink route="bank" className="ln-btn ln-btn-lg ln-btn-chalk">
+            <AppLink className="ln-btn ln-btn-lg ln-btn-chalk">
               Bắt đầu luyện tập
             </AppLink>
             <AppLink route="exams" className="ln-btn ln-btn-lg ln-btn-line">

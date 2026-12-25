@@ -47,9 +47,12 @@
   const A = { names: new Set(), board: null, ranks: {}, tickSec: -1, key: "", done: {}, timers: [], step: 1, picked: [], pickSig: "", allFlips: false, proj: false, busy: false, offline: false, wasBad: false, stopConfetti: null };
 
   async function api(method, body, query) {
-    const res = await fetch(method === "GET" ? `/api/live?${new URLSearchParams(query)}` : "/api/live", {
+    // Mã điều khiển và mã người chơi gửi bằng header: URL bị ghi vào nhật ký truy cập của máy chủ.
+    const { host, pid, ...params } = query || {};
+    const headers = { ...(body && { "Content-Type": "application/json" }), ...(host && { "X-Live-Host": host }), ...(pid && { "X-Live-Pid": pid }) };
+    const res = await fetch(method === "GET" ? `/api/live?${new URLSearchParams(params)}` : "/api/live", {
       method,
-      headers: body ? { "Content-Type": "application/json" } : undefined,
+      headers,
       body: body ? JSON.stringify(body) : undefined,
       cache: "no-store",
     });
@@ -1029,7 +1032,8 @@
     else if (s && s.phase === "question") {
       d = away ? 4000 : 1000;
       const remaining = s.deadline - (Date.now() + L.offset);
-      if (remaining > 0 && remaining + 150 < d) d = remaining + 150;
+      const closes = remaining + 1200; // máy chủ nhận bài gửi sát giờ thêm 1,2 giây rồi mới công bố đáp án
+      if (closes > 0 && closes + 150 < d) d = closes + 150;
     }
     return Math.round(d * (0.92 + Math.random() * 0.16));
   }

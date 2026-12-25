@@ -491,7 +491,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari trên iPhone hỏi trước khi tải: thu hồi sớm thì tệp hỏng
   };
 
   /* ---------- Dữ liệu cục bộ của LabLuyen (P8·E) ----------

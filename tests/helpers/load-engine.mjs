@@ -58,4 +58,4 @@ export async function loadEngine() {
   cached = await import("data:text/javascript;base64," + Buffer.from(src).toString("base64"));
   return cached;
 }
-export { clone };
+export { clone, PRELUDE };

@@ -1,5 +1,6 @@
 // Bảo vệ hạng mục B (nạp lười): vào thẳng URL có hash, đăng ký Quiz AI lúc khởi động, stub LabExport, offline.
-import { test, expect, openApp, settle, seedHistory } from './fixtures.mjs'
+import http from 'node:http'
+import { test, expect, openApp, prepare, settle, seedHistory } from './fixtures.mjs'
 
 const LAZY_FILES = ['features.js', 'live.js', 'about.js', 'export.js', 'game-ui.js', 'ai-stream.js']
 
@@ -76,8 +77,27 @@ test('Quiz AI → "Đấu trực tiếp": nạp live.js rồi chuyển sang #/li
 
 test.describe('offline sau khi cài service worker', () => {
   test.use({ serviceWorkers: 'allow' })
-  test('mô-đun nạp lười dùng được khi mất mạng', async ({ page, context, errors }) => {
-    await openApp(page, '#/', { extra: { labluyen_sw: '1' } })
+  // Mất mạng thật: đi qua một cổng trung gian rồi đóng hẳn cổng đó. Không dùng context.setOffline vì trên Firefox,
+  // kết hợp với context.route, nó chặn yêu cầu trước khi service worker kịp trả lời.
+  let gate, origin
+  const sockets = new Set()
+  test.beforeEach(async ({ baseURL }) => {
+    const up = new URL(baseURL)
+    gate = http.createServer((req, res) => {
+      const r = http.request({ host: up.hostname, port: up.port || 80, path: req.url, method: req.method, headers: req.headers }, (x) => { res.writeHead(x.statusCode, x.headers); x.pipe(res) })
+      r.on('error', () => res.destroy())
+      req.pipe(r)
+    })
+    gate.on('connection', (s) => { sockets.add(s); s.on('close', () => sockets.delete(s)) })
+    await new Promise((ok) => gate.listen(0, ok))
+    origin = `http://localhost:${gate.address().port}`
+  })
+  const cut = () => { gate.close(); for (const s of sockets) s.destroy() }
+  test.afterEach(cut)
+
+  test('mô-đun nạp lười dùng được khi mất mạng', async ({ page, errors }) => {
+    await prepare(page, { extra: { labluyen_sw: '1' } })
+    await page.goto(`${origin}/index.html#/`)
     await settle(page)
     await page.evaluate(async () => { await navigator.serviceWorker.ready })
     // chờ PRECACHE xong
@@ -85,7 +105,7 @@ test.describe('offline sau khi cài service worker', () => {
     await page.reload() // lần tải sau khi SW kích hoạt → trang được SW kiểm soát
     await settle(page)
     await page.waitForFunction(() => !!navigator.serviceWorker.controller)
-    await context.setOffline(true)
+    cut()
     for (const [hash, re] of [['#/stats', /Thống kê/i], ['#/about', /LabLuyen|Giới thiệu/i], ['#/profile', /Nhiệm vụ|Thành tích/i], ['#/live', /Live|Arena|phòng/i], ['#/check-ai', /Bắt lỗi AI/]]) {
       await page.evaluate((h) => { location.hash = h }, hash)
       await settle(page)

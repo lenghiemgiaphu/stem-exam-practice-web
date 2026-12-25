@@ -1,4 +1,4 @@
-/* today.js — P7·M1.1/M1.2: onboarding 3 bước, bảng "Hôm nay" ở #/ và mục "Cá nhân hóa" trong Hồ sơ.
+/* today.js — P7·M1.1/M1.2: bảng "Hôm nay" ở #/ và mục "Cá nhân hóa" trong Hồ sơ.
  * Nạp lười bởi hook LabFeatures.todayPanel (renderHome) và LabFeatures.profileExtras (trang Hồ sơ). Mọi số liệu tính ở máy. */
 (() => {
   "use strict";
@@ -84,6 +84,7 @@
     const exam = App.examInProgress ? App.examInProgress() : null;
     const practice = App.practiceInProgress ? App.practiceInProgress() : null;
     const days = examCountdown(profile);
+    const finished = App.Store.list().length > 0; // chưa xong bài nào thì chưa có gì để đếm: chỉ hiện việc nên làm
 
     const countdown =
       days == null
@@ -95,7 +96,7 @@
       <div class="p7-today-head">
         <div class="p7-today-hello">
           <h1 id="p7-today-title" class="p7-h2">${greeting()}${name ? `, ${esc(name)}` : ""}!</h1>
-          <p class="p7-muted">${kept ? "Bạn đã giữ chuỗi hôm nay. Học thêm một chút nữa nhé." : streak ? `Chuỗi ${streak} ngày đang chờ bạn — làm một bài để giữ nó.` : "Bắt đầu một bài luyện tập để khởi động chuỗi ngày mới."}</p>
+          <p class="p7-muted">${kept ? "Bạn đã giữ chuỗi hôm nay. Học thêm một chút nữa nhé." : streak ? `Chuỗi ${streak} ngày đang chờ bạn. Làm một bài để giữ nó.` : "Mỗi ngày một bài ngắn là đủ để bắt đầu một chuỗi ngày."}</p>
         </div>
         ${countdown}
       </div>
@@ -109,7 +110,8 @@
         <li class="p7-task" id="p7-topic"></li>
       </ul>
 
-      <div class="p7-grid">
+      ${profile ? "" : gradeAskHtml()}
+      ${finished ? `<div class="p7-grid">
         <section class="p7-card p7-goal" aria-labelledby="p7-goal-t">
           ${ringSvg(done, goal)}
           <div><h2 id="p7-goal-t" class="p7-h3">Mục tiêu hằng ngày</h2>
@@ -130,10 +132,15 @@
       <div class="p7-grid p7-grid-2">
         <div id="p7-quests-slot">${window.LabGame ? window.LabGame.questsHtml() : ""}</div>
         <div id="p7-weekly-slot">${window.LabGame ? window.LabGame.weeklyHtml() : ""}</div>
-      </div>
-      ${profile && !profile.skipped ? "" : `<p class="p7-muted p7-hint">Muốn gợi ý sát hơn? <a href="#/profile">Cá nhân hóa trong Thành tích</a> (lớp, môn trọng tâm, ngày thi).</p>`}
+      </div>` : ""}
+      ${!profile || !profile.skipped ? "" : `<p class="p7-muted p7-hint">Muốn gợi ý sát hơn? <a href="#/profile">Cá nhân hóa trong Thành tích</a> (lớp, môn trọng tâm, ngày thi).</p>`}
     </div>`;
   }
+
+  /* Hỏi lớp một lần, sau khi người học đã làm bài đầu tiên; chọn hay bỏ qua đều không hỏi lại. Các mục khác nằm ở Thành tích → Cá nhân hóa. */
+  const gradeAskHtml = () => `<section class="p7-card p7-ask" aria-labelledby="p7-ask-t"><h2 id="p7-ask-t" class="p7-h3">Bạn đang học lớp mấy?</h2>
+      <div class="p7-ask-row">${[10, 11, 12].map((g) => `<button type="button" class="chip" data-p7="grade" data-g="${g}">Lớp ${g}</button>`).join("")}<button type="button" class="btn btn-ghost btn-sm" data-p7="grade-skip">Bỏ qua</button></div>
+      <p class="p7-muted">Để gợi ý đúng chuyên đề của lớp bạn. Lưu trên máy này.</p></section>`;
 
   /* Danh sách việc: thứ tự cố định (dở dang → đến hạn → thẻ → chuyên đề). Việc đầu tiên còn hiện là việc chính, chỉ nó có nút đậm. */
   const taskBody = (label, title, note, href, cta) =>
@@ -160,7 +167,7 @@
       ? taskBody("Chuyên đề", "Bạn đã luyện hết các chuyên đề có trong ngân hàng", "Hãy thử một đề có bấm giờ.", "#/exams", "Xem đề thi")
       : taskBody(t.kind === "weak" ? "Chuyên đề cần củng cố" : "Chuyên đề mới", esc(t.topic),
           `${subjectChip(t.subject)} Lớp ${t.grade} · ${t.kind === "weak" ? `đúng ${Math.round(t.accuracy)}% sau ${t.n} câu` : "chưa luyện lần nào"}`,
-          P.practiceHref(t.subject, t.grade, t.topic), "Luyện ngay");
+          App.practiceHref(t.subject, t.grade, t.topic, { n: App.SHORT_SET }), "Luyện ngay");
   }
 
   async function fillDue() {
@@ -217,70 +224,13 @@
     });
   }
 
-  /* ---------- Onboarding 3 bước ---------- */
+  /* ---------- Ô chọn dùng chung ---------- */
   function choiceGroup(type, name, options, selected, legend) {
     return `<fieldset class="p7-fieldset"><legend class="p7-label">${esc(legend)}</legend><div class="p7-choices">${options
       .map(
         ([val, label, extra]) => `<label class="p7-choice"><input type="${type}" name="${name}" value="${esc(val)}" ${selected.includes(String(val)) ? "checked" : ""}/><span>${extra || ""}${esc(label)}</span></label>`
       )
       .join("")}</div></fieldset>`;
-  }
-
-  function openOnboarding() {
-    if (document.querySelector("#modal-root .modal-panel")) return;
-    Profile.skip(); // đóng hộp thoại bằng bất kỳ cách nào = bỏ qua, không hỏi lại
-    const draft = { grade: null, focusSubjects: [], dailyGoal: 20, examDate: null };
-    let step = 0;
-    const TOTAL = 3;
-    const steps = [
-      () => `${choiceGroup("radio", "grade", [[10, "Lớp 10"], [11, "Lớp 11"], [12, "Lớp 12"]], draft.grade ? [String(draft.grade)] : [], "Bạn đang học lớp mấy?")}`,
-      () => `${choiceGroup("checkbox", "focus", Object.keys(SUBJ).map((k) => [k, SUBJ[k].label]), draft.focusSubjects, "Môn nào bạn muốn tập trung? (chọn nhiều được)")}`,
-      () => `${choiceGroup("radio", "goal", P.GOALS.map((g) => [g, `${g} câu / ngày`]), [String(draft.dailyGoal)], "Mục tiêu mỗi ngày")}
-        <label class="p7-label" for="p7-ob-date">Ngày thi (tùy chọn)</label><input id="p7-ob-date" type="date" class="field p7-input" value="${esc(draft.examDate || "")}" />`,
-    ];
-    const titles = ["Chào mừng đến LabLuyen!", "Môn trọng tâm", "Mục tiêu của bạn"];
-    const subs = ["Vài câu hỏi nhanh để gợi ý đúng việc bạn cần làm. Bỏ qua cũng được — bạn vẫn dùng đầy đủ.", "Mình sẽ ưu tiên gợi ý các môn này.", "Bạn có thể đổi bất cứ lúc nào trong mục Thành tích → Cá nhân hóa."];
-
-    const collect = () => {
-      const panel = document.querySelector("#modal-root .modal-panel");
-      if (!panel) return;
-      const g = panel.querySelector("input[name=grade]:checked");
-      if (g) draft.grade = Number(g.value);
-      const f = [...panel.querySelectorAll("input[name=focus]")];
-      if (f.length) draft.focusSubjects = f.filter((x) => x.checked).map((x) => x.value);
-      const goal = panel.querySelector("input[name=goal]:checked");
-      if (goal) draft.dailyGoal = Number(goal.value);
-      const d = panel.querySelector("#p7-ob-date");
-      if (d) draft.examDate = d.value || null;
-    };
-    const paint = () => {
-      const panel = document.querySelector("#modal-root .modal-panel");
-      if (!panel) return;
-      panel.innerHTML = `<div class="p7-modal">${P.modalHead(titles[step], subs[step])}
-        <p class="p7-stepdots" aria-label="Bước ${step + 1} trên ${TOTAL}">${Array.from({ length: TOTAL }, (_, i) => `<i class="${i === step ? "on" : ""}"></i>`).join("")}</p>
-        ${steps[step]()}
-        <div class="p7-actions"><button type="button" class="btn btn-ghost" data-p7m="skip">Bỏ qua</button>
-          ${step > 0 ? '<button type="button" class="btn btn-secondary" data-p7m="back">Quay lại</button>' : ""}
-          <button type="button" class="btn btn-primary" data-p7m="next" autofocus>${step === TOTAL - 1 ? "Xong" : "Tiếp"}</button></div></div>`;
-      const t = panel.querySelector("#modal-title");
-      if (t) { t.setAttribute("tabindex", "-1"); t.focus(); }
-    };
-    App.openModal('<div class="p7-modal"></div>');
-    const panel = document.querySelector("#modal-root .modal-panel");
-    panel.addEventListener("click", (e) => {
-      const b = e.target.closest("[data-p7m]");
-      if (!b) return;
-      collect();
-      if (b.dataset.p7m === "skip") return App.closeModal();
-      if (b.dataset.p7m === "back") { step = Math.max(0, step - 1); return paint(); }
-      if (step < TOTAL - 1) { step += 1; return paint(); }
-      if (draft.examDate && !P.parseDay(draft.examDate)) draft.examDate = null;
-      Profile.save(draft);
-      App.closeModal();
-      App.toast("Đã lưu cá nhân hóa", "success");
-      renderPanel();
-    });
-    paint();
   }
 
   /* ---------- Điểm vào: LabFeatures.todayPanel ---------- */
@@ -308,13 +258,6 @@
 
   function todayPanel() {
     if (document.body.dataset.view !== "home") return;
-    const profile = Profile.get();
-    if (!profile && !hasTrace()) {
-      setTimeout(() => {
-        if (document.body.dataset.view === "home" && !Profile.get() && !hasTrace()) openOnboarding();
-      }, 900);
-      return;
-    }
     renderPanel();
   }
 
@@ -322,6 +265,13 @@
     const b = e.target.closest && e.target.closest("[data-p7]");
     if (!b) return;
     if (b.dataset.p7 === "edit-exam-date") openExamDate();
+    if (b.dataset.p7 === "grade" || b.dataset.p7 === "grade-skip") {
+      const g = Number(b.dataset.g);
+      if (g) Profile.save({ grade: g }); else Profile.skip();
+      renderPanel();
+      P.live(g ? `Đã lưu lớp ${g}` : "Đã bỏ qua");
+      document.querySelector("#p7-topic .btn")?.focus({ preventScroll: true });
+    }
   });
   /* ---------- Hồ sơ: Cá nhân hóa + Sao lưu (hook profileExtras) ---------- */
   function profileExtras() {

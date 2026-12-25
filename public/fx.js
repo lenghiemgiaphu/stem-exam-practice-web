@@ -95,7 +95,7 @@
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return false;
       ctx = ctx || new AC();
-      if (ctx.state === "suspended") ctx.resume();
+      if (ctx.state !== "running") ctx.resume()?.catch?.(() => {}); // iOS dùng thêm trạng thái "interrupted" sau cuộc gọi hoặc khóa máy
       return true;
     } catch {
       return false;
@@ -151,7 +151,7 @@
     document.body.appendChild(a);
     a.click();
     a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // Safari trên iPhone hỏi trước khi tải: thu hồi sớm thì tệp hỏng
     return "downloaded";
   }
 

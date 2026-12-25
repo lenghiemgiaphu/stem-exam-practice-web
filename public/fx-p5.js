@@ -71,7 +71,7 @@
   function chunks(text) {
     const out = [];
     let cur = "";
-    for (const s of text.split(/(?<=[.!?])\s+/)) {
+    for (const s of text.replace(/([.!?])\s+/g, "$1\n").split("\n")) {
       if ((cur + " " + s).length > 220 && cur) { out.push(cur); cur = s; } else cur = cur ? `${cur} ${s}` : s;
     }
     if (cur) out.push(cur);

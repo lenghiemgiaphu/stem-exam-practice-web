@@ -17,21 +17,29 @@ export interface Limits {
 /** Trả về true nếu cho phép. Mỗi lần gọi tính là một lượt dùng. */
 export type LimitFn = (key: string, limit: number, windowMs: number) => Promise<boolean>
 
-/** Cửa sổ trượt trong bộ nhớ (mỗi instance một bản, reset khi cold start). */
-export function createMemoryLimit(): LimitFn {
-  const hits = new Map<string, number[]>()
+/**
+ * Cửa sổ trượt trong bộ nhớ (mỗi instance một bản, reset khi cold start).
+ * P17: mỗi khóa nhớ cửa sổ của chính nó (trước đây lượt dọn của cửa sổ 60 giây xóa luôn bộ đếm 10 phút), lượt bị chặn không
+ * được ghi thêm, và số khóa có trần: quá trần thì bỏ khóa lâu không dùng nhất.
+ */
+export function createMemoryLimit(maxKeys = 20_000): LimitFn & { size: () => number } {
+  const hits = new Map<string, { list: number[]; windowMs: number }>()
   let lastSweep = 0
-  return async (key, limit, windowMs) => {
+  const check: LimitFn = async (key, limit, windowMs) => {
     const now = Date.now()
     if (now - lastSweep > 60_000) {
       lastSweep = now
-      for (const [k, list] of hits) if (!list.length || now - list[list.length - 1] > windowMs) hits.delete(k)
+      for (const [k, h] of hits) if (!h.list.length || now - h.list[h.list.length - 1] > h.windowMs) hits.delete(k)
     }
-    const list = (hits.get(key) ?? []).filter((t) => now - t < windowMs)
-    list.push(now)
-    hits.set(key, list)
-    return list.length <= limit
+    const list = (hits.get(key)?.list ?? []).filter((t) => now - t < windowMs)
+    const ok = list.length < limit
+    if (ok) list.push(now)
+    hits.delete(key) // ghi lại ở cuối Map → đầu Map luôn là khóa lâu không dùng nhất
+    hits.set(key, { list, windowMs })
+    if (hits.size > maxKeys) hits.delete(hits.keys().next().value as string)
+    return ok
   }
+  return Object.assign(check, { size: () => hits.size })
 }
 
 export interface LimitDeps {

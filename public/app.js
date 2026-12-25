@@ -70,7 +70,7 @@
     r.aiQuiz
       ? `#/ai-quiz/${r.aiQuiz}?topic=${encodeURIComponent(r.topic)}`
       : r.grade && SUBJECTS[r.subject]
-        ? practiceHref(r.subject, r.grade, r.topic)
+        ? practiceHref(r.subject, r.grade, r.topic, { n: SHORT_SET })
         : SUBJECTS[r.subject] ? `#/bank/${r.subject}` : "#/bank";
 
   const topicIndex = (() => {
@@ -83,11 +83,15 @@
     return idx;
   })();
 
+  const SHORT_SET = 10; // số câu của một lượt luyện khi chuyên đề dài hơn thế
+  /** cfg.n = số câu tối đa của lượt này (ưu tiên câu chưa làm); cfg.start = câu đứng đầu. */
   const practiceHref = (subject, grade, topic, cfg) => {
     const base = `#/practice/${subject}/${grade}/${encodeURIComponent(topic)}`;
     const params = new URLSearchParams();
     if (cfg?.types?.length) params.set("types", cfg.types.join(","));
     if (cfg?.levels?.length) params.set("levels", cfg.levels.join(","));
+    if (cfg?.n) params.set("n", cfg.n);
+    if (cfg?.start) params.set("start", cfg.start);
     const query = params.toString();
     return query ? `${base}?${query}` : base;
   };
@@ -1213,21 +1217,21 @@
       .join("");
 
     // Người đã có dấu vết học: chừa sẵn chỗ cho bảng việc cần làm (today.js, nạp lười) để trang không nhảy khi bảng hiện ra.
+    // Người mới: một câu làm được ngay (start.js, nạp lười). Không tải được thì vẫn còn danh sách môn bên dưới.
     const known = hasStudyTrace();
-    const h = known ? "h2" : "h1";
     view.innerHTML = `
+    ${known ? "" : '<section id="start" class="start" aria-busy="true"><p class="text-slate-500" role="status">Đang mở câu đầu tiên…</p></section>'}
     ${known ? '<section id="p7-today" class="mx-auto max-w-6xl px-4 pt-8" style="min-height:30rem" aria-busy="true"><p class="text-slate-500" role="status">Đang tải việc hôm nay…</p></section>' : ""}
     <section id="home-start" class="mx-auto max-w-6xl px-4 pb-12 pt-8" aria-labelledby="start-title">
-      <${h} id="start-title" class="${known ? "text-xl" : "text-2xl sm:text-3xl"} font-extrabold tracking-tight text-slate-900">${known ? "Chọn môn khác để luyện" : "Hôm nay bạn muốn học môn nào?"}</${h}>
-      ${known ? "" : '<p class="mt-2 max-w-xl text-slate-600">Chọn một môn rồi chọn chuyên đề. Làm xong bài đầu tiên, trang này sẽ gợi ý việc nên làm tiếp.</p>'}
+      <h2 id="start-title" class="text-xl font-extrabold tracking-tight text-slate-900">${known ? "Chọn môn khác để luyện" : "Hoặc tự chọn môn và chuyên đề"}</h2>
       <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${subjectCards}</div>
       ${known ? "" : `<div class="mt-6 flex flex-wrap gap-3">
         <a href="#/exams" class="btn btn-secondary"><i class="fa-regular fa-clock" aria-hidden="true"></i>Làm thử một đề</a>
         <a href="#/about" class="btn btn-ghost">LabLuyen là gì?</a>
       </div>`}
     </section>`;
-    // P7·M1: bảng "Hôm nay" / onboarding. Người mới đã bỏ qua onboarding thì không nạp gì.
-    if (needsTodayModule()) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"], () => $("#p7-today[aria-busy]")?.remove());
+    if (known) callHook("todayPanel", ["p7.js", "game-ui.js", "today.js"], () => $("#p7-today[aria-busy]")?.remove());
+    else callHook("firstQuestion", ["start.css", "start.js"], () => { const el = $("#start[aria-busy]"); if (el) el.outerHTML = `<div class="page">${pageHead("Hôm nay bạn muốn học môn nào?")}</div>`; });
   }
 
   /* Đầu trang dùng chung: mọi trang trong thanh mục phụ có cùng cỡ chữ, lề và vị trí tiêu đề. title/lead/actions là HTML đã thoát. */
@@ -1432,10 +1436,17 @@
       })
       .join("");
 
+    const sizes = [5, SHORT_SET, 20].filter((n) => n < questions.length);
+    const preset = questions.length > SHORT_SET ? SHORT_SET : 0;
     openModal(
       `<div class="p-6 sm:p-7">
-        ${modalHeader("Chọn dạng câu hỏi", `${esc(topic)} · ${s.label} lớp ${grade}`)}
-        <fieldset class="mt-5">
+        ${modalHeader(esc(topic), `${s.label} lớp ${grade}, ${questions.length} câu`)}
+        ${sizes.length ? `<fieldset class="mt-5">
+          <legend class="text-sm font-bold text-slate-900">Lượt này làm mấy câu?</legend>
+          <div class="mt-2.5 flex flex-wrap gap-2">${[...sizes, 0].map((n) => `<label class="check-chip"><input class="sr-only" type="radio" name="setup-n" value="${n}" data-setup ${n === preset ? "checked" : ""}><span>${n ? `${n} câu` : "Tất cả"}</span></label>`).join("")}</div>
+        </fieldset>` : ""}
+        <details class="ls-more mt-5"><summary>Chọn dạng bài và độ khó</summary>
+        <fieldset class="mt-4">
           <div class="flex items-center justify-between gap-3">
             <legend class="text-sm font-bold text-slate-900">Dạng bài <span class="font-medium text-slate-500">(chọn một hoặc nhiều)</span></legend>
             <button type="button" class="text-xs font-bold text-indigo-600 hover:underline" data-action="setup-toggle-types">Chọn tất cả / Bỏ chọn</button>
@@ -1446,6 +1457,7 @@
           <legend class="text-sm font-bold text-slate-900">Độ khó <span class="font-medium text-slate-500">(tùy chọn)</span></legend>
           <div class="mt-2.5 flex flex-wrap gap-2">${levelRows}</div>
         </fieldset>
+        </details>
         <p id="setup-summary" class="mt-5 rounded-xl bg-slate-50 p-3 text-sm text-slate-600" aria-live="polite"></p>
         <div class="mt-5 flex justify-end gap-2.5">
           <button type="button" class="btn btn-ghost" data-action="close-modal">Hủy</button>
@@ -1462,12 +1474,13 @@
     const questions = btn ? topicIndex[btn.dataset.subject]?.[btn.dataset.grade]?.[btn.dataset.topic] || [] : [];
     const types = $$('input[name="setup-type"]:checked').map((i) => i.value);
     const levels = $$('input[name="setup-level"]:checked').map((i) => i.value);
-    const count = questions.filter((q) => types.includes(q.type) && levels.includes(q.difficulty)).length;
-    return { btn, types, levels, count };
+    const match = questions.filter((q) => types.includes(q.type) && levels.includes(q.difficulty)).length;
+    const n = Number($('input[name="setup-n"]:checked')?.value) || 0;
+    return { btn, types, levels, n: n < match ? n : 0, count: n ? Math.min(n, match) : match };
   }
 
   function updateSetupSummary() {
-    const { btn, types, levels, count } = setupSelection();
+    const { btn, types, levels, n, count } = setupSelection();
     if (!btn) return;
     btn.disabled = count === 0;
     $("#setup-start-label").textContent = count ? `Bắt đầu (${count} câu)` : "Bắt đầu";
@@ -1476,7 +1489,7 @@
       : !levels.length
         ? '<i class="fa-solid fa-circle-info mr-1.5 text-slate-400" aria-hidden="true"></i>Hãy chọn ít nhất một mức độ khó.'
         : count
-          ? `Bạn sẽ làm <strong class="text-slate-900">${count} câu</strong> thuộc ${types.length} dạng bài.`
+          ? `Bạn sẽ làm <strong class="text-slate-900">${count} câu</strong>${n ? ", ưu tiên câu chưa làm" : ""}. Nghỉ giữa chừng cũng được, bài tự lưu trên máy này.`
           : "Không có câu hỏi nào khớp lựa chọn này. Hãy thử mở rộng độ khó.";
   }
 
@@ -1488,9 +1501,9 @@
   }
 
   function startPractice(btn) {
-    const { types, levels, count } = setupSelection();
+    const { types, levels, n, count } = setupSelection();
     if (!count) return;
-    const href = practiceHref(btn.dataset.subject, btn.dataset.grade, btn.dataset.topic, { types, levels });
+    const href = practiceHref(btn.dataset.subject, btn.dataset.grade, btn.dataset.topic, { types, levels, n });
     const same = location.hash === href;
     closeModal();
     location.hash = href;
@@ -1510,32 +1523,52 @@
   function resumePractice() {
     const s = readPractice();
     const list = s ? s.ids.map((id) => bankById.get(id)) : [];
-    if (!list.length || !list.every(Boolean)) return renderNotFound("Không còn bài luyện tập nào đang làm dở trên thiết bị này.");
+    if (!list.length || !list.every(Boolean)) return renderNotFound("Trên máy này không còn bài nào đang làm dở. Bài làm dở được giữ trong 7 ngày.", { title: "Không còn bài làm dở", back: ["#/bank", "Chọn bài khác"] });
     const heading = String(s.heading || "Luyện tập");
     startPracticeSession({ list, meta: s.meta, heading });
+  }
+
+  const byPaperOrder = (a, b) => QUESTION_TYPES[a.type].order - QUESTION_TYPES[b.type].order || DIFFICULTY[a.difficulty].order - DIFFICULTY[b.difficulty].order;
+  /** Bài ngắn: n câu của chuyên đề, câu chưa làm trước, rồi câu chưa đúng, rồi câu đã đúng; trong mỗi nhóm câu dễ trước. */
+  function shortSet(all, n, startId) {
+    const state = lastStates();
+    const rank = (q) => (q.id === startId ? -1 : { ok: 2, partial: 1, bad: 1 }[state.get(q.id)] || 0);
+    const picked = [...all].sort((a, b) => rank(a) - rank(b) || DIFFICULTY[a.difficulty].order - DIFFICULTY[b.difficulty].order).slice(0, n);
+    return startId ? picked.sort((a, b) => rank(a) - rank(b) || DIFFICULTY[a.difficulty].order - DIFFICULTY[b.difficulty].order) : picked.sort(byPaperOrder); // bài đầu tiên: từ dễ đến khó
+  }
+
+  /** Người mới làm câu đầu ngay ở trang chủ (start.js): mở bài ngắn cùng chuyên đề, câu đó đã được chấm sẵn. */
+  let carried = null;
+  function continueFrom(qid, answer, ms) {
+    const q = bankById.get(qid);
+    carried = { qid, answer, ms };
+    location.hash = practiceHref(q.subject, q.grade, q.topic, { n: 5, start: qid });
   }
 
   function renderPractice(subject, grade, topic, params = new URLSearchParams()) {
     if (subject === "resume") return resumePractice();
     const s = SUBJECTS[subject];
-    if (!s) return renderNotFound();
+    const lost = "Đường dẫn có thể đã cũ hoặc bị cắt mất một đoạn.";
+    if (!s) return renderNotFound(lost, { title: "Không có chuyên đề này", back: ["#/bank", "Xem các chuyên đề"] });
+    const back = [`#/bank/${subject}`, `Xem các chuyên đề ${s.label}`];
     const types = parseList(params.get("types"), QUESTION_TYPES);
     const levels = parseList(params.get("levels"), DIFFICULTY);
     const all = questionBank.filter((q) => q.subject === subject && q.grade === Number(grade) && q.topic === topic);
-    if (!all.length) return renderNotFound();
+    if (!all.length) return renderNotFound(lost, { title: "Không có chuyên đề này", back });
 
-    const list = all
-      .filter((q) => types.includes(q.type) && levels.includes(q.difficulty))
-      .sort(
-        (a, b) =>
-          QUESTION_TYPES[a.type].order - QUESTION_TYPES[b.type].order ||
-          DIFFICULTY[a.difficulty].order - DIFFICULTY[b.difficulty].order
-      );
-    if (!list.length) return renderNotFound("Không có câu hỏi nào khớp dạng bài và độ khó bạn đã chọn.");
+    const match = all.filter((q) => types.includes(q.type) && levels.includes(q.difficulty));
+    if (!match.length) return renderNotFound("Chuyên đề này không có câu nào khớp dạng bài và độ khó đã chọn.", { title: "Chưa có câu phù hợp", back });
+    const n = Math.max(0, Math.trunc(Number(params.get("n"))) || 0);
+    const start = params.get("start");
+    const meta = { subject, grade: Number(grade), topic, types, levels, ...(n ? { n } : {}) };
+    // Bài ngắn chọn câu theo lịch sử làm bài. Lịch sử có thể đổi giữa chừng (đồng bộ), nên bài đang dở luôn mở lại đúng các câu cũ.
+    const saved = n ? readPractice() : null;
+    const resume = saved && JSON.stringify(saved.meta) === JSON.stringify(meta) && (!start || saved.ids[0] === start) && saved.ids.every((id) => bankById.has(id));
+    const list = resume ? saved.ids.map((id) => bankById.get(id)) : n || start ? shortSet(match, n || match.length, start) : [...match].sort(byPaperOrder);
 
     startPracticeSession({
       list,
-      meta: { subject, grade: Number(grade), topic, types, levels },
+      meta,
       heading: topic,
     });
   }
@@ -1558,6 +1591,14 @@
       });
     }
     trackPractice(ctx, ctx.analyticsId);
+    if (carried && !restored && list[0].id === carried.qid) {
+      ctx.answers[carried.qid] = carried.answer;
+      ctx.checked[carried.qid] = true;
+      ctx.qTime[carried.qid] = carried.ms;
+      ctx.current = Math.min(1, list.length - 1);
+      Track.record(ctx, [list[0]]);
+    }
+    carried = null;
     document.body.dataset.view = "practice"; // phiên mở từ sổ tay lỗi sai / ôn tập / quiz AI cũng dùng bố cục luyện tập
 
     // Một thanh duy nhất (P10): thoát · câu n/N (mở danh sách câu) · thời gian · tùy chọn. Trên điện thoại #pr-tools là menu "⋯", trên máy tính nằm ngang.
@@ -1589,6 +1630,7 @@
     </section>`;
 
     paintPractice();
+    window.scrollTo(0, 0); // bài mở từ giữa trang Sổ tay lỗi sai, Quiz AI… không đổi URL nên router không cuộn hộ
     startPracticeTimer();
     if (restored) toast(`Đã mở lại bài đang làm dở (${Object.keys(ctx.checked).length}/${list.length} câu đã kiểm tra)`, "info");
   }
@@ -1779,13 +1821,15 @@
   function checkQuestion(qid) {
     const q = bankById.get(qid);
     if (!isFullyAnswered(q, ctx.answers[qid])) {
-      toast(
-        q.type === "true_false" ? "Hãy chọn Đúng/Sai cho tất cả các ý"
-          : q.type === "short_answer" ? "Hãy nhập đáp án trước khi kiểm tra"
-          : q.type === "drag_drop" ? "Hãy kéo đáp án vào tất cả các ô trước khi kiểm tra"
-          : "Hãy chọn một đáp án trước khi kiểm tra",
-        "error"
-      );
+      // Nhắc ngay cạnh nút, tự mất khi người học trả lời (thanh nút được vẽ lại); không phải lỗi nên không dùng thông báo đỏ.
+      const given = Object.keys(ctx.answers[qid] || {}).length;
+      const need = q.type === "true_false" ? `Còn ${q.statements.length - given} ý chưa chọn Đúng hoặc Sai.`
+        : q.type === "short_answer" ? "Nhập đáp án rồi bấm Kiểm tra."
+        : q.type === "drag_drop" ? "Còn ô trống. Kéo hoặc chạm để đặt đáp án vào."
+        : "Chọn một đáp án rồi bấm Kiểm tra. Chưa chắc thì cứ đoán thử.";
+      $("#pr-need")?.remove();
+      $("#practice-actions .pr-actions").insertAdjacentHTML("afterbegin", '<p id="pr-need" class="pr-need" role="status"></p>');
+      $("#pr-need").textContent = need;
       return;
     }
     ctx.checked[qid] = true;
@@ -1831,6 +1875,7 @@
     const blank = list.filter((q) => !isAnswered(q, ctx.answers[q.id])).length;
     const unchecked = list.filter((q) => isAnswered(q, ctx.answers[q.id]) && !ctx.checked[q.id]).length;
     const flagged = list.filter((q) => ctx.flagged[q.id]).length;
+    if (!blank && !unchecked && !flagged) return finishPractice(); // đã kiểm tra hết: không còn gì để hỏi lại
     const row = (n, label, tone) => `<li class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2"><span class="text-slate-600">${label}</span><strong class="${n ? tone : "text-slate-500"}">${n}</strong></li>`;
     openModal(
       `<div class="p-6 sm:p-7">
@@ -1878,7 +1923,6 @@
     ctx.closed = true;
     try { localStorage.removeItem(practiceKey()); } catch (_) { /* bỏ qua */ }
     closeModal();
-    toast("Đã lưu kết quả luyện tập vào lịch sử", "success");
     location.hash = `#/result/${attempt.id}`;
   }
 
@@ -2337,9 +2381,17 @@
     return Store.list().filter((a) => a.createdAt < attempt.createdAt && same(a)).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
   }
 
+  /** Bài ngắn (practice.n): lượt sau còn bao nhiêu câu chưa làm trong cùng chuyên đề. */
+  function shortSetLeft(p) {
+    if (!p?.n) return 0;
+    const state = lastStates();
+    const left = (topicIndex[p.subject]?.[p.grade]?.[p.topic] || []).filter((q) => p.types.includes(q.type) && p.levels.includes(q.difficulty) && !state.has(q.id)).length;
+    return Math.min(p.n, left);
+  }
+
   function renderResult(id) {
     const attempt = Store.get(id);
-    if (!attempt) return renderNotFound("Không tìm thấy kết quả này. Có thể bạn đã đăng nhập/đăng xuất hoặc xóa lịch sử.");
+    if (!attempt) return renderNotFound("Kết quả được lưu theo từng máy và từng tài khoản. Có thể bạn vừa đổi tài khoản, đổi máy hoặc đã xóa lịch sử.", { title: "Không tìm thấy kết quả này", back: ["#/history", "Mở lịch sử làm bài"] });
 
     const list = orderQuestions(attempt.questionIds);
     ctx = { mode: "review", answers: attempt.answers, checked: {}, list, filter: "all", times: attempt.times || {} };
@@ -2363,11 +2415,14 @@
         </li>`)
       .join("");
 
+    const nextN = shortSetLeft(attempt.practice);
     const again = attempt.type === "exam" && attempt.examId
       ? (cls) => `<button type="button" class="btn ${cls}" data-action="open-exam-settings" data-exam="${attempt.examId}">Làm lại cả đề</button>`
       : attempt.practice
-        ? (cls) => `<a class="btn ${cls}" href="${practiceLink(attempt.practice)}">${attempt.practice.mistakes ? "Về sổ tay lỗi sai" : "Làm lại cả bài"}</a>`
+        ? (cls) => `<a class="btn ${cls}" href="${practiceLink(attempt.practice)}">${attempt.practice.mistakes ? "Về sổ tay lỗi sai" : nextN ? `Làm ${nextN} câu tiếp` : "Làm lại cả bài"}</a>`
         : () => "";
+    // Đúng hết và chuyên đề không còn câu mới: việc nên làm là sang chuyên đề khác, không phải làm lại.
+    const topicDone = !missed && !nextN && attempt.practice?.topic && SUBJECTS[attempt.practice.subject] && !attempt.practice.aiQuiz;
     const extra = [count("partial") && `đúng một phần ${count("partial")} câu`, count("blank") && `bỏ trống ${count("blank")} câu`].filter(Boolean).join(", ");
     const legend = Object.entries(TILE).filter(([k]) => count(k)).map(([k, [icon, label]]) => `<span><i class="rs-key fa-solid ${icon}" data-s="${k}" aria-hidden="true"></i>${label}</span>`).join("");
 
@@ -2380,7 +2435,7 @@
           <p class="rs-lead">Đúng ${attempt.correct} trong ${attempt.total} câu${extra ? `, ${extra}` : ""}.</p>
           <p>${missed ? (weakest ? `Chuyên đề cần ôn trước: <strong>${esc(weakest.topic)}</strong>.` : "Xem lại lời giải các câu chưa đúng rồi làm lại chính những câu đó.") : "Bạn làm đúng hết. Thử một chuyên đề khác hoặc một đề có bấm giờ."}${prev ? ` Lần trước bạn được ${fmtScore(prev.score)} điểm.` : ""}</p>
           <div class="rs-actions">
-            ${missed ? `<button type="button" class="btn btn-primary" data-action="retry-missed">Làm lại ${missed} câu chưa đúng</button>${again("btn-secondary")}` : again("btn-primary")}
+            ${missed ? `<button type="button" class="btn btn-primary" data-action="retry-missed">Làm lại ${missed} câu chưa đúng</button>${again("btn-secondary")}` : topicDone ? `<a class="btn btn-primary" href="#/bank/${attempt.practice.subject}">Chọn chuyên đề khác</a>${again("btn-secondary")}` : again("btn-primary")}
             <button type="button" class="btn btn-ghost" data-fx="share">Chia sẻ ảnh kết quả</button>
           </div>
         </div>
@@ -2416,7 +2471,6 @@
     if (ctx.mode !== "review" || !list.length) return;
     const { subject, grade } = list[0];
     startPracticeSession({ list, meta: { subject, grade, topic: "Câu chưa đúng", types: [], levels: [], mistakes: true }, heading: "Làm lại câu chưa đúng" });
-    window.scrollTo(0, 0);
   }
 
   function paintReview(filter) {
@@ -2446,13 +2500,12 @@
 
     if (!list.length) {
       view.innerHTML = `<section class="page">
-        ${pageHead("Lịch sử làm bài")}${banner}
-        <div class="card flex flex-col items-center px-6 py-16 text-center">
-          <span class="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-50 text-2xl text-indigo-600"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i></span>
+        ${pageHead("Lịch sử làm bài")}
+        <div class="card mb-6 flex flex-col items-center px-6 py-12 text-center">
           <h2 class="mt-4 text-xl font-bold text-slate-900">Chưa có lượt làm bài nào</h2>
-          <p class="mt-1.5 max-w-sm text-slate-500">Hoàn thành một đề thi hoặc bài luyện tập, kết quả sẽ xuất hiện ở đây.</p>
-          <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="#/exams" class="btn btn-primary">Làm đề thi thử</a><a href="#/bank" class="btn btn-secondary">Luyện tập theo chuyên đề</a></div>
-        </div></section>`;
+          <p class="mt-1.5 max-w-sm text-slate-500">Làm xong bài nào, điểm và lời giải của bài đó nằm lại ở đây để bạn xem lại.</p>
+          <div class="mt-6 flex flex-wrap justify-center gap-2"><a href="#/" class="btn btn-primary">${hasStudyTrace() ? "Về bài đang làm" : "Làm thử một câu"}</a><a href="#/exams" class="btn btn-secondary">Làm đề thi thử</a></div>
+        </div>${banner}</section>`;
       return;
     }
 
@@ -2486,12 +2539,13 @@
     </section>`;
   }
 
-  function renderNotFound(message = "Trang bạn tìm không tồn tại.") {
+  /** title, back = [href, nhãn] và retry (nút tải lại đúng trang này) đều tùy chọn. */
+  function renderNotFound(message = "Đường dẫn này không dẫn tới trang nào của LabLuyen.", { title = "Không tìm thấy trang", back = ["#/", "Về trang Hôm nay"], retry = false } = {}) {
     if (document.body.dataset.view === "practice") document.body.dataset.view = "missing"; // màn luyện tập ẩn menu trên điện thoại; trang báo lỗi thì cần menu
     view.innerHTML = `<section class="mx-auto max-w-xl px-4 pt-24 text-center">
-      <span class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-2xl text-slate-500"><i class="fa-solid fa-compass" aria-hidden="true"></i></span>
-      <h1 class="mt-5 text-2xl font-extrabold text-slate-900">Không tìm thấy nội dung</h1><p class="mt-2 text-slate-600">${esc(message)}</p>
-      <a href="#/" class="btn btn-primary mt-6">Về trang Hôm nay</a></section>`;
+      <svg class="lost-art" viewBox="0 0 200 90" aria-hidden="true"><path class="ax" d="M10 78H190M24 6V86"/><path class="ln" d="M24 62C48 8 66 14 84 40S116 74 134 48"/><path class="gap" d="M134 48C146 30 158 22 176 18"/><circle cx="134" cy="48" r="5"/></svg>
+      <h1 class="mt-5 text-2xl font-extrabold text-slate-900">${esc(title)}</h1><p class="mt-2 text-slate-600">${esc(message)}</p>
+      <div class="mt-6 flex flex-wrap justify-center gap-2">${retry ? '<button type="button" class="btn btn-primary" data-action="retry-route">Thử lại</button>' : ""}<a href="${esc(back[0])}" class="btn ${retry ? "btn-secondary" : "btn-primary"}">${esc(back[1])}</a></div></section>`;
   }
 
   /* =====================================================================
@@ -2694,7 +2748,11 @@
       document.head.appendChild(el);
       if (css) setTimeout(resolve, 3000); // không chờ CSS quá 3 giây
     }));
+  // route() chạy ngay trong app.js, trước game.js, theme.js… Tệp nạp lười lấy từ bộ nhớ đệm có thể chạy trước cả chúng, thấy thiếu
+  // LabGame thì tự thoát và trang báo "không tìm thấy". Đợi trình duyệt đọc xong index.html; không phải đợi KaTeX vì đó là script defer.
+  const parsed = document.readyState === "loading" ? new Promise((ok) => document.addEventListener("readystatechange", ok, { once: true })) : null;
   const loadModules = async (list) => {
+    await parsed;
     if (list.includes("p7.js")) await loadAsset("p7.css");
     for (const f of list) await loadAsset(f); // tuần tự: p7.js phải chạy trước các mô-đun dùng nó
   };
@@ -2710,14 +2768,6 @@
       return false;
     }
   };
-  // Trang "Hôm nay" chỉ nạp today.js khi có dấu vết học, hoặc người dùng chưa bỏ qua onboarding.
-  function needsTodayModule() {
-    try {
-      return hasStudyTrace() || !localStorage.getItem(`labluyen_profile_${Auth.user ? Auth.user.uid : "guest"}`);
-    } catch {
-      return false;
-    }
-  }
   function lazyRoute(name, rest, params) {
     const f = window.LabFeatures && window.LabFeatures[name];
     if (f) return f(rest, params);
@@ -2729,7 +2779,7 @@
         if (window.LabFeatures && window.LabFeatures[name]) window.LabFeatures[name](rest, params);
         else renderNotFound();
       })
-      .catch(() => renderNotFound("Không tải được mô-đun này. Hãy kiểm tra kết nối mạng rồi thử lại."));
+      .catch(() => renderNotFound("Có thể mạng đang chập chờn. Bài bạn đã làm vẫn còn trên máy này.", { title: "Chưa tải được trang này", retry: true }));
   }
 
   function route() {
@@ -3030,6 +3080,7 @@
       case "open-practice-setup": openPracticeSetup(el.dataset.subject, el.dataset.grade, el.dataset.topic); break;
       case "setup-toggle-types": toggleSetupTypes(); break;
       case "start-practice": startPractice(el); break;
+      case "retry-route": route(); break;
       case "prev-q": gotoQuestion(ctx.current - 1); break;
       case "next-q": gotoQuestion(ctx.current + 1); break;
       case "exit-practice": exitPractice(); break;
@@ -3114,10 +3165,19 @@
 
   window.addEventListener("hashchange", route);
   window.addEventListener("pagehide", savePractice);
+  // iOS có thể đóng hẳn trang đang ở nền mà không báo pagehide: lưu ngay khi người dùng chuyển sang ứng dụng khác.
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") savePractice(); });
+  // Safari không đưa focus vào nút khi bấm chuột hoặc chạm (focus rơi về phần tử bao ngoài), nên đóng hộp thoại xong bàn phím và
+  // trình đọc màn hình mất chỗ đang đứng. Trình duyệt khác đã focus sẵn nên đoạn này không làm gì; ô đang nhập cũng không bị giành focus.
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest?.("button");
+    const now = document.activeElement;
+    if (btn && now !== btn && (!now || now.contains(btn))) btn.focus({ preventScroll: true });
+  }, true);
 
   window.LabApp = {
     $, $$, view, esc, pageHead, fmtDate, fmtPercent, fmtScore, toast, openModal, closeModal, Store, bankById, gradeQuestion, examInProgress,
-    subjOf, startPracticeSession, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
+    subjOf, startPracticeSession, continueFrom, practiceHref, SHORT_SET, renderNotFound, route, rich, displayText, passageOf, passageBodyHtml, passageKind,
     practiceInProgress, practiceTodo, practiceGo, examById, loadModules, callHook, registerCustomExams, // P7: đề tùy chỉnh đăng ký vào examById; bộ nạp lười
   };
   window.dispatchEvent(new Event("labapp:ready"));

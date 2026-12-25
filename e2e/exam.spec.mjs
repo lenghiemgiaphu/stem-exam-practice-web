@@ -145,9 +145,9 @@ test('dưới 1200px đoạn văn nằm trên câu hỏi và không có vạch c
   await startExam(page, ENGLISH)
   await expect(page.locator('.split-bar').first()).toBeHidden()
   const group = page.locator('.passage-group').first()
-  const pane = await group.locator('.passage-pane').boundingBox()
-  const questions = await group.locator('.passage-questions').boundingBox()
-  expect(questions.y).toBeGreaterThanOrEqual(pane.y + pane.height)
+  // Đo cả hai khối trong cùng một khung hình: đo hai lần thì phông chữ về giữa chừng làm trang dịch vài chục px.
+  const gap = await group.evaluate((g) => g.querySelector('.passage-questions').getBoundingClientRect().top - g.querySelector('.passage-pane').getBoundingClientRect().bottom)
+  expect(gap).toBeGreaterThan(-0.01) // Firefox làm tròn toạ độ tới phần nghìn px
 })
 
 test('luyện tập câu có đoạn văn trên màn hình rộng: đoạn văn và câu hỏi nằm cạnh nhau', async ({ page, errors }) => {

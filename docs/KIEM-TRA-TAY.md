@@ -4,8 +4,8 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 
 ## M1 — Hôm nay, Sổ tay, Ghi chú, Sao lưu
 **Onboarding / Hôm nay**
-1. Xóa dữ liệu trang → mở `/index.html#/`: trang "Hôm nay" hiện phần chọn môn, ~1 giây sau có hộp thoại 3 bước. Bấm "Bỏ qua" → tải lại: không hỏi lại.
-2. Xóa dữ liệu, làm lại và hoàn thành 3 bước → toast "Đã lưu cá nhân hóa".
+1. Xóa dữ liệu trang → mở `/index.html#/`: thấy ngay một câu làm được (xem P17), không có hộp thoại chen ngang.
+2. Bắt đầu bài đầu tiên rồi về `#/` → trang Hôm nay hỏi "Bạn đang học lớp mấy?" đúng một lần; chọn hay bỏ qua đều không hỏi lại sau khi tải lại.
 3. Làm 1 bài luyện tập 5 câu → về `#/`: bảng "Hôm nay" chỉ có một nút chính (việc nên làm đầu tiên); vòng mục tiêu hiện đúng 5/20 (hoặc mục tiêu bạn chọn); chuỗi 1 ngày.
 4. Đặt ngày thi (Thành tích → Cá nhân hóa) → thẻ đếm ngược xuất hiện, bấm để sửa/xóa.
 5. Menu có đúng 5 mục (điện thoại: thanh dưới); các trang con nằm ở hàng mục phụ ngay dưới header.
@@ -110,3 +110,12 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. **Đấu trực tiếp**: kéo hai thanh trượt bằng ngón tay, số điểm và cột đổi theo.
 3. **Kế hoạch học** trên điện thoại: đổi số ngày, số phút → lịch xem trước đổi ngay. Tạo xong, bấm vài ngày, đánh dấu một việc → ô vuông của ngày đó chuyển xanh.
 4. **Trình tạo đề** trên điện thoại: kéo ⠿ để đổi thứ tự, câu hỏi đọc được hết chiều ngang.
+
+## P17 — Lần đầu sử dụng, Safari và Firefox, bảo mật máy chủ
+1. Mở cửa sổ ẩn danh, vào `/index.html` → thấy ngay một câu Vật lí; kéo thanh trượt thì xe chạy. Chọn một đáp án → **Làm tiếp** → vào câu 2, câu 1 đã được tính.
+2. Mở một chuyên đề dài → hộp chọn bài để sẵn 10 câu. Bấm **Kiểm tra** khi chưa chọn → dòng nhắc nằm ngay trên thanh nút, không có thông báo đỏ.
+3. iPhone hoặc iPad: chạm ô tìm chuyên đề, ô điền đáp án, ô hỏi gia sư → trang không tự phóng to.
+4. iPhone: cuộn xuống cuối trang Đề thi rồi mở trang khác → trang mới bắt đầu từ trên cùng.
+5. iPhone: in một đề ra PDF và tải tệp Word → mở được, đúng đề. Cài lên màn hình chính → thanh dưới không bị vạch Home che.
+6. **Đấu trực tiếp** với hai điện thoại: trả lời xong chưa thấy đúng hay sai cho tới khi công bố; hết giờ mà có bạn chưa trả lời thì đáp án hiện chậm hơn khoảng 1 giây.
+7. Triển khai `firestore.rules` xong: đăng nhập tài khoản thật, làm một bài, mở máy khác → lịch sử vẫn đồng bộ.

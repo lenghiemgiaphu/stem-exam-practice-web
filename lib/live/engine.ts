@@ -19,6 +19,7 @@ import {
 } from '@/lib/live/scoring'
 
 export const ROOM_TTL_SEC = 6 * 60 * 60
+/** Câu trả lời gửi sát giờ còn được nhận thêm chừng này. Đáp án chỉ được công bố SAU khoảng này (P17). */
 const ANSWER_GRACE_MS = 1200
 const MAX_PLAYERS = 200
 const CHOICES = ['A', 'B', 'C', 'D'] as const
@@ -76,6 +77,10 @@ interface Player {
   lastCorrect: boolean
   /** P7·M5: câu liền trước được Khiên giữ chuỗi. */
   lastShielded?: boolean
+  /** P17: chuỗi trước khi trả lời câu `lastQ`, để che kết quả khi câu còn mở. */
+  prevStreak?: number
+  /** P17: câu đầu tiên được trả lời. Vào phòng khi đáp án đã hiện thì phải chờ câu sau. */
+  fromQ?: number
   /** P7·M5: đội (0-based) khi phòng bật chế độ đội. */
   team?: number
 }
@@ -169,13 +174,14 @@ export const createSchema = z.object({
 
 const cleanName = (raw: string) =>
   raw
-    .replace(/[\u0000-\u001f<>]/g, '')
+    // Ký tự điều khiển, ký tự ẩn và ký tự đảo chiều: dùng để giả tên người khác hoặc tạo tên trống.
+    .replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b\u200c\u200e\u200f\u2028-\u202e\u2060-\u206f\ufeff<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 20)
 
 function generateCode() {
-  return String(Math.floor(100000 + Math.random() * 900000))
+  return String(100000 + (crypto.getRandomValues(new Uint32Array(1))[0] % 900000))
 }
 
 async function loadMeta(code: string) {
@@ -189,10 +195,15 @@ function assertHost(meta: Meta, hostToken: string | undefined) {
   if (!hostToken || hostToken !== meta.hostToken) throw new HttpError(403, 'Chỉ người tổ chức mới thực hiện được thao tác này.')
 }
 
+/** Thời điểm máy chủ thôi nhận câu trả lời, cũng là lúc sớm nhất được lộ đáp án vì hết giờ. */
+const closesAt = (meta: Meta) => meta.qStartedAt + meta.timeSec * 1000 + ANSWER_GRACE_MS
+
+/** Số người được trả lời câu `qIndex`: không tính người vào phòng khi đáp án câu đó đã hiện. */
+const eligibleCount = (players: Player[], qIndex: number) => players.filter((p) => (p.fromQ ?? 0) <= qIndex).length
+
 function effectivePhase(meta: Meta, answeredCount: number, playerCount: number, now: number): Phase {
   if (meta.phase !== 'question') return meta.phase
-  const deadline = meta.qStartedAt + meta.timeSec * 1000
-  if (now >= deadline) return 'reveal'
+  if (now > closesAt(meta)) return 'reveal'
   if (playerCount > 0 && answeredCount >= playerCount) return 'reveal'
   return 'question'
 }
@@ -269,6 +280,12 @@ export async function joinRoom(code: string, rawName: string, existingPid?: stri
   let finalName = name
   for (let n = 2; taken.has(finalName.toLowerCase()); n++) finalName = `${name.slice(0, 17)} ${n}`
 
+  // Câu đang mở nhưng mọi người đã trả lời xong thì đáp án đã hiện trên màn hình. Nếu tính người mới vào câu này,
+  // câu sẽ mở lại và họ trả lời khi đã biết đáp án.
+  const revealed =
+    meta.phase === 'question' &&
+    effectivePhase(meta, await redis.hlen(k.answers(meta.qIndex)), eligibleCount(list, meta.qIndex), Date.now()) === 'reveal'
+
   const pid = crypto.randomUUID()
   const player: Player = {
     name: finalName,
@@ -281,6 +298,7 @@ export async function joinRoom(code: string, rawName: string, existingPid?: stri
     lastChoice: null,
     lastPts: 0,
     lastCorrect: false,
+    ...(revealed ? { fromQ: meta.qIndex + 1 } : {}),
   }
   if (teams) {
     // Tự chọn đội hợp lệ thì dùng; nếu không thì tự cân bằng vào đội ít người nhất.
@@ -334,8 +352,8 @@ export async function hostAction(code: string, hostToken: string | undefined, ac
     meta.qStartedAt = now
   } else {
     if (meta.phase === 'lobby' || meta.phase === 'finished') throw new HttpError(409, 'Không thể chuyển câu lúc này.')
-    const [answeredCount, playerCount] = await Promise.all([redis.hlen(k.answers(meta.qIndex)), redis.hlen(k.players)])
-    const phase = effectivePhase(meta, answeredCount, playerCount, now)
+    const [answeredCount, players] = await Promise.all([redis.hlen(k.answers(meta.qIndex)), redis.hgetall<Record<string, Player>>(k.players)])
+    const phase = effectivePhase(meta, answeredCount, eligibleCount(Object.values(players ?? {}), meta.qIndex), now)
     if (phase === 'question') {
       meta.phase = 'reveal'
       meta.qStartedAt = Math.min(meta.qStartedAt, now - meta.timeSec * 1000)
@@ -362,8 +380,7 @@ export async function submitAnswer(code: string, pid: string | undefined, choice
   const opts = optionsOf(meta)
 
   if (meta.phase !== 'question') throw new HttpError(409, 'Câu hỏi đã đóng.')
-  const deadline = meta.qStartedAt + meta.timeSec * 1000
-  if (now > deadline + ANSWER_GRACE_MS) throw new HttpError(409, 'Đã hết giờ cho câu này.')
+  if (now > closesAt(meta)) throw new HttpError(409, 'Đã hết giờ cho câu này.')
 
   const puFields = [`${pid}:double`, `${pid}:fifty`, `${pid}:shield`]
   const [player, question, pu] = await Promise.all([
@@ -372,6 +389,7 @@ export async function submitAnswer(code: string, pid: string | undefined, choice
     opts.powerups ? redis.hmget<Record<string, unknown>>(k.pu(meta.qIndex), ...puFields) : Promise.resolve(null),
   ])
   if (!player) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  if ((player.fromQ ?? 0) > meta.qIndex) throw new HttpError(409, 'Bạn vào khi đáp án câu này đã hiện. Hãy chờ câu tiếp theo.')
   if (!question) throw new HttpError(500, 'Không tải được câu hỏi.')
   // Kiểm tra TRƯỚC khi ghi nhận: câu Đúng/Sai chỉ có A, B; đáp án bị 50:50 loại thì không chọn được.
   if (!Object.prototype.hasOwnProperty.call(question.options, choice)) throw new HttpError(400, 'Đáp án không hợp lệ.')
@@ -405,6 +423,7 @@ export async function submitAnswer(code: string, pid: string | undefined, choice
     lastPts: result.pts,
     lastCorrect: correct,
     lastShielded: result.shielded,
+    prevStreak: carried,
   }
   await redis.hset(k.players, { [pid]: updated })
   await bump(code)
@@ -437,6 +456,7 @@ export async function usePowerup(code: string, pid: string | undefined, kind: st
     redis.hget<unknown>(k.pu(q), field),
   ])
   if (!player) throw new HttpError(404, 'Bạn chưa tham gia phòng này.')
+  if ((player.fromQ ?? 0) > q) throw new HttpError(409, 'Bạn vào khi đáp án câu này đã hiện. Hãy chờ câu tiếp theo.')
   if (existing != null) return { ok: true, already: true, ...(power === 'fifty' && Array.isArray(existing) ? { hidden: existing as string[] } : {}) }
   if (answered) throw new HttpError(409, 'Bạn đã trả lời câu này nên không dùng được quyền trợ giúp nữa.')
 
@@ -506,15 +526,14 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
 
   let meta: Meta
   let counter = 0
-  if (opts.v) {
+  if (opts.v && (opts.pid || opts.hostToken)) {
     // Một vòng mạng lấy cả meta lẫn bộ đếm; nếu không đổi thì trả {unchanged:true} rất nhỏ (không tải danh sách người chơi).
     if (!/^\d{6}$/.test(code)) throw new HttpError(404, 'Mã phòng không hợp lệ.')
     const [m, ver] = await redis.pipeline().get(k.meta).get(k.ver).exec<[Meta | null, number | null]>()
     if (!m) throw new HttpError(404, 'Không tìm thấy phòng. Phòng có thể đã hết hạn.')
     meta = m
     counter = Number(ver) || 0
-    const deadline0 = meta.qStartedAt + meta.timeSec * 1000
-    const token0 = versionToken(counter, meta.phase, now, deadline0)
+    const token0 = versionToken(counter, meta.phase, now, closesAt(meta) + 1)
     if (token0 === opts.v) {
       const hostSide = !!opts.hostToken && opts.hostToken === meta.hostToken
       const o = optionsOf(meta)
@@ -550,11 +569,18 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
   const usedMap = wantPu ? (results[at++] as Record<string, unknown> | null) : null
   const puMap = wantPu && inGame ? (results[at++] as Record<string, unknown> | null) : null
 
-  const entries = Object.entries(players)
-  const phase = effectivePhase(meta, Object.keys(answers).length, entries.length, now)
+  const phase = effectivePhase(meta, Object.keys(answers).length, eligibleCount(Object.values(players), meta.qIndex), now)
+  // Câu còn mở: trả điểm/chuỗi như TRƯỚC câu này. Nếu không, một tài khoản phụ trả lời thử là biết ngay đúng hay sai.
+  const entries = Object.entries(players).map(([id, p]): [string, Player] =>
+    phase === 'question' && p.lastQ === meta.qIndex
+      ? [id, { ...p, score: p.score - p.lastPts, correct: p.correct - (p.lastCorrect ? 1 : 0), streak: p.prevStreak ?? 0, totalMs: p.totalMs - (answers[id]?.ms ?? 0), lastPts: 0, lastCorrect: false, lastShielded: false }]
+      : [id, p],
+  )
   const ranked = rankPlayers(entries)
   const rankOf = new Map(ranked.map(([id], i) => [id, i + 1]))
-  const mePlayer = opts.pid ? players[opts.pid] : undefined
+  const mePlayer = entries.find(([id]) => id === opts.pid)?.[1]
+  /** Người ngoài (chỉ biết mã 6 số) không được xem tên học sinh, câu hỏi hay bảng điểm. */
+  const member = isHost || !!mePlayer
   const deadline = meta.qStartedAt + meta.timeSec * 1000
 
   const base = {
@@ -570,15 +596,15 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
     deadline,
     playerCount: entries.length,
     answeredCount: Object.keys(answers).length,
-    version: versionToken(counter, meta.phase, now, deadline),
+    version: versionToken(counter, meta.phase, now, closesAt(meta) + 1),
     options,
   }
 
-  const lobbySorted = phase === 'lobby' ? [...entries].sort(([, a], [, b]) => a.joinedAt - b.joinedAt) : undefined
+  const lobbySorted = member && phase === 'lobby' ? [...entries].sort(([, a], [, b]) => a.joinedAt - b.joinedAt) : undefined
   const lobbyNames = lobbySorted?.map(([, p]) => p.name)
   const roster = lobbySorted && options.teams ? lobbySorted.map(([id, p]) => ({ name: p.name, team: p.team ?? 0, me: id === opts.pid })) : undefined
 
-  const leaderboard = (phase === 'reveal' || phase === 'finished' ? ranked : [])
+  const leaderboard = (member && (phase === 'reveal' || phase === 'finished') ? ranked : [])
     .slice(0, phase === 'finished' ? 20 : 8)
     .map(([id, p], i) => ({
       rank: i + 1,
@@ -590,13 +616,13 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
       ...(options.teams ? { team: p.team ?? 0 } : {}),
     }))
 
-  const showQuestion = question && (phase === 'question' || phase === 'reveal')
+  const showQuestion = member && question && (phase === 'question' || phase === 'reveal')
   const reveal = phase === 'reveal' && question
   const counts: Partial<Record<Choice, number>> = {}
   if (question) for (const key of Object.keys(question.options)) counts[key as Choice] = 0
   if (reveal) Object.values(answers).forEach((a) => (counts[a.choice] = (counts[a.choice] ?? 0) + 1))
 
-  const myAnswer = opts.pid ? answers[opts.pid] : undefined
+  const myAnswer = mePlayer ? answers[opts.pid as string] : undefined
   const me = mePlayer
     ? {
         name: mePlayer.name,
@@ -633,7 +659,7 @@ export async function getState(code: string, opts: { pid?: string; hostToken?: s
     isHost,
     names: lobbyNames,
     ...(roster ? { roster } : {}),
-    ...(options.teams ? { teamBoard: teamBoard(entries.map(([, p]) => ({ team: p.team, score: p.score })), options.teams) } : {}),
+    ...(member && options.teams ? { teamBoard: teamBoard(entries.map(([, p]) => ({ team: p.team, score: p.score })), options.teams) } : {}),
     leaderboard,
     question: showQuestion
       ? {

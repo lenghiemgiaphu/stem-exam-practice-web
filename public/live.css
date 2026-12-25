@@ -39,7 +39,6 @@ html.dark .ar-err { color: var(--color-rose-300); }
 .ar-otp.is-bad .ar-otp-i { border-color: var(--color-rose-500); }
 .ar-input { width: 100%; box-sizing: border-box; margin-top: .4rem; padding: .8rem .9rem; font: inherit; font-weight: 600; color: var(--ink); background: var(--surface); border: 2px solid var(--line); border-radius: var(--r-md); min-height: 2.9rem; }
 .ar-input:focus { outline: none; border-color: var(--brand); box-shadow: var(--focus-ring); }
-select.ar-input { appearance: auto; }
 
 /* ---------- Wizard tạo phòng ---------- */
 .ar-host { max-width: 50rem; } .ar-setup { padding: 1.25rem; } @media (min-width: 640px) { .ar-setup { padding: 1.75rem; } }
@@ -173,7 +172,7 @@ button.ar-tile:active:not(:disabled) { transform: translateY(.22rem); box-shadow
 @media (max-width: 640px) {
   .ar--play.ar--question .ar-tiles { flex: 0 0 auto; height: 50vh; height: 50dvh; min-height: 9.5rem; grid-auto-rows: minmax(4.5rem, 1fr); margin-top: auto; }
   .ar--play .ar-tile { padding: .55rem .6rem; gap: .45rem; align-items: center; }
-  .ar--play .ar-tile .ar-tile-t { overflow-y: auto; max-height: 100%; }
+  .ar--play .ar-tile .ar-tile-t { overflow-y: auto; max-height: 100%; padding-block: .1rem; }
   .ar--play .ar-mark { width: 2.1rem; }
 }
 @media (min-width: 641px) { .ar--play .ar-body { max-width: 46rem; } .ar--play .ar-tile { min-height: 6.5rem; } }

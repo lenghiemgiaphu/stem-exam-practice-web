@@ -1,0 +1,59 @@
+/* start.css — câu đầu tiên của người mới ở trang chủ (start.js). Nạp lười cùng start.js. */
+.start { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem 0; }
+.start-subj { margin-top: .9rem; }
+.start-card { display: grid; margin-top: 1rem; overflow: hidden; }
+.start-ask { padding: 1rem 1rem .85rem; }
+.start-fig { padding: .75rem 1rem .5rem; background: var(--surface-2); }
+.start-fig svg { display: block; width: 100%; max-width: 30rem; margin: 0 auto; }
+.start-fig label { display: block; margin-top: .25rem; font-size: var(--fs-3); font-weight: 600; color: var(--ink-2); }
+.start-fig input { display: block; width: 100%; height: 2.25rem; margin: 0; accent-color: var(--brand); cursor: pointer; touch-action: pan-y; }
+.start-q { padding: 1rem; }
+.start-opts { display: grid; gap: .5rem; }
+.start-opts .opt { width: 100%; text-align: left; font-family: inherit; color: inherit; }
+.start-opts .opt:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.start-mark { align-self: center; color: var(--ok); }
+.is-wrong .start-mark { color: var(--bad); }
+.start-fb > p { margin: .9rem 0; line-height: 1.6; }
+.start-fb > .btn { width: 100%; min-height: 3rem; }
+.start-fb > .start-topic { margin: .6rem 0 0; font-size: var(--fs-3); color: var(--muted); }
+
+.start-fig svg * { vector-effect: non-scaling-stroke; }
+.start-fig path, .start-fig circle.orb { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.start-fig .ax { stroke: var(--line-2); stroke-width: 1.5; }
+.start-fig .tick { stroke: var(--faint); stroke-width: 2.5; }
+.start-fig .ln { stroke: var(--brand); stroke-width: 3; }
+.start-fig .dash { stroke: var(--faint); stroke-width: 1.5; stroke-dasharray: 3 5; }
+.start-fig .band { stroke: var(--brand); stroke-width: 8; }
+.start-fig .fill { fill: var(--brand); }
+.start-fig .ghost { stroke: var(--faint); stroke-width: 1.5; }
+.start-fig .glass { fill: var(--surface-2); }
+.start-fig .wheel { fill: var(--ink); stroke: var(--surface-2); stroke-width: 2; }
+.start-fig .pt { fill: var(--color-amber-300); stroke: var(--brand); stroke-width: 2.5; }
+.start-fig .e { fill: var(--brand); }
+.start-fig .orb { stroke: var(--faint); stroke-width: 1.5; }
+.start-fig .orb.off { stroke: var(--line-2); stroke-dasharray: 2 6; }
+.start-fig .nt { fill: var(--surface); stroke: var(--line-2); stroke-width: 1.5; }
+.start-fig .rna { fill: var(--brand-fill); }
+.start-fig text { font-family: var(--font-text); font-size: 13px; fill: var(--ink-2); }
+.start-fig text.b { font-weight: 700; fill: var(--ink); }
+.start-fig text.s { font-size: 12px; fill: var(--muted); }
+.start-fig text.on { font-weight: 700; fill: #fff; }
+.start-fig text.big { font-size: 17px; font-weight: 700; fill: var(--ink); }
+.start-fig text.halo { paint-order: stroke; stroke: var(--surface-2); stroke-width: 5px; }
+
+@media (max-width: 639px) {
+  .start { padding-top: 1.1rem; }
+  .start .page-title { font-size: var(--fs-8); }
+  .start-subj { flex-wrap: nowrap; margin-inline: -1rem; padding: 2px 1rem; overflow-x: auto; scrollbar-width: none; }
+  .start-subj .chip { flex: none; }
+  .start-fig svg { max-width: 19rem; }
+}
+@media (min-width: 900px) {
+  .start { padding-top: 2rem; }
+  .start-card { grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 1fr); min-height: 28rem; }
+  .start-ask { grid-column: 2; padding: 1.75rem 2rem 1rem; font-size: var(--fs-6); }
+  .start-fig { grid-area: 1 / 1 / 3 / 2; display: flex; flex-direction: column; justify-content: center; padding: 1.5rem 2rem; }
+  .start-fig label { margin-top: 1.25rem; }
+  .start-q { grid-column: 2; padding: 0 2rem 1.75rem; }
+  .start-fb > .btn { width: auto; }
+}

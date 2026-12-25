@@ -22,7 +22,8 @@ test('tay nắm đạt vùng chạm ≥ 44px (cả ở 390px)', async ({ page })
   await page.setViewportSize({ width: 390, height: 900 })
   await pick5(page)
   const b = await page.locator('#p7b-picked-list li [data-b=grip]').first().boundingBox()
-  expect(b.width).toBeGreaterThanOrEqual(44); expect(b.height).toBeGreaterThanOrEqual(44)
+  const px = (n) => Math.round(n * 100) / 100 // Firefox trả 43,999996 cho đúng 44px
+  expect(px(b.width)).toBeGreaterThanOrEqual(44); expect(px(b.height)).toBeGreaterThanOrEqual(44)
 })
 
 test('chuột: kéo câu 2 xuống vị trí câu 4', async ({ page, errors }) => {
@@ -38,7 +39,8 @@ test('chuột: kéo câu 2 xuống vị trí câu 4', async ({ page, errors }) =
   expect(errors).toEqual([])
 })
 
-test('CẢM ỨNG (CDP touch): kéo câu 4 lên vị trí câu 2; thả ngoài hàng thì không đổi', async ({ page, errors }) => {
+test('CẢM ỨNG (CDP touch): kéo câu 4 lên vị trí câu 2; thả ngoài hàng thì không đổi', async ({ page, errors, browserName }) => {
+  test.skip(browserName !== 'chromium', 'CDP chỉ có trên Chromium; Safari và Firefox phải thử kéo bằng tay')
   await pick5(page)
   const cdp = await page.context().newCDPSession(page)
   const touch = (type, p) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: p ? [{ x: p.x, y: p.y, id: 1 }] : [] })

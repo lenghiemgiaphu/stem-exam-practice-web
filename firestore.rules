@@ -16,6 +16,16 @@ service cloud.firestore {
         && key.matches('^labluyen_(history|game|aiquiz|class|profile|mistakes|marks|cards|custom_exams|tools|plan)_[A-Za-z0-9_-]+$');
     }
 
+    // Chỉ GHI được đúng 11 tài liệu của chính tài khoản. Trước P17 phần đuôi khóa là chuỗi tùy ý, nên một tài khoản
+    // tạo được vô số tài liệu gần 1 MB. Đọc/xóa vẫn theo validKey để dọn được khóa cũ.
+    function ownKey(uid, key) {
+      return key in [
+        'labluyen_history_' + uid, 'labluyen_game_' + uid, 'labluyen_aiquiz_' + uid, 'labluyen_class_' + uid,
+        'labluyen_profile_' + uid, 'labluyen_mistakes_' + uid, 'labluyen_marks_' + uid, 'labluyen_cards_' + uid,
+        'labluyen_custom_exams_' + uid, 'labluyen_tools_' + uid, 'labluyen_plan_' + uid
+      ];
+    }
+
     // Payload lưu dạng chuỗi JSON (không lưu object thô) để tránh lỗi
     // nested-array / undefined / ký tự đặc biệt của Firestore.
     function validPayload(key) {
@@ -38,7 +48,7 @@ service cloud.firestore {
       // request.resource là null khi đọc/xóa => tách riêng để không hỏng hai thao tác này.
       allow list: if signedInAs(uid);
       allow get, delete: if signedInAs(uid) && validKey(key);
-      allow create, update: if signedInAs(uid) && validKey(key) && validPayload(key);
+      allow create, update: if signedInAs(uid) && ownKey(uid, key) && validPayload(key);
     }
 
     // Chặn mọi đường đọc/ghi khác ngoài vùng dữ liệu ở trên.

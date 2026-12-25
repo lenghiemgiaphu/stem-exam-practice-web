@@ -16,12 +16,38 @@ export function json(body: Record<string, unknown>, status = 200, headers: Recor
   return NextResponse.json(body, { status, headers: { ...NO_STORE, ...headers } })
 }
 
+/**
+ * Đọc thân yêu cầu, ngắt ngay khi vượt `maxBytes`. `content-length` do người gửi khai (hoặc bỏ trống khi gửi theo khúc),
+ * nên không thể chỉ dựa vào nó: phải đếm byte thật trong lúc đọc.
+ */
+export async function readBytes(req: Request, maxBytes: number, message = 'Dữ liệu gửi lên quá lớn.'): Promise<Uint8Array<ArrayBuffer>> {
+  if (Number(req.headers.get('content-length') ?? 0) > maxBytes) throw new HttpError(413, message)
+  if (!req.body) return new Uint8Array()
+  const reader = req.body.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > maxBytes) {
+      reader.cancel().catch(() => {})
+      throw new HttpError(413, message)
+    }
+    chunks.push(value)
+  }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const c of chunks) {
+    out.set(c, at)
+    at += c.byteLength
+  }
+  return out
+}
+
 /** Đọc JSON an toàn: hỗ trợ cả `navigator.sendBeacon` (Content-Type có thể là text/plain). */
 export async function readJson(req: Request, maxBytes = 64 * 1024): Promise<unknown> {
-  const declared = Number(req.headers.get('content-length') ?? 0)
-  if (declared > maxBytes) throw new HttpError(413, 'Dữ liệu gửi lên quá lớn.')
-  const raw = await req.text()
-  if (raw.length > maxBytes) throw new HttpError(413, 'Dữ liệu gửi lên quá lớn.')
+  const raw = new TextDecoder().decode(await readBytes(req, maxBytes))
   try {
     return JSON.parse(raw)
   } catch {

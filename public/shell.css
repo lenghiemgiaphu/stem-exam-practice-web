@@ -201,6 +201,7 @@ html.dark .cmdk-backdrop { background: rgba(0,0,0,.65); }
 .cmdk-head { display: flex; align-items: center; gap: .75rem; padding: 0 1rem; border-bottom: 1px solid var(--line); }
 .cmdk-head i { color: var(--muted); }
 .cmdk-input { flex: 1; min-width: 0; height: 3.6rem; border: 0; background: transparent !important; color: var(--ink) !important; font-size: var(--fs-5); font-weight: 500; outline: none; box-shadow: none !important; }
+.cmdk-input:focus { outline: none; } /* Firefox: thắng :-moz-focusring trong tw.css */
 .cmdk-input::placeholder { color: var(--muted); }
 .cmdk-esc { border: 1px solid var(--line); border-radius: var(--r-sm); padding: .1rem .4rem; font-family: var(--font-num); font-size: var(--fs-1); color: var(--muted); }
 .cmdk-list { max-height: min(60vh, 26rem); overflow-y: auto; padding: .4rem; margin: 0; list-style: none; overscroll-behavior: contain; }

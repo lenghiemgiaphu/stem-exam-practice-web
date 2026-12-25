@@ -584,8 +584,10 @@
     const payload = { kind: "labluyen-results", version: 1, exportedAt: Date.now(), student: { id: user?.uid || "guest", name: user?.name || "Học sinh ẩn danh" }, attempts, questions };
     const url = URL.createObjectURL(new Blob([JSON.stringify(payload)], { type: "application/json" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: `ket-qua-${(payload.student.name || "hoc-sinh").replace(/\s+/g, "-")}.json` });
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000); // thu hồi ngay thì Safari không kịp tải
   }
 
   async function importFiles(files) {
@@ -610,7 +612,7 @@
     renderStats();
   }
 
-  const topicHref = (r) => (r.aiQuiz ? `#/ai-quiz/${r.aiQuiz}?topic=${encodeURIComponent(r.topic)}` : r.grade ? `#/practice/${r.subject}/${r.grade}/${encodeURIComponent(r.topic)}` : `#/bank/${r.subject}`);
+  const topicHref = (r) => (r.aiQuiz ? `#/ai-quiz/${r.aiQuiz}?topic=${encodeURIComponent(r.topic)}` : r.grade ? App.practiceHref(r.subject, r.grade, r.topic, { n: App.SHORT_SET }) : `#/bank/${r.subject}`);
   const SUBJECT_KEYS = Object.keys(SUBJECTS);
   const DAY = 86_400_000;
 
@@ -718,8 +720,8 @@
           <p class="mx-auto mt-1.5 max-w-lg text-slate-600">Yêu cầu học sinh bấm “Xuất kết quả” ở trang Thống kê của các em, rồi nhập các tệp .json vào đây. Hoặc xem thử với dữ liệu mẫu.</p>
           ${hasDemo ? "" : `<button type="button" id="stats-demo-cta" class="btn btn-primary mt-5">Xem với dữ liệu mẫu</button>`}</div>`
       : `<div class="st-empty"><h2 class="mt-4 text-lg font-extrabold text-slate-900">Chưa có dữ liệu làm bài</h2>
-          <p class="mx-auto mt-1.5 max-w-lg text-slate-600">Hãy làm một vài bài luyện tập hoặc đề thi, thống kê chủ đề sẽ xuất hiện ở đây.</p>
-          <a href="#/bank" class="btn btn-primary mt-5">Bắt đầu luyện tập</a></div>`;
+          <p class="mx-auto mt-1.5 max-w-lg text-slate-600">Làm xong một bài, trang này cho biết chuyên đề nào bạn đã chắc và chuyên đề nào nên ôn trước.</p>
+          <a href="#/" class="btn btn-primary mt-5">Làm thử một câu</a></div>`;
 
     const rowHtml = (r) => {
       const t = tone(r, isClass);
@@ -794,7 +796,7 @@
       ${App.pageHead("Thống kê kiến thức", isClass ? "Lớp đang vướng chuyên đề nào, và em nào cần giúp trước." : STATS_LEAD)}
       <div class="st-noprint flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">${seg("mine", "Của tôi", "fa-user")}${seg("class", "Cả lớp (giáo viên)", "fa-users")}</div>
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2"${!isClass && !stats.responses && statsState.subject === "all" ? " hidden" : ""}>
           <label for="stats-subject" class="sr-only">Lọc theo môn</label>
           <select id="stats-subject" class="field !w-auto"><option value="all">Tất cả môn</option>${[...present].map((k) => `<option value="${k}" ${statsState.subject === k ? "selected" : ""}>${subjOf(k).label}</option>`).join("")}</select>
           ${

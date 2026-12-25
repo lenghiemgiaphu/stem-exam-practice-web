@@ -37,7 +37,7 @@ test("Sổ tay lỗi sai dựng được và có 4 thẻ câu hỏi", () => {
 test("Sổ tay trống hiện trạng thái trống + CTA", () => {
   const e = env();
   e.ctx.window.LabFeatures.mistakes();
-  assert.ok(e.html.v.includes("Sổ tay của bạn đang trống") && e.html.v.includes("Làm một bài luyện tập"));
+  assert.ok(e.html.v.includes("Sổ tay của bạn đang trống") && e.html.v.includes("Làm thử một câu"));
 });
 test("Thẻ ghi nhớ: trang chủ + nhập từ sổ tay + phiên ôn dựng được", () => {
   const e = env(); seedAttempt(e);

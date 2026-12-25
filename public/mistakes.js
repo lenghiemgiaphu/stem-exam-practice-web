@@ -104,8 +104,8 @@
   function emptyHtml(hasAny) {
     return `<div class="p7-empty"><svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="118" rx="70" ry="10" fill="currentColor" opacity=".08"/><rect x="58" y="22" width="84" height="96" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><path d="M74 50h52M74 68h52M74 86h30" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M96 98l8 8 18-20" stroke="var(--ok)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
       <h2>${hasAny ? "Không có câu nào khớp bộ lọc" : "Sổ tay của bạn đang trống"}</h2>
-      <p class="p7-muted">${hasAny ? "Hãy thử đổi hoặc xóa bộ lọc." : "Những câu bạn làm sai sẽ tự động xuất hiện ở đây để ôn lại. Làm một bài luyện tập để bắt đầu."}</p>
-      ${hasAny ? "" : '<a class="btn btn-primary" href="#/bank">Làm một bài luyện tập</a>'}</div>`;
+      <p class="p7-muted">${hasAny ? "Hãy thử đổi hoặc xóa bộ lọc." : "Câu nào làm sai sẽ tự nằm vào đây, kèm lời giải, để bạn làm lại cho tới khi chắc."}</p>
+      ${hasAny ? "" : (App.Store.list().length ? '<a class="btn btn-primary" href="#/bank">Luyện thêm một chuyên đề</a>' : '<a class="btn btn-primary" href="#/">Làm thử một câu</a>')}</div>`;
   }
 
   const groupKey = (e) => `${e.q.subject}|${e.q.grade}|${e.q.topic}`;
@@ -137,7 +137,7 @@
     const top = document.getElementById("p7m-bar");
     const practicable = list.filter((e) => App.bankById.has(e.id));
     if (top) {
-      top.innerHTML = `<p class="p7-sr" role="status">${list.length} câu</p>
+      top.innerHTML = !real ? "" : `<p class="p7-sr" role="status">${list.length} câu</p>
         <button type="button" class="btn btn-primary" data-p7m="practice-filtered" ${practicable.length ? "" : "disabled"}>${ICON.play}${practicable.length > 40 ? "Luyện lại 40 câu đầu" : `Luyện lại cả ${practicable.length} câu`}</button>`;
     }
     if (!list.length) {

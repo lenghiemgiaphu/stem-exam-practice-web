@@ -170,7 +170,7 @@ for (const theme of ['light', 'dark']) {
       const host = document.querySelector('.dx-stage')
       const bad = []
       const seenTypes = new Set()
-      for (const err of Object.keys(ERRORS)) for (let round = 0; round < 6; round++) {
+      for (const err of Object.keys(ERRORS)) for (let round = 0; round < 16; round++) { // 6 vòng thì 1,9% số lần chạy không bốc trúng hình "wave"
         const { scene, options } = probeOf(err, window.LabDxCore.picker())
         if (!scene) continue
         seenTypes.add(scene.type)

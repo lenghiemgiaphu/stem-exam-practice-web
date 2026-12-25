@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { assertSameOrigin, failure, NO_STORE, readJson } from '@/lib/analytics/http'
-import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { enforceDailyQuota, enforceRateLimit } from '@/lib/analytics/rate-limit'
 import { HttpError } from '@/lib/quiz/errors'
 import { askGeminiJson, GeminiError, hasGeminiKey } from '@/lib/ai/gemini'
 import { buildPlanPrompt, extractJson, sanitizePlanOutput } from '@/lib/ai/plan-core'
@@ -26,6 +26,7 @@ export async function POST(req: Request) {
 
     if (!hasGeminiKey()) return NextResponse.json({ source: 'rules', reason: 'missing-key' }, { headers: NO_STORE })
     await enforceRateLimit(req, 'ai-plan', undefined, { ip: 30 })
+    await enforceDailyQuota(req, 'ai-plan', undefined, { ip: 500 })
 
     const allowed: Record<string, string[]> = {}
     for (const s of input.subjects) allowed[s.key] = TOPICS_BY_SUBJECT[s.key]

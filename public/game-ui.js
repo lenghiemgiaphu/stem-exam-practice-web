@@ -26,7 +26,7 @@
         return `<li class="py-3">
           <div class="flex items-center justify-between gap-3">
             <p class="min-w-0 text-sm font-semibold ${q.claimed ? "text-slate-400" : "text-slate-800"}" ${q.claimed ? 'style="text-decoration:line-through"' : ""}>${esc(q.title)}</p>
-            ${q.claimed ? `<span class="flex-none text-xs font-bold text-emerald-600"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Đã nhận +${q.xp} XP</span>`
+            ${q.claimed ? `<span class="flex-none text-xs font-bold text-emerald-700"><i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Đã nhận +${q.xp} XP</span>`
               : ready ? `<button type="button" class="btn btn-primary btn-sm flex-none" data-quest-claim="${esc(q.id)}" aria-label="Nhận ${q.xp} XP cho nhiệm vụ: ${esc(q.title)}">Nhận +${q.xp} XP</button>`
               : `<span class="flex-none text-xs font-semibold text-slate-500">+${q.xp} XP</span>`}
           </div>
@@ -48,7 +48,7 @@
       if (b == null || a == null) return `<span class="text-slate-400">—</span>`;
       const d = a - b;
       if (!d) return `<span class="text-slate-500">Bằng tuần trước</span>`;
-      return `<span class="${d > 0 ? "text-emerald-600" : "text-rose-600"}">${d > 0 ? "▲ +" : "▼ "}${d.toLocaleString("vi-VN")}${unit}</span><span class="sr-only"> so với tuần trước</span>`;
+      return `<span class="${d > 0 ? "text-emerald-700" : "text-rose-600"}">${d > 0 ? "▲ +" : "▼ "}${d.toLocaleString("vi-VN")}${unit}</span><span class="sr-only"> so với tuần trước</span>`;
     };
     const row = (label, a, b, fmt, unit) => `<tr><th scope="row" class="py-2 pr-3 text-left font-semibold text-slate-600">${label}</th><td class="py-2 pr-3 font-extrabold text-slate-900">${a == null ? "—" : fmt(a)}</td><td class="py-2 pr-3 text-slate-600">${b == null ? "—" : fmt(b)}</td><td class="py-2 text-xs font-bold">${delta(a, b, unit)}</td></tr>`;
     const n = (v) => v.toLocaleString("vi-VN");
@@ -113,7 +113,7 @@
         <div class="min-w-0">
           <p class="font-bold ${got ? "text-slate-900" : "text-slate-500"}">${esc(b.name)}</p>
           <p class="mt-0.5 text-sm leading-snug text-slate-500">${esc(b.desc)}</p>
-          ${got ? `<p class="mt-1.5 text-xs font-semibold text-emerald-600">Đã đạt ${new Date(got).toLocaleDateString("vi-VN")}</p>` : ""}
+          ${got ? `<p class="mt-1.5 text-xs font-semibold text-emerald-700">Đã đạt ${new Date(got).toLocaleDateString("vi-VN")}</p>` : ""}
           ${prog ? `<div class="mt-2 flex items-center gap-2"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-indigo-500" style="width:${Math.min(100, Math.round((prog[0] / prog[1]) * 100))}%"></div></div><span class="text-xs font-semibold text-slate-500">${Math.min(prog[0], prog[1])}/${prog[1]}</span></div>` : ""}
         </div>
       </li>`;
@@ -168,7 +168,7 @@
             ${week.map((d) => `<li class="flex flex-col items-center gap-1.5"><span class="text-xs font-semibold ${d.today ? "text-indigo-600" : "text-slate-500"}">${d.label}</span><span class="flex h-9 w-9 items-center justify-center rounded-full text-sm ${d.active ? "bg-orange-500 text-white" : d.today ? "border-2 border-dashed border-indigo-300 text-indigo-300" : "bg-slate-100 text-slate-300"}"><i class="fa-solid ${d.active ? "fa-check" : "fa-fire"}" aria-hidden="true"></i><span class="sr-only">${d.active ? "Đã học" : "Chưa học"}</span></span></li>`).join("")}
           </ol>
           ${freezeHtml(state)}
-          <p class="mt-4 text-sm ${doneToday ? "text-emerald-600" : "text-slate-600"}">${doneToday ? "Hôm nay bạn đã giữ chuỗi. Hẹn gặp lại ngày mai." : streak ? "Hoàn thành một bài hôm nay để giữ chuỗi." : "Bắt đầu một bài luyện tập để khởi động chuỗi mới."}</p>
+          <p class="mt-4 text-sm ${doneToday ? "text-emerald-700" : "text-slate-600"}">${doneToday ? "Hôm nay bạn đã giữ chuỗi. Hẹn gặp lại ngày mai." : streak ? "Hoàn thành một bài hôm nay để giữ chuỗi." : "Bắt đầu một bài luyện tập để khởi động chuỗi mới."}</p>
           ${doneToday ? "" : `<a href="#/bank" class="btn btn-primary btn-sm mt-3"><i class="fa-solid fa-play" aria-hidden="true"></i>Luyện tập ngay</a>`}
         </div>
       </div>

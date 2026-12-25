@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import { z } from 'zod'
 import { getSupabaseAdmin } from '@/lib/supabase/server'
 import { assertSameOrigin, failure, NO_STORE, readJson } from '@/lib/analytics/http'
-import { enforceRateLimit } from '@/lib/analytics/rate-limit'
+import { enforceDailyQuota, enforceRateLimit } from '@/lib/analytics/rate-limit'
 import { checkIdentity, firebaseProjectId } from '@/lib/analytics/identity'
 import { REQUERY_WINDOW_MINUTES } from '@/lib/analytics/constants'
 import { idText, optionalText, sessionIdSchema, userIdSchema } from '@/lib/analytics/schemas'
@@ -101,6 +101,8 @@ export async function POST(req: Request) {
     if (!history.length || history[history.length - 1].role !== 'user') {
       return NextResponse.json({ error: 'Dữ liệu gửi lên không hợp lệ.', code: 'ai/bad-request' }, { status: 400, headers: NO_STORE })
     }
+
+    await enforceDailyQuota(req, 'ai-explain', body.userId, { ip: 3000, user: 200 })
 
     const supabase = keepStats ? getSupabaseAdmin() : null
     const questionId = body.questionId ?? null

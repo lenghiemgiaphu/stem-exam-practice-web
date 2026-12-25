@@ -45,8 +45,8 @@ const IPV4_BLOCKED: Array<[string, number]> = [
 ]
 
 const IPV6_BLOCKED: Array<[string, number]> = [
-  ['::', 128],
-  ['::1', 128],
+  ['::', 96], // chưa xác định, loopback và dạng cũ ::a.b.c.d
+  ['::ffff:0:0:0', 96], // SIIT: ::ffff:0:a.b.c.d
   // KHÔNG thêm ::ffff:0:0/96 (IPv4-mapped) ở đây: net.BlockList tự áp các quy tắc IPv4 ở trên cho địa chỉ dạng
   // mapped (cả ::ffff:7f00:1 lẫn ::ffff:127.0.0.1), còn quy tắc này sẽ chặn nhầm TOÀN BỘ IPv4 vì BlockList coi
   // mọi IPv4 là một địa chỉ mapped.
@@ -55,6 +55,7 @@ const IPV6_BLOCKED: Array<[string, number]> = [
   ['100::', 64],
   ['2001::', 32], // Teredo
   ['2001:db8::', 32],
+  ['3fff::', 20], // dải tài liệu mới
   ['2002::', 16], // 6to4
   ['fc00::', 7], // unique local
   ['fe80::', 10], // link-local

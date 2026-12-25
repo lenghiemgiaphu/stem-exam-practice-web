@@ -16,7 +16,7 @@ const OPTIONS = [
   { k: 'D', t: '(1; 3)' },
 ]
 const ANSWER = 'B'
-const TOPIC = `practice/Math/12/${encodeURIComponent('Ứng dụng đạo hàm khảo sát hàm số')}`
+const TOPIC = `practice/Math/12/${encodeURIComponent('Ứng dụng đạo hàm khảo sát hàm số')}?n=5`
 
 export function GraphPlay() {
   const box = useRef<HTMLDivElement>(null)

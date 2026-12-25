@@ -13,6 +13,11 @@ test("isPrivateIp: chặn loopback, riêng tư, link-local/metadata cloud, CGNAT
   }
 });
 
+test("isPrivateIp (P17): dạng IPv4 nhúng kiểu cũ ::a.b.c.d và SIIT, dải tài liệu mới", () => {
+  for (const ip of ["::7f00:1", "::127.0.0.1", "::a9fe:a9fe", "::ffff:0:7f00:1", "::ffff:0:169.254.169.254", "3fff::1"]) assert.equal(S.isPrivateIp(ip), true, ip);
+  assert.equal(S.isPrivateIp("::ffff:8.8.8.8"), false);
+});
+
 test("isPrivateIp: cho phép địa chỉ công cộng", () => {
   for (const ip of ["8.8.8.8", "1.1.1.1", "93.184.216.34", "172.32.0.1", "172.15.255.255", "2606:4700:4700::1111", "2001:4860:4860::8888"]) assert.equal(S.isPrivateIp(ip), false, ip);
 });

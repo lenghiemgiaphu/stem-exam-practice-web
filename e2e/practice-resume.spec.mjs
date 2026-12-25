@@ -71,7 +71,7 @@ test('luyện từ sổ tay lỗi sai: có URL tiếp tục, tải lại không 
 
 test('không có bài dở: #/practice/resume báo rõ, không lỗi JS', async ({ page, errors }) => {
   await openApp(page, '#/practice/resume')
-  await expect(page.locator('#view')).toContainText('Không còn bài luyện tập nào')
+  await expect(page.locator('#view')).toContainText('Không còn bài làm dở')
   expect(errors).toEqual([])
 })
 

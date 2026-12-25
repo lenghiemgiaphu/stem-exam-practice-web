@@ -22,6 +22,7 @@ Thêm cho cả *Production* và *Preview*, rồi **Redeploy** (biến chỉ có 
 | `AI_GATEWAY_API_KEY` (chạy trên Vercel thì thường không cần) , `QUIZ_MODEL` | Tùy chọn | Quiz AI (`/api/generate-quiz`) | Bật AI Gateway cho dự án; lần đầu dùng model trả phí có thể cần gắn thẻ |
 | `ADMIN_ANALYTICS_SECRET` | Tùy chọn | Trang `/admin/analytics` | Chuỗi ngẫu nhiên ≥ 12 ký tự (ví dụ `openssl rand -hex 32`). Đổi giá trị = đăng xuất mọi phiên quản trị |
 | `FIREBASE_PROJECT_ID` | **Bắt buộc nếu bật đăng nhập** (từ P9) | Thống kê và ôn tập ngắt quãng của người đã đăng nhập | Đúng `projectId` trong `public/config.js`. Thiếu → máy chủ trả 401 cho các yêu cầu đó; khách không bị ảnh hưởng |
+| `AI_DAILY_LIMIT` | Tùy chọn (từ P17) | Trần tổng số lượt gọi AI mỗi ngày cho cả trang | Số nguyên dương, ví dụ `2000`. Cần Redis để đếm chung giữa các instance |
 | `ANALYTICS_PSEUDONYM_SECRET` | Tùy chọn | Mã người học ổn định khi xuất dữ liệu quản trị | Đặt một lần rồi giữ nguyên |
 | `NEXT_PUBLIC_SITE_URL` | Khuyến nghị | Địa chỉ gốc cho sitemap, robots, metadata | Ví dụ `https://labluyen.example.vn` (không có dấu `/` cuối) |
 | `CSP_ENFORCE` | Tùy chọn, **mặc định tắt** | Chuyển CSP sang chế độ chặn | Chỉ bật sau khi đọc `docs/CSP.md` |
