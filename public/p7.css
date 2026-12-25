@@ -110,13 +110,16 @@
 .p7-filters label { display: grid; gap: .2rem; font-size: var(--fs-1); font-weight: 700; color: var(--muted); }
 .p7-filters select { min-height: 44px; text-transform: none; letter-spacing: 0; font-weight: 500; }
 .p7-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .8rem; }
-.p7-qlist { list-style: none; margin: 0; padding: 0; display: grid; gap: .6rem; }
-.p7-qcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
-.p7-qcard.is-done { opacity: .85; }
+.mk-filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .25rem 1.25rem; margin-bottom: .8rem; } .mk-filters label { display: grid; gap: .2rem; font-size: var(--fs-2); font-weight: 700; color: var(--muted); } .mk-filters select { min-height: 44px; font-weight: 500; } .mk-filters details[open] { flex-basis: 100%; }
+.mk-group { margin-top: 1.5rem; } .mk-group:first-child { margin-top: 0; }
+.mk-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .6rem; }
+.mk-head h2 { font-size: var(--fs-6); font-weight: 700; color: var(--ink); } .mk-head p { font-size: var(--fs-2); color: var(--muted); } .mk-head .btn { flex: none; }
+.p7-qlist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.p7-qcard + .p7-qcard { border-top: 1px solid var(--line); }
 .p7-qcard summary { list-style: none; cursor: pointer; padding: .8rem 1rem; display: grid; gap: .4rem; min-height: 44px; }
 .p7-qcard summary::-webkit-details-marker { display: none; }
 .p7-qcard summary:focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: var(--r-md); }
-.p7-qmeta { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
+.p7-qmeta { display: flex; flex-wrap: wrap; gap: .3rem .5rem; align-items: center; font-size: var(--fs-2); color: var(--muted); }
 .p7-qtext { color: var(--ink); line-height: 1.5; }
 .p7-qbody { padding: 0 1rem 1rem; border-top: 1px dashed var(--line); }
 .p7-ans { display: grid; gap: .6rem; margin: .8rem 0; }

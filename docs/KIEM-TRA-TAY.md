@@ -98,3 +98,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. **Tiến bộ → Thống kê**: kéo ngang không được, chuyên đề mới làm 1–2 câu ghi "Chưa đủ dữ liệu".
 3. **Thống kê → Cả lớp → Xem với dữ liệu mẫu → Xuất báo cáo in**: xem bản in có đủ thanh và bảng.
 4. **Luyện tập → Bắt lỗi AI**: làm hết một lượt 6 câu, đọc xem lời giải thích có đúng và dễ hiểu không.
+
+## P15 — Chuyên đề, đề thi, sổ tay, thẻ ghi nhớ
+1. Điện thoại: **Luyện tập → Chuyên đề** → chạm vào tên một chuyên đề (không chạm nút) → hộp chọn bài mở ra. Làm vài câu rồi quay lại → các ô vuông đổi màu.
+2. Chạm biểu tượng xuất đề trên cùng dòng → mở hộp xuất đề, không vào bài.
+3. **Thi thử**: nộp một đề → quay lại → đề đó có điểm và ô màu, nút đổi thành "Làm lại".
+4. **Sổ tay lỗi sai**: bấm "Luyện lại" ở một chuyên đề → chỉ có câu của chuyên đề ấy.

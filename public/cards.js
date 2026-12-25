@@ -98,7 +98,12 @@
     speechSynthesis.speak(u);
   };
 
+  // Thẻ mẫu để thử lật, không lưu lại
+  const DEMO = ["<b>Đạo hàm của sin x là gì?</b><small>Bấm để lật thẻ</small>", "<b>cos x</b><small>Bấm để lật lại</small>"];
+  let demoSide = 0;
+
   function home(msg = "") {
+    demoSide = 0;
     const st = store();
     const total = Object.keys(st.cards).length;
     const lim = limits();
@@ -107,23 +112,27 @@
     const quizzes = aiQuizzes();
     const openM = P.Mistakes.unmastered().length;
     App.view.innerHTML = `<section class="page p7-cards-page" data-p7-cards>
-      ${App.pageHead("Thẻ ghi nhớ", "Ôn đúng lúc sắp quên (SM-2). Thẻ lưu trên thiết bị này; tự đồng bộ khi đăng nhập.")}
+      ${App.pageHead("Thẻ ghi nhớ", "Ôn đúng lúc sắp quên. Thẻ lưu trên thiết bị này, đồng bộ khi bạn đăng nhập.")}
       <p class="p7-note-info" role="status" aria-live="polite" ${msg ? "" : "hidden"}>${esc(msg)}</p>
-      <div class="p7-stats" role="list"><div class="p7-stat" role="listitem"><b>${total}</b><span>Tổng số thẻ</span></div><div class="p7-stat" role="listitem"><b>${q.dueTotal}</b><span>Đến hạn hôm nay</span></div><div class="p7-stat" role="listitem"><b>${q.freshTotal}</b><span>Thẻ mới</span></div></div>
-      ${sessionN ? `<button type="button" class="btn btn-primary btn-lg" data-c="start">${ICON.play}Bắt đầu ôn ${sessionN} thẻ</button>` : `<div class="p7-empty p7-empty-sm"><h2>${total ? "Hôm nay bạn đã ôn xong!" : "Chưa có thẻ nào"}</h2><p class="p7-muted">${total ? "Quay lại vào ngày mai, hoặc thêm thẻ mới bên dưới." : "Thêm thẻ từ sổ tay lỗi sai, ý chính Quiz AI hoặc tự tạo."}</p></div>`}
+      ${total
+        ? `<ul class="st-facts"><li><b>${q.dueTotal}</b><span>thẻ đến hạn hôm nay</span></li><li><b>${q.freshTotal}</b><span>thẻ mới</span></li><li><b>${total}</b><span>thẻ tất cả</span></li></ul>
+      <div class="p7-gap-top">${sessionN ? `<button type="button" class="btn btn-primary btn-lg" data-c="start">${ICON.play}Bắt đầu ôn ${sessionN} thẻ</button>` : `<h2 class="p7-h3">Hôm nay bạn đã ôn xong</h2><p class="p7-muted">Quay lại vào ngày mai, hoặc thêm thẻ mới bên dưới.</p>`}</div>`
+        : `<div class="fl-intro"><button type="button" class="fl-demo" data-c="demo" aria-live="polite">${DEMO[0]}</button>
+        <div><h2>Nhớ trước, lật sau</h2><p>Tự trả lời trong đầu rồi mới lật thẻ. Thẻ nào nhớ rõ thì lâu sau mới gặp lại, thẻ nào quên thì gặp lại sớm.</p>
+        ${openM ? `<button type="button" class="btn btn-primary" data-c="imp-mistakes">Tạo thẻ từ ${openM} câu chưa thuộc</button>` : `<a class="btn btn-primary" href="#/bank">Làm bài để có câu đưa vào thẻ</a>`}</div></div>`}
       <div class="p7-grid p7-grid-2 p7-gap-top">
-        <section class="p7-card" aria-labelledby="p7c-add"><h2 class="p7-h3" id="p7c-add">Thêm thẻ</h2>
-          <div class="p7-addrow"><button type="button" class="btn btn-secondary" data-c="imp-mistakes" ${openM ? "" : "disabled"}>${ICON.book}Từ sổ tay lỗi sai (${openM} câu chưa thuộc)</button></div>
-          <div class="p7-addrow"><label class="p7-sr" for="p7c-quiz">Chọn bài Quiz AI</label><select id="p7c-quiz" class="field" ${quizzes.length ? "" : "disabled"}>${quizzes.length ? quizzes.map((z) => `<option value="${esc(z.id)}">${esc(z.title || "Quiz AI")} (${z.keyPoints.length} ý)</option>`).join("") : "<option>Chưa có Quiz AI nào có ý chính</option>"}</select>
-            <button type="button" class="btn btn-secondary" data-c="imp-keypoints" ${quizzes.length ? "" : "disabled"}>Thêm ý chính</button></div>
-          <form class="p7-ownform" data-c="own" novalidate><h3 class="p7-label">Tự tạo thẻ <small>(hỗ trợ công thức $x^2$)</small></h3>
+        <section class="p7-card" aria-labelledby="p7c-add"><h2 class="p7-h3" id="p7c-add">${total ? "Thêm thẻ" : "Hoặc tự viết thẻ đầu tiên"}</h2>
+          ${total ? `<div class="p7-addrow"><button type="button" class="btn btn-secondary" data-c="imp-mistakes" ${openM ? "" : "disabled"}>${ICON.book}Từ sổ tay lỗi sai (${openM} câu chưa thuộc)</button></div>` : ""}
+          ${quizzes.length ? `<div class="p7-addrow"><label class="p7-sr" for="p7c-quiz">Chọn bài Quiz AI</label><select id="p7c-quiz" class="field">${quizzes.map((z) => `<option value="${esc(z.id)}">${esc(z.title || "Quiz AI")} (${z.keyPoints.length} ý)</option>`).join("")}</select>
+            <button type="button" class="btn btn-secondary" data-c="imp-keypoints">Thêm ý chính</button></div>` : ""}
+          <form class="p7-ownform" data-c="own" novalidate>${total ? '<h3 class="p7-label">Tự viết thẻ</h3>' : ""}<p class="p7-muted">Có thể viết công thức LaTeX giữa hai dấu đô la.</p>
             <label class="p7-sr" for="p7c-front">Mặt trước</label><textarea id="p7c-front" class="field p7-textarea" rows="2" maxlength="600" placeholder="Mặt trước (câu hỏi / thuật ngữ)"></textarea>
             <label class="p7-sr" for="p7c-back">Mặt sau</label><textarea id="p7c-back" class="field p7-textarea" rows="2" maxlength="1200" placeholder="Mặt sau (đáp án / giải thích)"></textarea>
             <button type="submit" class="btn btn-primary">${ICON.plus}Thêm thẻ</button></form></section>
-        <section class="p7-card" aria-labelledby="p7c-set"><h2 class="p7-h3" id="p7c-set">Giới hạn mỗi ngày</h2>
+        <details class="p7-card fl-set"><summary>Giới hạn mỗi ngày và phím tắt</summary>
           <label class="p7-label" for="p7c-lnew">Thẻ mới tối đa</label><select id="p7c-lnew" class="field p7-input" data-c="limit" data-k="new">${[5, 10, 15, 20, 30].map((n) => `<option ${n === lim.new ? "selected" : ""}>${n}</option>`).join("")}</select>
           <label class="p7-label" for="p7c-lrev">Thẻ ôn lại tối đa</label><select id="p7c-lrev" class="field p7-input" data-c="limit" data-k="review">${[20, 50, 100, 200].map((n) => `<option ${n === lim.review ? "selected" : ""}>${n}</option>`).join("")}</select>
-          <p class="p7-muted">Phím tắt khi ôn: Space = lật thẻ; 1–4 = Lại / Khó / Được / Dễ.</p></section></div>
+          <p class="p7-muted">Phím tắt khi ôn: phím cách để lật thẻ; 1, 2, 3, 4 để chọn Lại, Khó, Được, Dễ.</p></details></div>
       ${total ? `<details class="p7-card p7-gap-top"><summary>Danh sách thẻ (${total})</summary><ul class="p7-cardlist">${Object.keys(st.cards).slice(0, 200).map((id) => { const c = st.cards[id]; return `<li><div><span class="p7-tag">${esc(SRC[c.src] || SRC.own)}</span> <span class="p7-tag">${isNew(c) ? "Mới" : `Ôn ${c.due}`}</span><p>${rich(c.front.length > 160 ? `${c.front.slice(0, 160)}…` : c.front)}</p></div><button type="button" class="btn btn-ghost btn-sm" data-c="del" data-id="${esc(id)}" aria-label="Xóa thẻ">${ICON.trash}Xóa</button></li>`; }).join("")}</ul></details>` : ""}</section>`;
   }
 
@@ -204,7 +213,8 @@
     const b = e.target.closest("[data-c]");
     if (!b || !document.querySelector("[data-p7-cards]")) return;
     const c = b.dataset.c;
-    if (c === "start") startSession();
+    if (c === "demo") { demoSide = 1 - demoSide; b.innerHTML = DEMO[demoSide]; }
+    else if (c === "start") startSession();
     else if (c === "flip") flip();
     else if (c === "rate") rate(Number(b.dataset.q));
     else if (c === "quit") { S = null; if (ttsOK()) speechSynthesis.cancel(); }

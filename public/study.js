@@ -69,17 +69,17 @@
     const anchor = view.querySelector('[role="group"][aria-label="Bộ lọc đề thi"]');
     if (!anchor) return;
     const list = P.CustomExams.list();
+    if (!list.length) return; // chưa có đề riêng: nút "Tạo đề mới" ở đầu trang là đủ
     const sec = document.createElement("section");
     sec.dataset.p7 = "myexams";
     sec.className = "p7-myexams";
     sec.setAttribute("aria-labelledby", "p7-my-t");
-    sec.innerHTML = `<div class="p7-myhead"><h2 id="p7-my-t" class="p7-h2">Đề của tôi</h2><a class="btn btn-secondary btn-sm" href="#/builder">${ICON.plus}Tạo đề mới</a></div>
-      ${list.length ? `<ul class="p7-mylist">${list.map((e) => `<li class="p7-card"><div><b>${esc(e.title)}</b><p class="p7-muted">${e.questions.length} câu · ${e.minutes} phút${e.versions.shuffle ? ` · ${e.versions.count} mã đề` : ""}</p></div>
+    sec.innerHTML = `<div class="p7-myhead"><h2 id="p7-my-t" class="p7-h2">Đề của tôi</h2></div>
+      <ul class="p7-mylist">${list.map((e) => `<li class="p7-card"><div><b>${esc(e.title)}</b><p class="p7-muted">${e.questions.length} câu, ${e.minutes} phút${e.versions.shuffle ? `, ${e.versions.count} mã đề` : ""}</p></div>
         <div class="p7-qactions"><button type="button" class="btn btn-primary btn-sm" data-action="open-exam-settings" data-exam="${esc(e.examId)}">Bắt đầu</button>
         <button type="button" class="btn btn-secondary btn-sm" data-action="export-exam" data-exam="${esc(e.examId)}">Xuất đề</button>
         <a class="btn btn-secondary btn-sm" href="#/builder?edit=${esc(e.examId)}">Sửa</a>
-        <button type="button" class="btn btn-ghost btn-sm" data-p7s="del-exam" data-q="${esc(e.examId)}" aria-label="Xóa đề ${esc(e.title)}">${ICON.trash}Xóa</button></div></li>`).join("")}</ul>`
-        : `<p class="p7-muted">Bạn chưa có đề nào. Tạo đề từ ngân hàng câu hỏi, in nhiều mã đề hoặc chia sẻ bằng liên kết.</p>`}`;
+        <button type="button" class="btn btn-ghost btn-sm" data-p7s="del-exam" data-q="${esc(e.examId)}" aria-label="Xóa đề ${esc(e.title)}">${ICON.trash}Xóa</button></div></li>`).join("")}</ul>`;
     anchor.parentElement.insertBefore(sec, anchor);
   }
 

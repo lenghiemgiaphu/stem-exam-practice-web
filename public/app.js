@@ -1238,11 +1238,27 @@
    * ===================================================================== */
   const bankFilter = { grade: "all", levels: [] };
 
+  /** Lần trả lời gần nhất của từng câu: "ok" | "partial" | "bad". Câu bỏ trống hoặc chưa gặp thì không có trong Map. */
+  function lastStates(attempts = Store.list()) {
+    const seen = new Map();
+    [...attempts].sort((a, b) => b.createdAt - a.createdAt).forEach((a) => a.questionIds.forEach((id) => {
+      const q = !seen.has(id) && bankById.get(id);
+      const g = q && gradeQuestion(q, a.answers[id]);
+      if (g && g.answered) seen.set(id, gradeState(g));
+    }));
+    return seen;
+  }
+  /** Dải ô vuông, mỗi ô là một câu. Chỉ để nhìn nhanh: chữ bên cạnh luôn nói đủ ý cho trình đọc màn hình. */
+  const cells = (qs, state) => `<span class="ls-cells${qs.length > 24 ? " is-dense" : ""}" aria-hidden="true">${qs.map((q) => `<i data-s="${state.get(q.id) || "new"}"></i>`).join("")}</span>`;
+  const cellsKey = `<p class="ls-key" aria-hidden="true">${[["ok", "Đúng"], ["partial", "Đúng một phần"], ["bad", "Sai"], ["new", "Chưa làm"]].map(([k, l]) => `<span class="ls-cells"><i data-s="${k}"></i>${l}</span>`).join("")}</p>`;
+
   function renderBank(subjectKey) {
     const subject = SUBJECTS[subjectKey] ? subjectKey : DEFAULT_SUBJECT;
     const s = SUBJECTS[subject];
     let query = "";
     let shownQuestions = [];
+    const state = lastStates();
+    const started = questionBank.some((x) => x.subject === subject && state.has(x.id));
 
     const subjectChips = Object.entries(SUBJECTS)
       .map(([key, sub]) => {
@@ -1269,24 +1285,26 @@
 
     view.innerHTML = `
     <section id="bank-body" class="page">
-      ${pageHead("Ngân hàng câu hỏi", "Chọn chuyên đề để luyện ngay, hoặc xuất đề ra PDF/Word để in.")}
+      ${pageHead("Ngân hàng câu hỏi", "Mỗi ô vuông là một câu. Luyện tới đâu, ô đổi màu tới đó.")}
       <div class="filters">
         ${row("Môn học", "bank-subjects", subjectChips)}
         ${row("Lớp", "bank-grades", gradeChipsHtml())}
-        ${row("Mức độ", "bank-levels", levelChipsHtml())}
       </div>
 
-      <div class="relative mt-4 w-full sm:max-w-md">
-        <label for="topic-search" class="sr-only">Tìm chuyên đề</label>
-        <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
-        <input id="topic-search" type="search" autocomplete="off" class="field !pl-10" placeholder="Tìm trong ${s.label}: điện li, dao động...">
+      <div class="ls-tools">
+        <div class="relative w-full sm:max-w-sm">
+          <label for="topic-search" class="sr-only">Tìm chuyên đề</label>
+          <i class="fa-solid fa-magnifying-glass pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden="true"></i>
+          <input id="topic-search" type="search" autocomplete="off" class="field !pl-10" placeholder="Tìm chuyên đề ${s.label}">
+        </div>
+        <details class="ls-more"${bankFilter.levels.length ? " open" : ""}><summary>Mức độ và xuất đề</summary>
+          <div class="ls-more-body">${row("Mức độ", "bank-levels", levelChipsHtml())}
+          <button type="button" id="bank-export-all" data-bank-export="all" class="btn btn-secondary btn-sm flex-none"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span id="bank-export-label">Xuất đề</span></button></div>
+        </details>
       </div>
-
-      <div class="mt-3 flex items-center justify-between gap-3">
-        <p id="bank-status" class="text-sm text-slate-500" aria-live="polite"></p>
-        <button type="button" id="bank-export-all" data-bank-export="all" class="btn btn-ghost btn-sm flex-none"><i class="fa-solid fa-file-export" aria-hidden="true"></i><span id="bank-export-label">Xuất đề</span></button>
-      </div>
-      <div id="bank-results" class="mt-4 grid gap-8"></div>
+      <p id="bank-status" class="sr-only" aria-live="polite"></p>
+      ${started ? cellsKey : ""}
+      <div id="bank-results" class="ls"></div>
     </section>`;
 
     const pickLevels = (all) => (bankFilter.levels.length ? all.filter((x) => bankFilter.levels.includes(x.difficulty)) : all);
@@ -1311,39 +1329,28 @@
           const gradeCount = topics.reduce((n, t) => n + t.questions.length, 0);
           topics.forEach((t) => shownQuestions.push(...t.questions));
 
-          const cards = topics.length
-            ? topics
-                .map(({ topic, questions, byContent }) => {
-                  const types = Object.entries(questions.reduce((acc, x) => ((acc[x.type] = (acc[x.type] || 0) + 1), acc), {}))
-                    .map(([t, n]) => `<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">${QUESTION_TYPES[t].label} · ${n}</span>`)
-                    .join("");
-                  const levels = Object.entries(DIFFICULTY)
-                    .sort((a, b) => a[1].order - b[1].order)
-                    .map(([k, d]) => [d, questions.filter((x) => x.difficulty === k).length])
-                    .filter(([, n]) => n)
-                    .map(([d, n]) => `<span class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500"><span class="h-2 w-2 rounded-full ${d.dot}" aria-hidden="true"></span>${d.sub} ${n}</span>`)
-                    .join("");
-                  const attrs = `data-subject="${esc(subject)}" data-grade="${grade}" data-topic="${esc(topic)}"`;
-                  return `<article class="card card-hover flex flex-col p-5">
-                    <h3 class="text-lg font-bold leading-snug text-slate-900">${highlight(topic, query)}</h3>
-                    <p class="mt-1 text-sm text-slate-500">${questions.length} câu hỏi${byContent ? " · khớp trong nội dung câu hỏi" : ""}</p>
-                    <div class="mt-3 flex flex-wrap gap-1.5">${types}</div>
-                    <div class="mt-2.5 flex flex-wrap gap-x-3 gap-y-1">${levels}</div>
-                    <div class="mt-auto grid grid-cols-2 gap-2 pt-5">
-                      <button type="button" data-action="open-practice-setup" ${attrs} class="btn btn-soft btn-sm">Luyện tập</button>
-                      <button type="button" data-bank-export="topic" ${attrs} class="btn btn-ghost btn-sm"><i class="fa-solid fa-file-export text-xs" aria-hidden="true"></i>Xuất đề</button>
-                    </div>
-                  </article>`;
-                })
-                .join("")
-            : `<p class="rounded-xl border border-dashed border-slate-300 p-5 text-center text-sm text-slate-500 sm:col-span-2 lg:col-span-3">Không có chuyên đề phù hợp bộ lọc</p>`;
+          const ok = (qs) => qs.filter((x) => state.get(x.id) === "ok").length;
+          const rows = topics
+            .map(({ topic, questions, byContent }) => {
+              const attrs = `data-subject="${esc(subject)}" data-grade="${grade}" data-topic="${esc(topic)}"`;
+              const done = questions.filter((x) => state.has(x.id)).length;
+              const right = ok(questions);
+              const sorted = [...questions].sort((a, b) => DIFFICULTY[a.difficulty].order - DIFFICULTY[b.difficulty].order);
+              return `<article class="ls-row">
+                <div class="ls-name"><h3>${highlight(topic, query)}</h3>
+                  <p>${done ? `Đúng ${right}/${questions.length} câu` : `${questions.length} câu`}${byContent ? ", khớp trong nội dung câu hỏi" : ""}</p></div>
+                ${cells(sorted, state)}
+                <div class="ls-act">
+                  <button type="button" data-bank-export="topic" ${attrs} class="btn btn-ghost btn-sm ls-icon" aria-label="Xuất đề ${esc(topic)}" title="Xuất đề ra PDF/Word"><i class="fa-solid fa-file-export" aria-hidden="true"></i></button>
+                  <button type="button" data-action="open-practice-setup" ${attrs} class="btn btn-soft btn-sm ls-go" aria-label="Luyện tập ${esc(topic)}">${!done ? "Luyện tập" : right === questions.length ? "Làm lại" : "Luyện tiếp"}</button>
+                </div>
+              </article>`;
+            })
+            .join("");
 
-          return `<section aria-labelledby="grade-${grade}">
-            <div class="mb-3 flex flex-wrap items-center gap-3">
-              <h2 id="grade-${grade}" class="text-lg font-extrabold text-slate-900">Lớp ${grade}</h2>
-              <span class="text-sm font-semibold text-slate-500">${topics.length} chuyên đề · ${gradeCount} câu</span>
-            </div>
-            <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>
+          return `<section class="ls-group" aria-labelledby="grade-${grade}">
+            <div class="ls-head"><h2 id="grade-${grade}">Lớp ${grade}</h2><p>${topics.length} chuyên đề, ${gradeCount} câu</p></div>
+            ${rows ? `<div class="card ls-list">${rows}</div>` : `<p class="ls-none">Không có chuyên đề phù hợp bộ lọc</p>`}
           </section>`;
         })
         .join("");
@@ -1354,7 +1361,8 @@
         ? topicsShown
           ? `Tìm thấy ${topicsShown} chuyên đề phù hợp với “${query.trim()}”.`
           : `Không tìm thấy chuyên đề nào phù hợp với “${query.trim()}”.`
-        : `${topicsShown} chuyên đề · ${shownQuestions.length} câu hỏi trong ${scope}.`;
+        : `${topicsShown} chuyên đề, ${shownQuestions.length} câu hỏi trong ${scope}.`;
+      $("#bank-status").classList.toggle("sr-only", !q);
       $("#bank-export-all").disabled = !shownQuestions.length;
       $("#bank-export-label").textContent = shownQuestions.length ? `Xuất ${shownQuestions.length} câu` : "Xuất đề";
     };
@@ -1897,42 +1905,36 @@
           <div class="flex flex-wrap gap-2">${open.minutes ? "" : '<button type="button" class="btn btn-ghost btn-sm" data-action="exit-exam">Bỏ bài này</button>'}<a href="#/take" class="btn btn-primary btn-sm">${open.minutes ? "Tiếp tục làm bài" : "Nộp phần đã làm"}</a></div></div>`
       : "";
 
-    const cards = exams.length
-      ? exams
-          .map((e) => {
-            const subj = SUBJECTS[e.subject];
-            const qs = e.questions.map((id) => bankById.get(id)).filter(Boolean);
-            const counts = Object.entries(qs.reduce((acc, q) => ((acc[q.type] = (acc[q.type] || 0) + 1), acc), {}))
-              .sort((a, b) => QUESTION_TYPES[a[0]].order - QUESTION_TYPES[b[0]].order)
-              .map(([t, n]) => `<span class="rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">${QUESTION_TYPES[t].label} · ${n}</span>`)
-              .join("");
-            const last = history.find((h) => h.examId === e.examId);
-            return `<article class="card card-hover flex flex-col p-5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 text-xs font-bold ${subj ? subj.badge : "bg-indigo-100 text-indigo-700"}"><i class="fa-solid ${subj ? subj.icon : "fa-shapes"}" aria-hidden="true"></i>${subj ? subj.label : "Tổng hợp"}</span>
-                <span class="text-xs font-bold ${e.kind === "real" ? "text-rose-600" : "text-slate-500"}">${e.kind === "real" ? "Đề mẫu" : "Đề thi thử"}</span>
-              </div>
-              <h2 class="mt-3 text-lg font-bold leading-snug text-slate-900">${esc(e.title)}</h2>
-              <p class="mt-2 flex items-center gap-4 text-sm text-slate-500"><span><i class="fa-regular fa-clipboard mr-1" aria-hidden="true"></i>${qs.length} câu</span><span><i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>${e.defaultTimeMinutes} phút</span></p>
-              <div class="mt-3 flex flex-wrap gap-1.5">${counts}</div>
-              <div class="mt-5 flex items-center justify-between gap-3 pt-1">
-                <span class="text-xs text-slate-500">${last ? `Gần nhất: <strong class="${scoreTone(last.score)}">${fmtScore(last.score)}/10</strong>` : "Chưa làm"}</span>
-                <div class="flex gap-2"><button type="button" class="btn btn-secondary btn-sm" data-action="export-exam" data-exam="${e.examId}"><i class="fa-solid fa-file-export text-xs" aria-hidden="true"></i>Xuất đề</button><button type="button" class="btn btn-primary btn-sm" data-action="open-exam-settings" data-exam="${e.examId}">Bắt đầu<i class="fa-solid fa-arrow-right text-xs" aria-hidden="true"></i></button></div>
-              </div>
-            </article>`;
-          })
-          .join("")
-      : `<p class="col-span-full rounded-2xl border border-dashed border-slate-300 p-10 text-center text-slate-500">Không có đề thi phù hợp bộ lọc.</p>`;
+    const row = (e) => {
+      const qs = e.questions.map((id) => bankById.get(id)).filter(Boolean);
+      const last = history.find((h) => h.examId === e.examId);
+      const state = last ? lastStates([last]) : new Map();
+      const parts = Object.keys(QUESTION_TYPES)
+        .sort((a, b) => QUESTION_TYPES[a].order - QUESTION_TYPES[b].order)
+        .map((t) => [QUESTION_TYPES[t].label, qs.filter((q) => q.type === t)])
+        .filter(([, list]) => list.length);
+      return `<article class="ls-row ex-row">
+        <p class="ex-min"><b>${e.defaultTimeMinutes}</b> phút</p>
+        <div class="ls-name"><h2>${esc(e.title)}</h2>
+          <p>${SUBJECTS[e.subject]?.label || "Tổng hợp"}, ${qs.length} câu${last ? `, lần gần nhất <strong>${fmtScore(last.score)} điểm</strong>` : ""}</p>
+          <ul class="ex-parts">${parts.map(([label, list]) => `<li>${cells(list, state)}<span>${list.length} ${label.toLowerCase()}</span></li>`).join("")}</ul></div>
+        <div class="ls-act">
+          <button type="button" class="btn btn-ghost btn-sm ls-icon" data-action="export-exam" data-exam="${e.examId}" aria-label="Xuất đề ${esc(e.title)}" title="Xuất đề ra PDF/Word"><i class="fa-solid fa-file-export" aria-hidden="true"></i></button>
+          <button type="button" class="btn btn-soft btn-sm ls-go" data-action="open-exam-settings" data-exam="${e.examId}" aria-label="${last ? "Làm lại" : "Bắt đầu"} ${esc(e.title)}">${last ? "Làm lại" : "Bắt đầu"}</button>
+        </div>
+      </article>`;
+    };
+    const cards = exams.length ? `<div class="card ls-list">${exams.map(row).join("")}</div>` : `<p class="ls-none">Không có đề thi phù hợp bộ lọc.</p>`;
 
     view.innerHTML = `
     <section class="page">
-      ${pageHead("Đề thi", "Cuộn dọc như đề giấy, tự đặt thời gian làm bài.")}
+      ${pageHead("Đề thi", "Cuộn dọc như đề giấy, tự đặt thời gian làm bài.", '<a class="btn btn-secondary btn-sm" href="#/builder">Tạo đề mới</a>')}
       ${resume}
       <div class="filters filters-plain" role="group" aria-label="Bộ lọc đề thi">
         <div class="chip-row">${kinds.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="kind" data-value="${k}" aria-pressed="${examFilter.kind === k}" class="chip">${l}</button>`).join("")}</div>
         <div class="chip-row">${subjects.map(([k, l]) => `<button type="button" data-action="filter-exam" data-filter="subject" data-value="${k}" aria-pressed="${examFilter.subject === k}" class="chip">${l}</button>`).join("")}</div>
       </div>
-      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">${cards}</div>
+      <div class="ls">${cards}</div>
     </section>`;
   }
 

@@ -11,7 +11,7 @@
   const PAGE = 20;
   const TRAPS = ["diagnose.css", "diagnose-core.js", "diagnose-errors.js", "diagnose-data.js", "diagnose-map.js"]; // tab "Bẫy hay mắc"
 
-  const state = { tab: "all", subject: "", grade: "", topic: "", level: "", status: "open", shown: PAGE };
+  const state = { tab: "all", subject: "", grade: "", topic: "", level: "", status: "open", more: false, shown: PAGE };
   let entries = [];
 
 
@@ -47,14 +47,7 @@
   function overviewHtml() {
     const real = entries.filter((e) => !e.onlyStar);
     const open = real.filter((e) => !e.mastered);
-    const by = {};
-    open.forEach((e) => (by[e.q.subject] = (by[e.q.subject] || 0) + 1));
-    const chips = Object.keys(by).map((k) => `<span class="p7-chip-subj ${(SUBJ[k] || {}).badge || ""}">${esc((SUBJ[k] || { label: "Tổng hợp" }).label)} · ${by[k]}</span>`).join("");
-    return `<div class="p7-stats" role="list">
-      <div class="p7-stat" role="listitem"><b>${real.length}</b><span>Tổng câu từng sai</span></div>
-      <div class="p7-stat" role="listitem"><b>${open.length}</b><span>Chưa thuộc</span></div>
-      <div class="p7-stat" role="listitem"><b>${real.length - open.length}</b><span>Đã thuộc</span></div>
-      <div class="p7-stat p7-stat-wide" role="listitem"><span>Chưa thuộc theo môn</span><div>${chips || '<em class="p7-muted">Không có</em>'}</div></div></div>`;
+    return `<ul class="st-facts"><li><b>${open.length}</b><span>câu chưa thuộc</span></li><li><b>${real.length - open.length}</b><span>câu đã thuộc</span></li></ul>`;
   }
 
   function filtersHtml() {
@@ -62,27 +55,31 @@
     const subjects = [...new Set(real.map((e) => e.q.subject))];
     const grades = [...new Set(real.map((e) => e.q.grade).filter(Boolean))].sort();
     const topics = [...new Set(real.filter((e) => (!state.subject || e.q.subject === state.subject) && (!state.grade || String(e.q.grade) === state.grade)).map((e) => e.q.topic))].sort((a, b) => a.localeCompare(b, "vi"));
-    return `<form class="p7-filters" id="p7m-filters" aria-label="Bộ lọc sổ tay" onsubmit="return false">
-      <label>Môn<select class="field" name="subject"><option value="">Tất cả</option>${subjects.map((s) => opt(s, (SUBJ[s] || { label: "Tổng hợp" }).label, state.subject)).join("")}</select></label>
-      <label>Lớp<select class="field" name="grade"><option value="">Tất cả</option>${grades.map((g) => opt(g, `Lớp ${g}`, state.grade)).join("")}</select></label>
-      <label>Chuyên đề<select class="field" name="topic"><option value="">Tất cả</option>${topics.map((t) => opt(t, t, state.topic)).join("")}</select></label>
-      <label>Mức độ<select class="field" name="level"><option value="">Tất cả</option>${Object.keys(DIFF).map((k) => opt(k, DIFF[k].label, state.level)).join("")}</select></label>
+    // Bộ lọc chỉ hiện khi có từ hai lựa chọn trở lên (hoặc đang lọc dở), để trang ít ô trống.
+    const pick = (name, label, items, cur) => (items.length > 1 || cur ? `<label>${label}<select class="field" name="${name}"><option value="">Tất cả</option>${items.map(([v, l]) => opt(v, l, cur)).join("")}</select></label>` : "");
+    const levels = Object.keys(DIFF).filter((k) => real.some((e) => e.q.difficulty === k));
+    const extra = [
+      pick("subject", "Môn", subjects.map((k) => [k, (SUBJ[k] || { label: "Tổng hợp" }).label]), state.subject),
+      pick("grade", "Lớp", grades.map((g) => [g, `Lớp ${g}`]), state.grade),
+      pick("topic", "Chuyên đề", topics.map((t) => [t, t]), state.topic),
+      pick("level", "Mức độ", levels.map((k) => [k, DIFF[k].label]), state.level),
+    ].join("");
+    return `<form class="mk-filters" id="p7m-filters" aria-label="Bộ lọc sổ tay" onsubmit="return false">
       <label>Trạng thái<select class="field" name="status">${[["open", "Chưa thuộc"], ["done", "Đã thuộc"], ["note", "Có ghi chú"], ["all", "Tất cả"]].map(([v, l]) => opt(v, l, state.status)).join("")}</select></label>
+      ${extra ? `<details class="ls-more"${state.more ? " open" : ""}><summary>Lọc thêm</summary><div class="p7-filters">${extra}</div></details>` : ""}
     </form>`;
   }
 
   function cardHtml(e) {
     const q = e.q;
     const last = Mistakes.lastAnswer(e.id);
-    const subj = SUBJ[q.subject] || { label: "Tổng hợp", badge: "" };
     const diff = DIFF[q.difficulty];
     const stem = String(App.displayText(q, 0) || "").trim();
     return `<li class="p7-qcard ${e.mastered ? "is-done" : ""}" data-qid="${esc(e.id)}">
       <details>
         <summary>
-          <span class="p7-qmeta"><span class="p7-chip-subj ${subj.badge}">${esc(subj.label)}</span>${q.grade ? `<span class="p7-tag">Lớp ${q.grade}</span>` : ""}<span class="p7-tag">${esc(q.topic || "")}</span>${diff ? `<span class="p7-tag">${esc(diff.label)}</span>` : ""}${QT[q.type] ? `<span class="p7-tag">${esc(QT[q.type].label)}</span>` : ""}
-            ${e.wrongCount ? `<span class="p7-tag p7-tag-bad">Sai ${e.wrongCount} lần</span>` : ""}${e.mastered ? '<span class="p7-tag p7-tag-ok">Đã thuộc</span>' : ""}${e.mark.star ? `<span class="p7-tag p7-tag-star">${ICON.starFill}<span class="p7-sr">Đã đánh dấu</span></span>` : ""}${e.mark.note ? `<span class="p7-tag">${ICON.note}Có ghi chú</span>` : ""}</span>
           <span class="p7-qtext">${App.rich(stem.length > 220 ? `${stem.slice(0, 220)}…` : stem)}</span>
+          <span class="p7-qmeta">${[QT[q.type]?.label, diff?.label.toLowerCase(), e.wrongCount ? `sai ${e.wrongCount} lần` : ""].filter(Boolean).map(esc).join(", ")}${e.mastered ? '<span class="p7-tag p7-tag-ok">Đã thuộc</span>' : ""}${e.mark.star ? `<span class="p7-tag p7-tag-star">${ICON.starFill}<span class="p7-sr">Đã đánh dấu</span></span>` : ""}${e.mark.note ? `<span class="p7-tag">${ICON.note}Có ghi chú</span>` : ""}</span>
         </summary>
         <div class="p7-qbody">
           ${App.passageOf(q) ? '<p class="p7-muted">Câu này thuộc một đoạn văn dùng chung; hãy luyện lại để xem đầy đủ đoạn văn.</p>' : ""}
@@ -111,23 +108,43 @@
       ${hasAny ? "" : '<a class="btn btn-primary" href="#/bank">Làm một bài luyện tập</a>'}</div>`;
   }
 
+  const groupKey = (e) => `${e.q.subject}|${e.q.grade}|${e.q.topic}`;
+  /** Gom theo chuyên đề: nhóm có lỗi mới nhất lên đầu, trong nhóm giữ thứ tự mới nhất trước. */
+  function grouped() {
+    const by = new Map();
+    filtered().forEach((e) => { const k = groupKey(e); by.set(k, [...(by.get(k) || []), e]); });
+    return by;
+  }
+  function groupsHtml(by, limit) {
+    let left = limit;
+    return [...by].map(([key, items]) => {
+      if (left <= 0) return "";
+      const shown = items.slice(0, left);
+      left -= shown.length;
+      const q = items[0].q;
+      return `<section class="mk-group"><div class="mk-head"><div><h2>${esc(q.topic || "Khác")}</h2><p>${esc((SUBJ[q.subject] || { label: "Tổng hợp" }).label)}${q.grade ? ` ${q.grade}` : ""}, ${items.length} câu</p></div>
+        <button type="button" class="btn btn-soft btn-sm" data-p7m="practice-topic" data-k="${esc(key)}" aria-label="Luyện lại ${items.length} câu ${esc(q.topic || "")}">Luyện lại</button></div>
+        <ul class="p7-qlist">${shown.map(cardHtml).join("")}</ul></section>`;
+    }).join("");
+  }
+
   function paintList() {
-    const list = filtered();
+    const by = grouped();
+    const list = [...by.values()].flat();
     const host = document.getElementById("p7m-list");
     if (!host) return;
     const real = entries.length;
     const top = document.getElementById("p7m-bar");
     const practicable = list.filter((e) => App.bankById.has(e.id));
     if (top) {
-      top.innerHTML = `<p class="p7-muted" role="status">${list.length} câu</p>
-        <button type="button" class="btn btn-primary" data-p7m="practice-filtered" ${practicable.length ? "" : "disabled"}>${ICON.play}Luyện lại ${practicable.length} câu đang lọc</button>`;
+      top.innerHTML = `<p class="p7-sr" role="status">${list.length} câu</p>
+        <button type="button" class="btn btn-primary" data-p7m="practice-filtered" ${practicable.length ? "" : "disabled"}>${ICON.play}${practicable.length > 40 ? "Luyện lại 40 câu đầu" : `Luyện lại cả ${practicable.length} câu`}</button>`;
     }
     if (!list.length) {
       host.innerHTML = emptyHtml(real > 0);
       return;
     }
-    const shown = list.slice(0, state.shown);
-    host.innerHTML = `<ul class="p7-qlist">${shown.map(cardHtml).join("")}</ul>${list.length > shown.length ? `<div class="p7-center"><button type="button" class="btn btn-secondary" data-p7m="more">Hiện thêm (${list.length - shown.length})</button></div>` : ""}`;
+    host.innerHTML = `${groupsHtml(by, state.shown)}${list.length > state.shown ? `<div class="p7-center"><button type="button" class="btn btn-secondary" data-p7m="more">Hiện thêm (${list.length - state.shown})</button></div>` : ""}`;
   }
 
   function render() {
@@ -137,14 +154,14 @@
     App.view.innerHTML = `<section class="page">
       ${App.pageHead("Sổ tay lỗi sai", "Tự gom câu bạn làm sai. Làm đúng 2 lần liên tiếp thì câu chuyển sang “đã thuộc”.")}
       ${full ? '<p class="p7-note-info">Sổ tay dựa trên 200 lần làm gần nhất.</p>' : ""}
-      ${overviewHtml()}
+      ${real.length ? overviewHtml() : ""}
       <div class="p7-tabs" role="tablist" aria-label="Loại sổ tay">
         <button type="button" role="tab" id="p7m-tab-all" aria-selected="${state.tab === "all"}" data-p7m="tab" data-tab="all">Câu từng sai (${real.length})</button>
         <button type="button" role="tab" id="p7m-tab-traps" aria-selected="${state.tab === "traps"}" data-p7m="tab" data-tab="traps">Bẫy hay mắc</button>
         <button type="button" role="tab" id="p7m-tab-star" aria-selected="${state.tab === "star"}" data-p7m="tab" data-tab="star">Đã đánh dấu ⭐ (${entries.filter((e) => e.mark.star).length})</button>
       </div>
       <div id="p7m-panel" role="tabpanel">
-        ${state.tab === "all" ? filtersHtml() : ""}
+        ${state.tab === "all" && real.length ? filtersHtml() : ""}
         ${state.tab === "traps" ? '<div id="p7m-traps" aria-busy="true"><p class="p7-muted" role="status">Đang tải…</p></div>' : '<div id="p7m-bar" class="p7-bar"></div><div id="p7m-list"></div>'}
       </div></section>`;
     if (state.tab === "traps") {
@@ -170,7 +187,8 @@
     const qid = b.dataset.q;
     if (act === "tab") { state.tab = b.dataset.tab; state.shown = PAGE; render(); document.getElementById(`p7m-tab-${state.tab}`)?.focus(); }
     else if (act === "more") { state.shown += PAGE; paintList(); }
-    else if (act === "practice-filtered") startPractice(filtered().map((x) => x.id).slice(0, 40));
+    else if (act === "practice-filtered") startPractice([...grouped().values()].flat().map((x) => x.id).slice(0, 40));
+    else if (act === "practice-topic") startPractice((grouped().get(b.dataset.k) || []).map((x) => x.id).slice(0, 40));
     else if (act === "practice-one") startPractice([qid]);
     else if (act === "toggle-star") { Marks.set(qid, { star: !Marks.get(qid).star }); build(); paintList(); P.live("Đã cập nhật đánh dấu"); }
     else if (act === "toggle-done") {
@@ -186,6 +204,7 @@
   function onChange(e) {
     if (e.target.closest("#p7m-filters")) {
       state[e.target.name] = e.target.value;
+      state.more = !!e.target.closest("details") || !!document.querySelector("#p7m-filters details[open]"); // vẽ lại vẫn giữ phần "Lọc thêm" đang mở
       if (e.target.name === "subject" || e.target.name === "grade") state.topic = "";
       state.shown = PAGE;
       const keep = e.target.name;

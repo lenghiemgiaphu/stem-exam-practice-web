@@ -26,7 +26,7 @@ test('ngân hàng câu hỏi 360×780: thấy chuyên đề đầu tiên mà kh�
   await page.setViewportSize({ width: 360, height: 780 })
   await openApp(page, '#/bank')
   const m = await page.evaluate(() => ({
-    title: document.querySelector('#bank-results article h3').getBoundingClientRect().bottom,
+    title: document.querySelector('#bank-results .ls-row h3').getBoundingClientRect().bottom,
     bar: document.querySelector('#tabbar').getBoundingClientRect().top,
     over: document.documentElement.scrollWidth - innerWidth,
   }))
