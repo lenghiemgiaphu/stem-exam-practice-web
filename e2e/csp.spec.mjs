@@ -11,7 +11,7 @@ async function open(page, hash, theme) {
   await page.waitForTimeout(150)
 }
 
-const ROUTES = ['#/', '#/bank', '#/exams', '#/stats', '#/live', '#/ai-quiz', '#/about', '#/privacy', '#/profile', '#/mistakes', '#/builder', '#/plan', '#/flashcards']
+const ROUTES = ['#/', '#/bank', '#/exams', '#/stats', '#/live', '#/ai-quiz', '#/about', '#/privacy', '#/profile', '#/mistakes', '#/builder', '#/plan', '#/flashcards', '#/check-ai']
 test('header CSP là chế độ chặn và đủ chỉ thị', async ({ request }) => {
   for (const url of ['/', '/index.html']) {
     const r = await request.get(url)

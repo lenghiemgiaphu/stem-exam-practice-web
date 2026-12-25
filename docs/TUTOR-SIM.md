@@ -1,63 +1,116 @@
 # Đo gia sư Lò Xo bằng học sinh giả lập
 
-Chạy ngày 24/12/2026 trên Linux, một container đám mây. Lặp lại: `node scripts/tutor-sim.mjs` (cùng seed thì ra cùng số).
+Chạy ngày 24/12/2026 trên Linux, một container đám mây. Lặp lại: `pnpm tutor:sim` (cùng seed thì ra cùng số).
 
-**Đây không phải kết quả với học sinh thật.** Học sinh ở đây là chương trình máy tính, và chỉ mắc những lỗi mà gia sư đã biết hoặc sai vì "lý do khác". Bảng dưới cho biết cách tính có hợp lý không, chứ không cho biết gia sư giúp được ai. Mô hình lỗi do Claude soạn và chưa có giáo viên duyệt.
+**Đây không phải kết quả với học sinh thật.** Học sinh ở đây là chương trình máy tính, và chỉ mắc những lỗi mà gia sư đã biết hoặc sai vì "lí do khác". Bảng dưới cho biết cách tính có hợp lí không, chứ không cho biết gia sư giúp được ai. Mô hình lỗi do Claude soạn và chưa có giáo viên duyệt.
 
 ## Rút ra
-- **Hỏi trước khi kết luận là đáng.** Nếu nhìn đáp án sai rồi phán ngay, gia sư gán nhầm 15,0% số lượt lên tiếng. Hỏi thêm khoảng một câu thì còn 4,4%. Đổi lại, gia sư bỏ ngỏ nhiều hơn (8,4% lên 20,5%).
-- **Chọn câu hỏi theo lượng tin tiết kiệm câu hỏi, không giảm gán nhầm.** So với hỏi ngẫu nhiên: ít câu hơn (1,03 so với 1,53), đúng lỗi nhỉnh hơn (75,0% so với 72,0%), nhưng gán nhầm cũng cao hơn một chút (4,4% so với 3,5%).
-- **Điểm yếu nhất:** khi học sinh sai vì một lý do gia sư không biết, trong số lượt lên tiếng gia sư vẫn gán nhầm 24,4%. Vì vậy lời thoại dùng "mình nghĩ" và luôn có nút xem lời giải.
-- **Con số phần trăm chưa được hiệu chỉnh.** Với học sinh hay sai vì lý do lạ, mức 72% của gia sư chỉ đúng 58%.
-- **Giữ ngưỡng kết luận 0,6.** Nâng lên 0,7 chỉ giảm gán nhầm 0,3 đến 1,8 điểm phần trăm; nâng lên 0,9 thì bỏ ngỏ từ ba phần tư số lượt trở lên.
+- **Vấn đề của bản trước:** khi học sinh sai vì một lí do gia sư không biết, trong số lượt lên tiếng gia sư vẫn đổ cho một lỗi quen 25,2%. Chỉ cần chọn trúng bẫy một lần ở câu kiểm tra là nó kết luận.
+- **Cách sửa:** chưa thật chắc thì phải có bằng chứng thứ hai. Học sinh nhận ra dòng tính của mình trong hai hoặc ba dòng (có cả "Không dòng nào"), hoặc trả lời lại câu đó với số khác. Không nhận dòng nào thì gia sư nói là không biết.
+- **Được:** gán nhầm ở nhóm đó còn 7,0%. Ở nhóm giống giả định, từ 4,4% còn 1,2%.
+- **Mất:** trong những học sinh thật sự mắc lỗi đã biết, gia sư tìm ra 84,4% thay vì 89,6%. Với học sinh trả lời thất thường thì từ 78,3% còn 67,2%, là cái giá đắt nhất. Mỗi lượt cũng hỏi nhiều hơn: 1,58 câu thay vì 1,04.
+- **Phụ thuộc giả định:** nếu học sinh nào cũng nhận bừa một dòng, và đã trúng bẫy một lần là luôn trúng lại, thì gán nhầm lên 15,6%. Vẫn thấp hơn bản trước, nhưng hơn gấp đôi con số 7,0%.
+- **Con số phần trăm chưa được hiệu chỉnh.** Với học sinh hay sai vì lí do lạ, mức 60–80% của gia sư chỉ đúng khoảng 42%. Vì vậy khi dưới 95% lời thoại dùng "có thể".
+- **Nhớ bài cũ:** tìm ra lỗi nhiều hơn (ở nhóm mắc 10% số lỗi, từ lượt sai thứ 11: 86,2% so với 81,2%), nhưng gán nhầm cũng nhỉnh hơn (2,3% so với 1,9%).
+- **Tab "Bẫy hay mắc":** những bẫy bị xếp "hay mắc" gần như đều là lỗi thật ở nhóm có mắc lỗi (97,6% đến 99,4%). Ở nhóm không mắc lỗi nào đã biết, khoảng 11% số người vẫn bị gán oan ít nhất một bẫy, nên mỗi bẫy đều kèm bằng chứng để tự kiểm tra.
 
 ## Học sinh giả lập
-| Kiểu | Sai vì lý do khác | Chọn đúng đáp án mà lỗi dẫn tới | Mắc bẫy ở câu kiểm tra | Biết thì trả lời đúng |
-|---|---|---|---|---|
-| giống giả định | 30% | 90% | 80% | 85% |
-| trả lời thất thường | 30% | 75% | 60% | 70% |
-| hay sai vì lý do lạ | 60% | 90% | 80% | 85% |
-| không ai mắc lỗi đã biết | 100% | – | – | – |
+| Kiểu | Sai vì lí do khác | Chọn đúng đáp án mà lỗi dẫn tới | Mắc bẫy ở câu kiểm tra | Biết thì trả lời đúng | Nhận ra dòng tính của mình |
+|---|---|---|---|---|---|
+| giống giả định | 30% | 90% | 80% | 85% | 80% |
+| trả lời thất thường | 30% | 75% | 60% | 70% | 60% |
+| hay sai vì lí do lạ | 60% | 90% | 80% | 85% | 80% |
+| không ai mắc lỗi đã biết | 100% | – | – | – | – |
 
-Phần còn lại của ba cột sau là chọn ngẫu nhiên, nên vẫn có thể trùng đáp án đó. Trong nhóm mắc lỗi đã biết, 8% mắc hai lỗi cùng lúc ở những câu có mô hình cặp lỗi. Các tỉ lệ này do Claude đặt ra.
+Một phần ba số lượt "lí do khác" là đặt phép tính đúng nhưng bấm nhầm. Ai không thấy dòng của mình thì 30% vẫn nhận bừa một dòng. Trong nhóm mắc lỗi đã biết, 8% mắc hai lỗi cùng lúc ở những câu có mô hình cặp lỗi. Mọi tỉ lệ này do Claude đặt ra, không lấy từ dữ liệu.
 
 ## Kết quả
 Lượt mỗi cấu hình: 20000 · seed: 2026 · 139 câu · Node v22.24.0
 
-| Học sinh giả lập | Cách hỏi | Lên tiếng | Đúng lỗi | Đúng một phần | Gán nhầm | Bỏ ngỏ | Số câu hỏi |
+| Học sinh giả lập | Cách hỏi | Lên tiếng | Gán nhầm | Bỏ ngỏ | Nói đúng lỗi | Tìm ra lỗi đã biết | Số câu hỏi |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| giống giả định | không hỏi | 78,8% | 76,6% | 0,0% | 15,0% | 8,4% | 0,00 |
-| giống giả định | hỏi ngẫu nhiên | 78,5% | 72,0% | 0,0% | 3,5% | 24,5% | 1,53 |
-| giống giả định | Lò Xo | 79,3% | 75,0% | 0,0% | 4,4% | 20,5% | 1,03 |
-| trả lời thất thường | không hỏi | 73,0% | 73,2% | 0,1% | 17,7% | 9,0% | 0,00 |
-| trả lời thất thường | hỏi ngẫu nhiên | 73,0% | 59,8% | 0,0% | 4,1% | 36,1% | 1,54 |
-| trả lời thất thường | Lò Xo | 73,1% | 63,8% | 0,1% | 5,4% | 30,7% | 1,05 |
-| hay sai vì lý do lạ | không hỏi | 63,3% | 53,9% | 0,0% | 35,2% | 10,8% | 0,00 |
-| hay sai vì lý do lạ | hỏi ngẫu nhiên | 62,9% | 51,9% | 0,0% | 8,2% | 39,9% | 1,56 |
-| hay sai vì lý do lạ | Lò Xo | 63,6% | 53,4% | 0,0% | 10,4% | 36,2% | 1,07 |
-| không ai mắc lỗi đã biết | không hỏi | 43,3% | 0,0% | 0,0% | 83,7% | 16,3% | 0,00 |
-| không ai mắc lỗi đã biết | hỏi ngẫu nhiên | 43,1% | 0,0% | 0,0% | 20,6% | 79,4% | 1,66 |
-| không ai mắc lỗi đã biết | Lò Xo | 42,8% | 0,0% | 0,0% | 24,4% | 75,6% | 1,14 |
+| giống giả định | không hỏi | 78,8% | 14,2% | 8,0% | 77,8% | 92,3% | 0,00 |
+| giống giả định | bản trước: một lần mắc bẫy là kết luận | 78,8% | 4,4% | 20,1% | 75,6% | 89,6% | 1,04 |
+| giống giả định | thêm: hỏi lại với số khác | 78,8% | 1,9% | 25,3% | 72,8% | 86,3% | 1,55 |
+| giống giả định | thêm: nhận dòng tính của mình | 78,8% | 2,1% | 25,1% | 72,8% | 86,3% | 1,31 |
+| giống giả định | bản này: cả hai | 78,8% | 1,2% | 27,6% | 71,1% | 84,4% | 1,58 |
+| trả lời thất thường | không hỏi | 72,4% | 17,4% | 9,0% | 73,7% | 88,8% | 0,00 |
+| trả lời thất thường | bản trước: một lần mắc bẫy là kết luận | 72,4% | 5,4% | 29,7% | 64,9% | 78,3% | 1,05 |
+| trả lời thất thường | thêm: hỏi lại với số khác | 72,4% | 2,4% | 37,8% | 59,7% | 72,0% | 1,52 |
+| trả lời thất thường | thêm: nhận dòng tính của mình | 72,4% | 2,5% | 39,0% | 58,5% | 70,6% | 1,34 |
+| trả lời thất thường | bản này: cả hai | 72,4% | 1,5% | 42,7% | 55,7% | 67,2% | 1,56 |
+| hay sai vì lí do lạ | không hỏi | 63,0% | 33,7% | 10,7% | 55,5% | 92,0% | 0,00 |
+| hay sai vì lí do lạ | bản trước: một lần mắc bẫy là kết luận | 63,0% | 10,5% | 35,4% | 54,1% | 89,6% | 1,07 |
+| hay sai vì lí do lạ | thêm: hỏi lại với số khác | 63,0% | 4,6% | 43,4% | 52,1% | 86,3% | 1,49 |
+| hay sai vì lí do lạ | thêm: nhận dòng tính của mình | 63,0% | 4,8% | 43,3% | 51,9% | 86,0% | 1,32 |
+| hay sai vì lí do lạ | bản này: cả hai | 63,0% | 2,8% | 46,5% | 50,7% | 84,0% | 1,53 |
+| không ai mắc lỗi đã biết | không hỏi | 42,0% | 82,6% | 17,4% | 0,0% | – | 0,00 |
+| không ai mắc lỗi đã biết | bản trước: một lần mắc bẫy là kết luận | 42,0% | 25,2% | 74,8% | 0,0% | – | 1,15 |
+| không ai mắc lỗi đã biết | thêm: hỏi lại với số khác | 42,0% | 11,0% | 89,0% | 0,0% | – | 1,34 |
+| không ai mắc lỗi đã biết | thêm: nhận dòng tính của mình | 42,0% | 11,7% | 88,3% | 0,0% | – | 1,33 |
+| không ai mắc lỗi đã biết | bản này: cả hai | 42,0% | 7,0% | 93,0% | 0,0% | – | 1,40 |
 
-Bốn cột sau "Lên tiếng" tính trên số lượt gia sư lên tiếng. Sai số lấy mẫu (95%) tối đa ±1,1 điểm phần trăm.
+"Tìm ra lỗi đã biết" tính trên những học sinh thật sự mắc lỗi gia sư biết; các cột còn lại tính trên số lượt gia sư lên tiếng. Sai số lấy mẫu (95%) khoảng ±1,1 điểm phần trăm trở xuống.
 
-Độ tin của con số phần trăm (Lò Xo): gia sư nói p, thực tế đúng bao nhiêu
+Đổi từ bản trước sang bản này, trên đúng những học sinh giống nhau (phần trăm số lượt lên tiếng)
+
+| Học sinh giả lập | Hết gán nhầm | Mới gán nhầm | Đang đúng thành bỏ ngỏ | Đang bỏ ngỏ thành đúng |
+| --- | --- | --- | --- | --- |
+| giống giả định | 3,4% | 0,2% | 5,7% | 1,3% |
+| trả lời thất thường | 4,1% | 0,3% | 10,9% | 1,8% |
+| hay sai vì lí do lạ | 8,1% | 0,4% | 4,2% | 0,8% |
+| không ai mắc lỗi đã biết | 19,3% | 1,1% | 0,0% | 0,0% |
+
+Nếu học sinh không cư xử như giả định (bản này): tìm ra lỗi đã biết / gán nhầm
+
+| Khác giả định ở chỗ | giống giả định | không ai mắc lỗi đã biết |
+| --- | --- | --- |
+| như giả định | 84,4% / 1,2% | – / 7,0% |
+| không thấy dòng của mình thì 60% vẫn nhận bừa | 84,9% / 1,5% | – / 8,8% |
+| luôn nhận bừa một dòng | 85,7% / 2,0% | – / 11,0% |
+| chỉ 40% nhận ra dòng của chính mình, 80% nhận bừa | 77,5% / 1,9% | – / 10,9% |
+| trúng bẫy một lần thì nửa số lần trúng lại | 84,4% / 1,6% | – / 9,3% |
+| trúng bẫy một lần thì luôn trúng lại | 84,4% / 2,0% | – / 11,5% |
+| luôn trúng lại, và luôn nhận bừa | 85,7% / 2,7% | – / 15,6% |
+
+Chuỗi 40 câu, mỗi học sinh giữ nguyên lỗi của mình (bản này): tìm ra lỗi đã biết / gán nhầm
+
+| Học sinh giả lập | Gia sư | 10 lượt sai đầu | từ lượt sai thứ 11 |
+| --- | --- | --- | --- |
+| mắc 10% số lỗi, 15% số câu sai vì lí do lạ | không nhớ | 83,3% / 2,2% | 81,2% / 1,9% |
+| mắc 10% số lỗi, 15% số câu sai vì lí do lạ | có nhớ bài cũ | 84,8% / 2,4% | 86,2% / 2,3% |
+| mắc 30% số lỗi, 15% số câu sai vì lí do lạ | không nhớ | 83,4% / 0,8% | 82,7% / 1,0% |
+| mắc 30% số lỗi, 15% số câu sai vì lí do lạ | có nhớ bài cũ | 86,2% / 1,0% | 88,1% / 1,6% |
+| không mắc lỗi nào đã biết, 50% số câu sai vì lí do lạ | không nhớ | – / 7,0% | – / 5,9% |
+| không mắc lỗi nào đã biết, 50% số câu sai vì lí do lạ | có nhớ bài cũ | – / 7,1% | – / 5,8% |
+
+Tab "Bẫy hay mắc" (chỉ từ đáp án, không hỏi lại)
+
+| Học sinh giả lập | Số bẫy bị xếp "hay mắc" mỗi người | Trong đó đúng là lỗi thật | Người bị gán ít nhất một bẫy oan | Lỗi thật đã gặp từ 3 lần được chỉ ra |
+| --- | --- | --- | --- | --- |
+| mắc 10% số lỗi, làm 40 câu | 0,88 | 97,6% | 2,0% | 71,3% |
+| mắc 30% số lỗi, làm 40 câu | 2,36 | 99,4% | 1,4% | 65,2% |
+| mắc 30% số lỗi, làm 100 câu | 6,97 | 99,3% | 4,7% | 68,0% |
+| không mắc lỗi nào đã biết, sai một nửa, làm 40 câu | 0,11 | 0,0% | 10,7% | – |
+| không mắc lỗi nào đã biết, sai một nửa, làm 100 câu | 0,14 | 0,0% | 11,3% | – |
+
+Độ tin của con số phần trăm (bản này): gia sư nói p, thực tế đúng bao nhiêu
 
 | Học sinh giả lập | 0–20% | 20–40% | 40–60% | 60–80% | 80–100% |
 | --- | --- | --- | --- | --- | --- |
-| giống giả định | 2,7% → 1,8% | 32,2% → 36,2% | 52,5% → 40,3% | 71,4% → 81,3% | 87,6% → 95,4% |
-| trả lời thất thường | 3,5% → 4,9% | 32,2% → 46,6% | 52,2% → 56,8% | 72,0% → 74,6% | 87,5% → 93,8% |
-| hay sai vì lý do lạ | 4,2% → 1,0% | 32,1% → 15,5% | 52,5% → 30,0% | 72,0% → 58,0% | 87,4% → 86,1% |
-| không ai mắc lỗi đã biết | 7,2% → 0,0% | 31,9% → 0,0% | 52,2% → 0,0% | 72,8% → 0,0% | 84,5% → 0,0% |
+| giống giả định | 3,5% → 3,6% | 24,1% → 34,2% | 52,4% → 63,5% | 68,0% → 71,5% | 97,4% → 98,3% |
+| trả lời thất thường | 4,7% → 8,5% | 24,6% → 47,9% | 52,3% → 72,1% | 68,5% → 80,5% | 96,8% → 97,3% |
+| hay sai vì lí do lạ | 5,5% → 2,4% | 24,1% → 13,0% | 51,9% → 34,8% | 67,9% → 41,5% | 97,2% → 94,6% |
+| không ai mắc lỗi đã biết | 8,7% → 0,0% | 23,9% → 0,0% | 51,6% → 0,0% | 68,0% → 0,0% | 92,0% → 0,0% |
 
-Ngưỡng kết luận (Lò Xo; đang dùng 0,6): đúng lỗi / gán nhầm / bỏ ngỏ
+Ngưỡng kết luận (bản này; đang dùng 0,6): tìm ra lỗi đã biết / gán nhầm
 
-| Học sinh giả lập | 0,5 | 0,6 | 0,7 | 0,8 | 0,9 |
-| --- | --- | --- | --- | --- | --- |
-| giống giả định | 75,4% / 5,0% / 19,6% | 75,0% / 4,4% / 20,5% | 72,1% / 4,1% / 23,8% | 70,2% / 3,4% / 26,4% | 24,9% / 0,2% / 74,9% |
-| trả lời thất thường | 64,6% / 6,0% / 29,3% | 63,8% / 5,4% / 30,7% | 61,5% / 4,9% / 33,5% | 59,8% / 4,0% / 36,1% | 19,3% / 0,3% / 80,3% |
-| hay sai vì lý do lạ | 53,9% / 11,5% / 34,6% | 53,4% / 10,4% / 36,2% | 51,3% / 9,6% / 39,1% | 49,9% / 8,1% / 41,9% | 18,0% / 0,4% / 81,6% |
-| không ai mắc lỗi đã biết | 0,0% / 27,5% / 72,5% | 0,0% / 24,4% / 75,6% | 0,0% / 22,6% / 77,4% | 0,0% / 19,5% / 80,5% | 0,0% / 1,2% / 98,8% |
+| Học sinh giả lập | 0,5 | 0,6 | 0,7 | 0,8 |
+| --- | --- | --- | --- | --- |
+| giống giả định | 88,5% / 2,5% | 84,4% / 1,2% | 84,3% / 1,2% | 83,9% / 1,1% |
+| trả lời thất thường | 74,0% / 3,0% | 67,2% / 1,5% | 67,1% / 1,5% | 66,6% / 1,4% |
+| hay sai vì lí do lạ | 88,3% / 5,6% | 84,0% / 2,8% | 83,9% / 2,7% | 83,6% / 2,5% |
+| không ai mắc lỗi đã biết | – / 14,2% | – / 7,0% | – / 6,8% | – / 6,4% |
 
 ## Việc cần làm để có số liệu thật
 Cho học sinh làm thử, để giáo viên đọc bài và ghi lỗi thật mà không xem kết luận của gia sư, rồi so hai bên. Trước đó không nên viết "gia sư đoán đúng X%".

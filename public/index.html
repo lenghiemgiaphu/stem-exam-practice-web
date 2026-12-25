@@ -75,7 +75,7 @@
       if (/^#\/(practice|take|result|profile|history|review|ai-quiz)/.test(h)) document.getElementById("fx-css").media = "all";
       if (/^#\/(stats|review|ai-quiz)/.test(h)) document.getElementById("pages-css").media = "all";
       // KaTeX CSS chỉ cần khi trang có công thức: chặn hiển thị nếu vào thẳng các trang đó, còn lại nạp ngầm để không làm chậm lần vẽ đầu.
-      if (/^#\/(practice|take|result|bank|exams|review|ai-quiz|history)/.test(h)) document.getElementById("katex-css").media = "all";
+      if (/^#\/(practice|take|result|bank|exams|review|ai-quiz|check-ai|history)/.test(h)) document.getElementById("katex-css").media = "all";
     })();
   </script>
   <!-- Tailwind 4 biên dịch sẵn (thay Tailwind Play CDN v3). Đứng CUỐI <head> và không dùng @layer: Play CDN cũng chèn <style> ở cuối <head>

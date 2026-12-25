@@ -22,7 +22,7 @@
    * ===================================================================== */
   const PAGE_TITLES = {
     home: "Hôm nay", bank: "Luyện tập", practice: "Luyện tập", exams: "Đề thi", take: "Làm bài", result: "Kết quả", history: "Lịch sử",
-    "ai-quiz": "Quiz AI", review: "Ôn tập", stats: "Thống kê", live: "Đấu trực tiếp", about: "Giới thiệu", privacy: "Quyền riêng tư & dữ liệu",
+    "ai-quiz": "Quiz AI", "check-ai": "Bắt lỗi AI", review: "Ôn tập", stats: "Thống kê", live: "Đấu trực tiếp", about: "Giới thiệu", privacy: "Quyền riêng tư & dữ liệu",
     profile: "Thành tích", mistakes: "Sổ tay lỗi sai", flashcards: "Thẻ ghi nhớ", plan: "Kế hoạch học", builder: "Trình tạo đề",
   };
   const PAGE_NOTES = { profile: "Các mục Cá nhân hóa, Sao lưu và Xóa dữ liệu luôn hiển thị." };

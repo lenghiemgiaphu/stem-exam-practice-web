@@ -20,6 +20,7 @@
     { id: "ui", label: "Giao diện & tiện ích", test: /^labluyen_(theme|focus|fontscale|split|tutor|cmdk_recent|home_intro|install_prompt|sw|ref)$/, note: "Sáng/tối, cỡ chữ, trạng thái khung gia sư, tìm kiếm gần đây, nguồn truy cập (?ref=)." },
     { id: "consent", label: "Lựa chọn gửi thống kê", test: /^labluyen_analytics_/, note: "Chỉ có khi bạn đã bật gửi thống kê học tập; lưu riêng cho từng tài khoản trên trình duyệt này." },
     { id: "anon", label: "Mã khách ẩn danh", test: /^labluyen_anon_id$/, note: "Chuỗi ngẫu nhiên (anon_…) dùng làm user_id khi bạn chưa đăng nhập; được gửi cùng thống kê học tập (xem bên dưới)." },
+    { id: "check", label: "Bắt lỗi AI", test: /^labluyen_check_/, note: "Câu đã gặp, bước bạn chọn và mức chắc chắn ở lần gặp đầu. Chỉ lưu trên thiết bị này: không đồng bộ, không gửi lên máy chủ, không có trong tệp sao lưu." },
     { id: "practice", label: "Bài luyện tập đang làm dở", test: /^labluyen_practice_/, note: "Câu trả lời và thời gian của bài gần nhất chưa kết thúc, để tải lại trang không mất bài. Xóa khi bạn kết thúc bài hoặc sau 7 ngày; không gửi lên máy chủ." },
     { id: "session", label: "Bài thi chưa nộp", test: /^labluyen_(session$|exam_)/, note: "Câu trả lời, câu đánh dấu và giờ kết thúc của bài thi đang làm, để đóng tab vẫn làm tiếp được. Xóa khi bạn nộp hoặc hủy bài; bản quá 7 ngày bị bỏ ở lần mở sau. Không gửi lên máy chủ." },
   ];
@@ -41,7 +42,7 @@
       <caption class="p7-sr">Dữ liệu LabLuyen lưu trên thiết bị này</caption>
       <thead><tr><th scope="col">Nhóm dữ liệu</th><th scope="col">Nội dung</th><th scope="col">Hiện có</th></tr></thead>
       <tbody>${list.map((s) => `<tr><th scope="row">${esc(s.g.label)}</th><td>${esc(s.g.note)}</td><td>${s.n ? `${s.n} mục · ${esc(fmtKb(s.size))}` : "—"}</td></tr>`).join("")}</tbody></table></div>
-      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Có hai luồng dữ liệu rời thiết bị: (1) <b>thống kê học tập</b> gửi tới Supabase của người vận hành <b>chỉ khi bạn tự bật</b> (nếu chưa đăng nhập thì dùng mã ẩn danh) như mô tả ở mục 2; (2) <b>đồng bộ cá nhân</b> lên Firestore của tài khoản chỉ khi bạn <b>đăng nhập</b> — các nhóm dữ liệu học tập (trừ mục giao diện, Live, mã khách và phiên tạm) được đồng bộ để dùng trên thiết bị khác. Ngoài ra dữ liệu cũng rời thiết bị khi bạn dùng Gia sư AI/Quiz AI hoặc bấm “Sao lưu”.</p>`;
+      <p class="p7-muted">Tổng cộng trên thiết bị này: <b>${rows.length}</b> mục. Có hai luồng dữ liệu rời thiết bị: (1) <b>thống kê học tập</b> gửi tới Supabase của người vận hành <b>chỉ khi bạn tự bật</b> (nếu chưa đăng nhập thì dùng mã ẩn danh) như mô tả ở mục 2; (2) <b>đồng bộ cá nhân</b> lên Firestore của tài khoản chỉ khi bạn <b>đăng nhập</b> — các nhóm dữ liệu học tập (trừ mục giao diện, Live, Bắt lỗi AI, mã khách và phiên tạm) được đồng bộ để dùng trên thiết bị khác. Ngoài ra dữ liệu cũng rời thiết bị khi bạn dùng Gia sư AI/Quiz AI hoặc bấm “Sao lưu”.</p>`;
   }
 
   // Mỗi dòng: [tính năng, dữ liệu được gửi, nơi xử lý/lưu & thời hạn, ghi chú xác minh]

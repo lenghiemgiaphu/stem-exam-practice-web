@@ -92,3 +92,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. Đang làm bài, mở thêm một tab và bấm **Tiếp tục làm bài** → tab cũ báo "Bài thi đang mở ở tab khác".
 3. Đặt 1 phút, trả lời 1 câu, đóng tab, đợi hết giờ rồi mở lại → trang Đề thi cho **Nộp phần đã làm** hoặc **Bỏ bài này**.
 4. Đăng nhập bằng tài khoản thật, làm dở một đề, đóng tab rồi mở lại → bài vẫn còn; đăng xuất → bài không hiện nữa.
+
+## P14 — Kết quả, thống kê, Bắt lỗi AI
+1. Điện thoại: làm một bài và cố ý sai 2 câu → trang kết quả → bấm vào một ô màu hồng → đến đúng lời giải câu đó → bấm **Làm lại 2 câu chưa đúng** → chỉ có 2 câu ấy.
+2. **Tiến bộ → Thống kê**: kéo ngang không được, chuyên đề mới làm 1–2 câu ghi "Chưa đủ dữ liệu".
+3. **Thống kê → Cả lớp → Xem với dữ liệu mẫu → Xuất báo cáo in**: xem bản in có đủ thanh và bảng.
+4. **Luyện tập → Bắt lỗi AI**: làm hết một lượt 6 câu, đọc xem lời giải thích có đúng và dễ hiểu không.

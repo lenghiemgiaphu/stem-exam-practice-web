@@ -1,0 +1,85 @@
+/* check.css — "Bắt lỗi AI" (check.js). Màu, cỡ chữ và bo góc lấy từ token chung. */
+.ck h1, .ck-verdict { outline: none; }
+.ck-panel { display: grid; gap: 1.25rem; justify-items: start; padding: 1.25rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.ck-how { display: grid; gap: .6rem; margin: 0; padding-left: 1.25rem; list-style: decimal; line-height: 1.55; }
+.ck-how li::marker { font-weight: 700; color: var(--brand-ink); }
+.ck-note { margin-top: 1rem; font-size: var(--fs-3); line-height: 1.55; color: var(--ink-2); }
+.ck-past { margin-top: 2rem; }
+.ck-past h2 { font-size: var(--fs-7); color: var(--ink); }
+.ck-past dl { margin: .5rem 0; }
+.ck-past dl div { display: flex; justify-content: space-between; gap: 1rem; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+.ck-past dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ck-past p { font-size: var(--fs-3); color: var(--ink-2); }
+
+/* Một câu */
+.ck-top { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.ck-top h1 { font-size: var(--fs-7); font-variant-numeric: tabular-nums; }
+.ck-track { display: flex; flex: 1; gap: 4px; max-width: 16rem; margin-left: auto; }
+.ck-track i { flex: 1; height: 6px; border-radius: var(--r-xs); background: var(--line-2); }
+.ck-track .is-done { background: var(--brand); }
+.ck-track .is-now { background: var(--ink); }
+.ck-cols { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); }
+.ck-q { padding-bottom: 1.25rem; border-bottom: 1px solid var(--line); }
+.ck-tag { font-size: var(--fs-2); font-weight: 600; color: var(--muted); }
+.ck-stem { margin-top: .25rem; font-size: var(--fs-6); line-height: 1.6; overflow-wrap: anywhere; }
+.ck-options { display: grid; gap: .35rem 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: .75rem 0 0; padding: 0; list-style: none; }
+.ck-options li { display: flex; gap: .4rem; min-width: 0; }
+@media (min-width: 1024px) {
+  .ck-cols { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.5rem; align-items: start; }
+  .ck-q { position: sticky; top: 8rem; border: 0; }
+}
+
+/* Lời giải: tờ giấy có số bước ở lề. Chọn một bước thì bước đó được gạch bút dạ. */
+.ck-steps { min-width: 0; margin: 0; padding: 0; border: 0; list-style: none; }
+.ck-steps legend, .ck-conf legend { margin-bottom: .6rem; padding: 0; font-weight: 700; line-height: 1.5; }
+.ck-step { position: relative; display: flex; gap: .75rem; align-items: flex-start; min-height: 48px; padding: .75rem .9rem; background: var(--surface); border: 1px solid var(--line); border-top-width: 0; line-height: 1.6; }
+legend + .ck-step, ol.ck-steps > :first-child { border-top-width: 1px; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.ck-steps > .ck-step:last-child { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+label.ck-step { cursor: pointer; }
+label.ck-step:hover { background: var(--surface-2); }
+.ck-step input, .ck-conf input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.ck-no { flex: none; display: grid; place-items: center; width: 1.75rem; height: 1.75rem; border: 1.5px solid var(--line-2); border-radius: 999px; font-size: var(--fs-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+.ck-tx { flex: 1; min-width: 0; padding-top: .05rem; overflow-wrap: anywhere; }
+.ck-step:has(input:checked) { background: color-mix(in srgb, var(--marker) 55%, var(--surface)); }
+.ck-step:has(input:checked) .ck-no { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.ck-step:has(input:focus-visible), .ck-conf label:has(input:focus-visible) span { outline: 2px solid var(--brand); outline-offset: 2px; z-index: 1; }
+.is-all .ck-tx { font-weight: 600; }
+
+.ck-conf { min-width: 0; margin: 1.25rem 0 0; padding: 0; border: 0; }
+.ck-conf > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; max-width: 28rem; }
+.ck-conf label { position: relative; cursor: pointer; }
+.ck-conf span { display: grid; place-items: center; min-height: 48px; padding: .35rem .4rem; background: var(--surface); border: 1.5px solid var(--line-2); border-radius: var(--r-md); text-align: center; font-size: var(--fs-4); font-weight: 600; line-height: 1.25; }
+.ck-conf label:hover span { border-color: var(--brand); }
+.ck-conf input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.ck-need { margin: .75rem 0; font-weight: 600; color: var(--ink); }
+.ck-need:empty { min-height: .5rem; margin: .25rem 0; }
+
+/* Sau khi chốt */
+.ck-verdict { margin-bottom: 1rem; padding: .85rem 1rem; border-left: 5px solid var(--warn); background: var(--surface-2); border-radius: var(--r-sm); font-size: var(--fs-6); font-weight: 700; line-height: 1.45; scroll-margin-top: 8rem; }
+.ck-verdict.is-ok { border-color: var(--ok); }
+.ck-verdict.is-bad { border-color: var(--bad); }
+.ck-chips { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: .35rem; }
+.ck-chip { padding: .1rem .5rem; border: 1px solid var(--line-2); border-radius: var(--r-sm); font-size: var(--fs-1); font-weight: 700; }
+.ck-chip.is-bad { border-color: var(--bad); }
+.is-flaw .ck-no { border-color: var(--bad); }
+.ck-fix { display: grid; gap: .5rem; margin-top: .6rem; padding: .7rem .85rem; background: var(--surface-2); border-radius: var(--r-md); }
+.ck-tip { margin-top: 1.25rem; }
+.ck-tip h2 { font-size: var(--fs-6); }
+.ck-tip p { margin-top: .25rem; line-height: 1.6; }
+.ck-more { margin: .75rem 0 1.25rem; }
+.ck-more summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.ck-more p { line-height: 1.6; overflow-wrap: anywhere; }
+
+/* Hết lượt */
+.ck-row { width: 100%; }
+.ck-row h3 { font-size: var(--fs-5); font-weight: 700; }
+.ck-row p, .ck-row ul { margin: .35rem 0 0; padding: 0; list-style: none; line-height: 1.6; font-variant-numeric: tabular-nums; }
+.ck-pips { display: flex; gap: 6px; margin-top: .4rem; }
+.ck-pips i { width: 1.5rem; height: 1.5rem; border: 2px dashed var(--bad); border-radius: var(--r-sm); }
+.ck-pips .is-ok { border: 0; background: var(--ok); }
+@media (min-width: 640px) { .ck-panel { padding: 1.5rem; } .ck-row { display: grid; grid-template-columns: 9rem 8rem 1fr; gap: 1rem; align-items: center; } .ck-row p, .ck-row ul, .ck-pips { margin: 0; } .is-conf { grid-template-columns: 9rem 1fr; align-items: start; } }
+.ck-list { display: grid; margin: 1.5rem 0; padding: 0; list-style: none; }
+.ck-list li { padding: .75rem 0 .75rem .9rem; border-bottom: 1px solid var(--line); border-left: 4px solid var(--ok); line-height: 1.5; overflow-wrap: anywhere; }
+.ck-list li.is-bad { border-left-color: var(--bad); }
+.ck-list small { display: block; margin-top: .2rem; font-size: var(--fs-2); color: var(--muted); }
+.ck-foot { display: flex; flex-wrap: wrap; gap: .6rem; }

@@ -462,8 +462,13 @@
 
 
   /* ---------- Reward panel shown on the result page ---------- */
-  function rewardHtml(reward) {
+  function rewardHtml(reward, compact) {
     if (!reward) return "";
+    if (compact) {
+      const news = [reward.level.to > reward.level.from && `Lên cấp ${reward.level.to}`, ...reward.badges.map((b) => `Huy hiệu mới: ${esc(b.name)}`)].filter(Boolean);
+      return `<details class="rs-xp"><summary><b>+${reward.xp} XP</b>${reward.streak ? `<span>Chuỗi ${reward.streak} ngày</span>` : ""}${news.map((t) => `<span class="rs-new">${t}</span>`).join("")}</summary>
+        <ul>${reward.items.map((i) => `<li><span>${esc(i.label)}</span><span>+${i.xp}</span></li>`).join("")}</ul><a href="#/profile">Xem thành tích</a></details>`;
+    }
     return `<section class="card mt-5 overflow-hidden" aria-label="Phần thưởng">
       <div class="flex flex-wrap items-center justify-between gap-3 bg-indigo-600 px-5 py-3 text-white">
         <p class="flex items-center gap-2 font-extrabold"><i class="fa-solid fa-bolt" aria-hidden="true"></i>+${reward.xp} XP</p>

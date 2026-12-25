@@ -1,7 +1,8 @@
 /* diagnose.js — giao diện của gia sư tìm chỗ hiểu sai trong màn luyện tập (nạp lười, app.js gọi LabFeatures.diagnose()).
  *
- * Một vòng: làm sai → giấu đáp án, hỏi một hoặc hai câu nhỏ (đoán trước, xem hình sau) → nói chỗ lệch và dựng lại đường tính
- *   ra đúng đáp án sai đó → làm lại → một câu khác có cùng bẫy để biết đã sửa được chưa.
+ * Một vòng: làm sai → giấu đáp án, hỏi một câu nhỏ (đoán trước, xem hình sau) → chưa thật chắc thì hỏi thêm một câu: "dòng nào giống
+ *   cách bạn vừa làm?" hoặc cùng ý đó với số khác → nói chỗ lệch và dựng lại đường tính ra đúng đáp án sai đó, hoặc nói thẳng là chưa biết
+ *   → làm lại → một câu khác có cùng bẫy để biết đã sửa được chưa.
  * Người học luôn mở được lời giải ngay. Mọi thứ chạy trên máy, không gọi AI, không lưu thêm gì.
  *
  * Tệp đi kèm: diagnose-core.js (tính toán), diagnose-errors.js (lỗi), diagnose-data.js (mô hình từng câu), diagnose-scenes.js (hình).
@@ -25,14 +26,7 @@
   const newest = () => App.Store.list()[0]?.id;
   let saved = newest();
 
-  /** Đọc câu trả lời: chữ cái phương án, hoặc số kèm sai số do làm tròn (nửa đơn vị của chữ số cuối). Không đọc được → null. */
-  function read(q, raw) {
-    if (q.type === "multiple_choice") return raw ? { value: raw, slack: 0 } : null;
-    const s = String(raw ?? "").trim().replace("−", "-").replace(",", ".");
-    if (!/^[-+]?\d+(\.\d+)?$/.test(s)) return null;
-    const digits = (s.split(".")[1] || "").length;
-    return { value: Number(s), slack: digits ? 0.5 * 10 ** -digits : 0 };
-  }
+  const read = (q, raw) => Core.readAnswer(q.type, raw);
 
   /** Bằng chứng về từng lỗi, lấy từ bài đã làm và từ phiên đang mở (trừ chính câu này). */
   function history(skip) {
@@ -57,28 +51,33 @@
     const seen = read(q, answer);
     if (!seen) return null;
     const post = Core.diagnose(model, seen.value, history(q.id), seen.slack);
-    const s = { q, model, answer, seen, post, results: [], picked: null, closed: false, fresh: !firsts.has(q.id) };
+    const s = { q, model, answer, seen, post, start: post, results: [], picked: null, closed: false, fresh: !firsts.has(q.id) };
     if (s.fresh) firsts.set(q.id, post);
     if ((Core.marginals(post)[0]?.p || 0) < Core.P.clue) return null; // không khớp lỗi nào đã biết → để lời giải bình thường, không đoán bừa
-    const pick = Core.picker();
-    s.probes = [...new Map(Core.errorsOf(model).map((e) => probeOf(e, pick)).map((p) => [p.id, p])).values()];
-    ask(s);
+    s.pick = Core.picker();
+    s.probes = [...new Map(Core.errorsOf(model).map((e) => probeOf(e, s.pick)).map((p) => [p.id, p])).values()];
+    ask(s, Core.nextProbe(post, s.probes)?.probe);
     return s.probe ? s : null;
   }
 
-  function ask(s) {
-    s.probe = Core.nextProbe(s.post, s.probes, s.results.map((r) => r.id))?.probe;
+  function ask(s, probe) {
+    s.again = !!s.probe && probe?.id === s.probe.id;
+    s.probe = probe;
     s.picked = null;
-    if (s.probe) s.order = s.probe.options.map((_, i) => i).sort(() => Math.random() - 0.5);
+    if (!probe) return;
+    s.order = probe.options.map((_, i) => i).sort(() => Math.random() - 0.5);
+    if (probe.lines) s.order = [...s.order.filter((i) => i < probe.lines.length), probe.lines.length]; // "không dòng nào" luôn ở cuối
   }
 
   function choose(s, i) {
     s.picked = i;
-    s.before = s.post;
     s.post = Core.update(s.post, s.probe, i);
-    s.results.push({ id: s.probe.id, right: i === s.probe.ok });
+    s.results.push(Core.answered(s.probe, i));
     if (s.fresh) firsts.set(s.q.id, s.post);
-    s.more = !!Core.followUp(s.post, s.probes, s.results);
+    s.more = Core.followUp(s.post, s.probes, s.results, {
+      line: () => Core.lineProbe(s.model, s.post, s.seen.value, s.seen.slack),
+      again: (e) => Core.renew(s.probe, () => probeOf(e, s.pick)),
+    })?.probe;
     s.end = s.more ? null : Core.verdict(s.post, s.results);
     if (s.end?.kind === "found") watch.set(s.q.id, { errs: s.end.errs, kind: "retry", again: watch.get(s.q.id)?.errs });
   }
@@ -141,33 +140,39 @@
       ${fixHtml(errs.map((e) => ERRORS[e].fix))}</div>`;
   }
 
-  /** Lộ hẳn cách đoán: xác suất của từng lỗi trước và sau câu trả lời vừa rồi. */
+  /** Lộ hẳn cách đoán: xác suất của từng lỗi lúc mới thấy đáp án, và sau các câu trả lời. Chỉ hiện khi đã hỏi xong, để không mớm lời. */
   function beliefHtml(s) {
-    const was = Object.fromEntries(Core.marginals(s.before).map((m) => [m.err, m.p]));
+    const was = Object.fromEntries(Core.marginals(s.start).map((m) => [m.err, m.p]));
     const other = (post) => post.find((h) => h.key === Core.OTHER).p;
     const rows = Core.marginals(s.post).filter((m) => m.p >= 0.05 || was[m.err] >= 0.15).slice(0, 3).map((m) => [ERRORS[m.err].name, was[m.err], m.p]);
-    rows.push(["nguyên nhân khác", other(s.before), other(s.post)]);
+    rows.push(["nguyên nhân khác", other(s.start), other(s.post)]);
     return `<details class="dx-why"><summary>${TUTOR} đoán bằng cách nào?</summary>
-      <p>${TUTOR} giải lại câu này với từng lỗi thường gặp, xem lỗi nào ra đúng đáp án của bạn. Mỗi câu bạn trả lời làm các con số dưới đây thay đổi. Vạch đứng là mức trước câu vừa rồi.</p>
+      <p>${TUTOR} giải lại câu này với từng lỗi thường gặp, xem lỗi nào ra đúng đáp án của bạn. Các câu bạn trả lời làm những con số dưới đây thay đổi. Vạch đứng là mức lúc chưa hỏi gì.</p>
       <ul>${rows.map(([name, a, b]) => `<li><span class="dx-who">${rich(name)}</span><span class="dx-meter"><i style="width:${pct(b)}"></i><u style="left:${pct(a)}"></u></span><b>${pct(a)} → ${pct(b)}</b></li>`).join("")}</ul>
+      <p>${s.results.some((r) => r.denied || r.setup) ? `Bạn không nhận dòng tính mà ${TUTOR} nghi, nên ${TUTOR} tin bạn hơn các con số này và không kết luận.` : `Chưa thật chắc thì ${TUTOR} hỏi thêm một câu. Vẫn chưa chắc thì ${TUTOR} nói là chưa biết, chứ không đoán bừa.`}</p>
       <p>Đây là ước lượng ban đầu, chưa được kiểm chứng với học sinh thật. Hai lỗi có thể xảy ra cùng lúc nên tổng có thể vượt 100%.</p></details>`;
   }
 
   function viewOf(s) {
     if (s.picked === null) {
-      if (s.results.length) return { mood: "think", say: "Thêm một câu nữa thôi." };
+      if (s.probe.lines) return { mood: "think", say: "Mình đoán được một chỗ rồi, nhưng chưa muốn nói bừa. Cho mình hỏi cách bạn đã làm nhé." };
+      if (s.results.length) return { mood: "think", say: s.again ? "Vẫn ý lúc nãy, nhưng đổi số khác." : "Thêm một câu nữa thôi." };
       return { mood: "think", say: watch.get(s.q.id)?.kind === "transfer" ? "Chưa đúng rồi. Đoán thử câu nhỏ này, mình xem có phải vẫn chỗ lúc nãy không." : "Chưa đúng rồi. Khoan xem lời giải, đoán thử câu nhỏ này trước nhé." };
     }
-    const right = s.results[s.results.length - 1].right;
+    const { right, denied } = s.results[s.results.length - 1];
     if (s.more) return { mood: right ? "glad" : "think", say: right ? "Đúng rồi, chỗ này bạn đã nắm được. Mình hỏi thêm một câu." : "Chỗ này nên xem lại. Mình hỏi thêm một câu để chắc hơn." };
     const { kind, errs } = s.end;
     if (kind === "found") {
       const again = watch.get(s.q.id).again?.some((e) => errs.includes(e));
       const trace = traceHtml(s, errs);
-      return { mood: "think", say: `${again ? "Vẫn là chỗ lúc nãy" : "Mình nghĩ chỗ lệch là"}: ${nameOf(errs)}.`, more: trace ? [] : errs.map((e) => ERRORS[e].fix), trace };
+      const firm = Core.marginals(s.post).every((m) => !errs.includes(m.err) || m.p >= Core.P.sure);
+      return { mood: "think", say: `${again ? "Vẫn là chỗ lúc nãy" : firm ? "Mình nghĩ chỗ lệch là" : "Có thể chỗ lệch là"}: ${nameOf(errs)}.`, more: trace ? [] : errs.map((e) => ERRORS[e].fix), trace };
     }
     if (kind === "slip") return { mood: "glad", say: "Bạn trả lời đúng phần kiểm tra. Có thể lúc nãy bạn chỉ tính nhầm, thử làm lại xem." };
-    return { mood: "think", say: "Mình chưa đoán chắc được bạn vướng ở đâu. Bạn xem lời giải rồi so với cách làm của mình nhé.", more: right ? [] : [ERRORS[s.probe.id].fix] };
+    if (kind === "setup") return { mood: "glad", say: "Dòng đó đặt đúng rồi. Nếu bạn đã tính như vậy thì chỉ nhầm lúc bấm máy thôi, thử làm lại xem." };
+    if (denied) return { mood: "think", say: "Vậy là mình đoán chưa trúng. Mình không biết bạn vướng ở đâu, nên không đoán bừa nữa. Bạn xem lời giải rồi so với cách của mình nhé." };
+    if (right && s.again) return { mood: "think", say: "Lần này bạn trả lời đúng, nên mình không còn chắc đó là chỗ vướng. Bạn thử làm lại, hoặc xem lời giải rồi so với cách của mình nhé." };
+    return { mood: "think", say: "Mình chưa đoán chắc được bạn vướng ở đâu. Bạn xem lời giải rồi so với cách làm của mình nhé.", more: right || !ERRORS[s.probe.id] ? [] : [ERRORS[s.probe.id].fix] };
   }
 
   function paint(card, s) {
@@ -175,22 +180,25 @@
     const p = s.probe;
     const done = s.picked !== null;
     const option = (i) => {
-      const [cls, tag] = !done ? ["", ""] : i === p.ok ? ["is-ok", "Đúng"] : ["is-bad", "Bạn chọn"];
-      return `<button type="button" class="dx-opt ${cls}" data-dx-pick="${i}" ${done ? "disabled" : ""}><span>${rich(p.options[i])}</span>${tag ? `<span class="dx-tag">${tag}</span>` : ""}</button>`;
+      const [cls, tag] = !done ? ["", ""] : i === (p.lines ? p.setup : p.ok) ? ["is-ok", "Đúng"] : ["is-bad", "Bạn chọn"];
+      const text = !p.lines ? rich(p.options[i]) : p.lines[i] ? esc(p.lines[i]) : "Không dòng nào, hoặc mình không nhớ";
+      return `<button type="button" class="dx-opt ${cls}" data-dx-pick="${i}" ${done ? "disabled" : ""}><span${p.lines?.[i] ? ' class="dx-line"' : ""}>${text}</span>${tag ? `<span class="dx-tag">${tag}</span>` : ""}</button>`;
     };
+    // Câu "dòng nào": trả lời xong thì chỉ giữ lại dòng đặt đúng. Dòng sai đã được dựng lại ở trên, có tô chỗ lệch.
+    const shown = s.order.filter((i) => !done || (p.lines ? i === s.picked && i === p.setup : i === p.ok || i === s.picked));
     card.innerHTML = `${headHtml(v.mood, v.say, v.more)}${v.trace || ""}
-      <div class="dx-probe" role="group" aria-label="Câu hỏi của gia sư">
-        <p class="dx-ask">${rich(p.ask)}</p><div class="dx-stage"></div>
-        <div class="dx-opts">${s.order.filter((i) => !done || i === p.ok || i === s.picked).map(option).join("")}</div>
-      </div>
-      ${done ? beliefHtml(s) : ""}
+      ${shown.length ? `<div class="dx-probe" role="group" aria-label="Câu hỏi của gia sư">
+        <p class="dx-ask">${p.lines ? "Dòng nào giống cách bạn vừa tính?" : rich(p.ask)}</p>${p.lines ? "" : '<div class="dx-stage"></div>'}
+        <div class="dx-opts${p.lines ? " is-lines" : ""}">${shown.map(option).join("")}</div>
+      </div>` : ""}
+      ${done && s.end ? beliefHtml(s) : ""}
       <div class="dx-foot">
         ${s.more && done ? button("primary", "data-dx-next", "Câu tiếp theo") : ""}
         ${s.end && done ? button("primary", `data-action="retry-question" data-q="${esc(s.q.id)}"`, "Làm lại câu này") : ""}
         ${done && s.end?.kind === "found" && sibling(s.q, s.end.errs) ? button("secondary", "data-dx-sibling", "Câu khác cùng bẫy") : ""}
         ${button("secondary", "data-dx-reveal", "Xem lời giải")}
       </div>`;
-    Scenes.mount(card.querySelector(".dx-stage"), p.scene, { seen: done, picked: s.picked, look: (k) => card.style.setProperty("--look", k) });
+    if (!p.lines) Scenes.mount(card.querySelector(".dx-stage"), p.scene, { seen: done, picked: s.picked, look: (k) => card.style.setProperty("--look", k) });
   }
 
   /** Giấu mọi dấu vết của đáp án đúng trong thẻ câu hỏi; trả hàm khôi phục. */
@@ -261,7 +269,7 @@
       const { dataset } = e.target.closest("button") || {};
       if (!dataset) return;
       if (dataset.dxPick !== undefined) choose(s, Number(dataset.dxPick));
-      else if (dataset.dxNext !== undefined) ask(s);
+      else if (dataset.dxNext !== undefined) ask(s, s.more);
       else if (dataset.dxSibling !== undefined) return goSibling(q, s.end.errs);
       else if (dataset.dxReveal !== undefined) {
         s.closed = true;

@@ -63,25 +63,6 @@
     if (!slot.hidden) slot.scrollIntoView({ block: "nearest" }); // đồ thị thường nằm dưới mép màn hình
   }
 
-  /* ---------- Trang kết quả ---------- */
-  function enhanceResult() {
-    const hist = view.querySelector('a.btn-ghost[href="#/history"]');
-    if (hist && !hist.parentElement.querySelector("[data-p7=mlink]")) {
-      const a = document.createElement("a");
-      a.href = "#/mistakes";
-      a.className = "btn btn-secondary";
-      a.dataset.p7 = "mlink";
-      a.innerHTML = `${ICON.book}Xem sổ tay lỗi sai`;
-      hist.before(a);
-    }
-    // Bài luyện từ sổ tay: liên kết "Luyện lại" mặc định trỏ tới một chuyên đề không có → đưa về sổ tay.
-    view.querySelectorAll('a.btn-primary[href^="#/practice/"]').forEach((a) => {
-      let h = "";
-      try { h = decodeURIComponent(a.getAttribute("href")); } catch { /* bỏ qua */ }
-      if (h.includes("Sổ tay lỗi sai")) a.setAttribute("href", "#/mistakes");
-    });
-  }
-
   /* ---------- M2.2: mục "Đề của tôi" ở đầu #/exams ---------- */
   function enhanceExams() {
     if (view.querySelector("[data-p7=myexams]")) return;
@@ -129,7 +110,6 @@
     raf = 0;
     const v = viewName();
     if (v === "practice" || v === "result") enhanceMarks();
-    if (v === "result") enhanceResult();
     if (v === "exams") enhanceExams();
     enhanceToolsButton();
   }

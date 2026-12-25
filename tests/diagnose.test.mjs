@@ -207,3 +207,96 @@ test("câu điền số: con số lạ không bị gán cho lỗi nào; số đ�
   assert.ok(C.explain(MODELS.phy_11_56, ["uniform"], 0.1, 0.005));
   assert.equal(C.explain(MODELS.phy_11_56, ["uniform"], 0.15, 0.005), null);
 });
+
+/** Mọi cặp (câu, đáp án sai) mà gia sư lên tiếng, kèm câu "dòng nào giống cách bạn vừa tính?" nếu dựng được. */
+const lineCases = [...wrongAnswers()].map(([id, m, o]) => ({ id, m, o, post: C.diagnose(m, o) }))
+  .filter(({ post }) => (C.marginals(post)[0]?.p ?? 0) >= C.P.clue)
+  .map((c) => ({ ...c, probe: C.lineProbe(c.m, c.post, c.o) }));
+
+test("câu 'dòng nào': mỗi dòng tính lại ra đúng con số của nó, dòng đúng không trùng dòng sai, không lộ mảnh bị thiếu", () => {
+  const withLines = lineCases.filter((c) => c.probe);
+  assert.ok(withLines.length >= 150, `${withLines.length}/${lineCases.length}`);
+  for (const { id, m, o, probe, post } of withLines) {
+    assert.ok(probe.lines.length >= 2 && probe.lines.length <= C.P.maxLines, id);
+    assert.equal(new Set(probe.lines).size, probe.lines.length, id);
+    assert.equal(probe.options.length, probe.lines.length + 1, id);
+    assert.ok(probe.keys[0].length, `${id}: dòng đầu là của giả thuyết đang nghi`);
+    if (probe.setup >= 0) assert.equal(probe.keys[probe.setup].length, 0, `${id}: dòng đúng bị coi là dòng sai`);
+    const want = typeof o === "number" ? o : m.values ? m.values[o] : optionValue(bank.get(id).options[o]);
+    probe.lines.forEach((text, i) => {
+      assert.doesNotMatch(text, /undefined|null|\[object|  |(^|= )[×]|[×:]$/, `${id}: ${text}`);
+      const value = evaluate([text.split(" = ")[0], text.split(" = ").slice(1).join(" = ")]);
+      if (probe.keys[i].length && Number.isFinite(want)) assert.ok(C.close(value, want), `${id} ${o}: ${text} → ${value}, cần ${want}`);
+      if (i === probe.setup) assert.ok(C.close(value, m.calc(() => false)), `${id}: ${text}`);
+    });
+    for (const h of post) near(sum(probe.options.map((_, i) => C.answerLikelihood(probe, h, i))), 1, `${id} ${h.key}`);
+  }
+});
+
+test("mắc bẫy một lần mà chưa thật chắc thì phải có bằng chứng thứ hai, nếu còn cách hỏi", () => {
+  let second = 0;
+  for (const { id, m, o, post } of lineCases) {
+    const pick = C.picker(mulberry(4));
+    const probes = probesOf(m, 4);
+    const { probe } = C.nextProbe(post, probes);
+    const top = C.marginals(post)[0].err;
+    if (!(top in probe.traps)) continue;
+    const after = C.update(post, probe, probe.traps[top]);
+    const line = () => C.lineProbe(m, after, o);
+    const again = (e) => C.renew(probe, () => probeOf(e, pick));
+    const next = C.followUp(after, probes, [C.answered(probe, probe.traps[top])], { line, again });
+    const [now] = C.marginals(after);
+    if (now.p >= C.P.found && now.p < C.P.sure && (line() || again(now.err))) { assert.ok(next, `${id} ${o}`); second++; }
+    assert.equal(C.followUp(after, probes, [{}, {}], { line, again }), null, "không bao giờ quá hai câu");
+  }
+  assert.ok(second > 50, String(second));
+});
+
+test("không nhận dòng nào, hoặc nhận dòng đúng: gia sư không được đổ lỗi, dù trước đó đang nghi", () => {
+  for (const { id, probe, post } of lineCases.filter((c) => c.probe)) {
+    const end = (i) => C.verdict(C.update(post, probe, i), [{ id: "x", right: false }, C.answered(probe, i)]).kind;
+    probe.options.forEach((_, i) => {
+      if (i === probe.setup) assert.equal(end(i), "setup", id);
+      else if (!probe.keys[i]?.length) assert.equal(end(i), "unsure", id);
+    });
+    const [h] = post.filter((x) => probe.keys[0].includes(x.key));
+    assert.ok(C.update(post, probe, 0).find((x) => x.key === h.key).p > h.p, `${id}: nhận dòng đó thì phải tin hơn`);
+  }
+});
+
+test("hỏi lại thì đổi số thật; câu chỉ có một bộ số thì không hỏi lại", () => {
+  const pick = C.picker(mulberry(9));
+  const first = probeOf("cycle", pick);
+  const next = C.renew(first, () => probeOf("cycle", pick));
+  assert.equal(next.id, first.id);
+  assert.notEqual(next.ask + next.options, first.ask + first.options);
+  assert.equal(C.renew(first, () => first), null);
+});
+
+test("ai hay sai vì lí do lạ thì gia sư dè dặt dần với người đó", () => {
+  const m = MODELS.phy_11_33;
+  const other = (h) => C.diagnose(m, "D", h).find((x) => x.key === C.OTHER).p;
+  const strange = C.historyFrom(Array(6).fill({ model: MODELS.phy_11_138, observed: 123 }));
+  assert.ok(strange.other.n === 6 && strange.other.hits > 1);
+  assert.ok(other(strange) > other({}));
+});
+
+test("bẫy hay mắc: sập lặp lại thì nổi lên, sau đó tránh được nhiều lần thì lùi xuống; câu sai vì chuyện khác không tính", () => {
+  const fell = { id: "phy_11_33", model: MODELS.phy_11_33, observed: "D" };
+  const right = { ...fell, observed: null };
+  const half = (items) => C.traps(items).find((t) => t.err === "half");
+  assert.equal(half([right, right]), undefined);
+  assert.equal(half([fell]).state, "watch", "một lần chưa đủ để nói là hay mắc");
+  assert.equal(half([fell, fell]).state, "often");
+  assert.equal(half([fell, fell, right, right, right, right]).state, "past");
+  assert.ok(half([right, fell, fell]).p > half([fell, fell, right]).p, "thứ tự có ý nghĩa: lần gần đây nặng hơn");
+  const strange = C.traps([fell, { ...fell, observed: "C" }]).find((t) => t.err === "half");
+  assert.deepEqual([strange.falls, strange.dodges], [1, 0]);
+});
+
+test("đọc câu trả lời đã lưu: dấu phẩy, dấu trừ dài, sai số làm tròn; chữ lạ thì bỏ qua", () => {
+  assert.deepEqual({ ...C.readAnswer("short_answer", " −0,10 ") }, { value: -0.1, slack: 0.005 });
+  assert.deepEqual({ ...C.readAnswer("multiple_choice", "B") }, { value: "B", slack: 0 });
+  for (const t of ["", null, "5 cm", "1/2"]) assert.equal(C.readAnswer("short_answer", t), null);
+  assert.equal(C.readAnswer("multiple_choice", undefined), null);
+});

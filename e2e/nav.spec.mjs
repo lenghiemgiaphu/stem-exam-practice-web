@@ -3,7 +3,7 @@ import { test, expect, openApp, settle, seedHistory, clickChoice } from './fixtu
 
 const GROUPS = {
   'Hôm nay': ['#/', '#/plan'],
-  'Luyện tập': ['#/bank', '#/review', '#/mistakes', '#/flashcards', '#/ai-quiz'],
+  'Luyện tập': ['#/bank', '#/review', '#/mistakes', '#/flashcards', '#/check-ai', '#/ai-quiz'],
   'Thi thử': ['#/exams'],
   'Tiến bộ': ['#/stats', '#/history', '#/profile'],
   'Lớp học': ['#/live', '#/builder'],

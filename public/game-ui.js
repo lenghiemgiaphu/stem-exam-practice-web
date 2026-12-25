@@ -101,10 +101,14 @@
       return { key, label: WEEKDAYS[new Date(y, m - 1, d).getDay()], active: state.days.includes(key), today: key === today };
     });
 
-    const badgeCards = BADGES.map((b) => {
+    // Đã đạt lên trước, rồi đến ba huy hiệu gần đạt nhất; phần còn lại gấp lại để trang không dài lê thê.
+    const ratio = (b) => { if (b.id === "first-step") return 1; const p = b.progress?.(state); return p ? Math.min(1, p[0] / p[1]) : 0; };
+    const earned = BADGES.filter((b) => state.badges[b.id]).sort((a, b) => state.badges[b.id] - state.badges[a.id]);
+    const locked = BADGES.filter((b) => !state.badges[b.id]).sort((a, b) => ratio(b) - ratio(a));
+    const badgeCard = (b) => {
       const got = state.badges[b.id];
       const prog = !got && b.progress ? b.progress(state) : null;
-      return `<li class="card flex gap-3 p-4 ${got ? "" : "bg-slate-50/70"}">
+      return `<li class="fx-badge ${got ? "is-open" : "is-locked"} card flex gap-3 p-4">
         <span class="flex h-12 w-12 flex-none items-center justify-center rounded-2xl text-xl ${got ? TONES[b.tone] : "bg-slate-200 text-slate-400"}"><i class="fa-solid ${got ? b.icon : "fa-lock"}" aria-hidden="true"></i></span>
         <div class="min-w-0">
           <p class="font-bold ${got ? "text-slate-900" : "text-slate-500"}">${esc(b.name)}</p>
@@ -113,7 +117,8 @@
           ${prog ? `<div class="mt-2 flex items-center gap-2"><div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-200"><div class="h-full rounded-full bg-indigo-500" style="width:${Math.min(100, Math.round((prog[0] / prog[1]) * 100))}%"></div></div><span class="text-xs font-semibold text-slate-500">${Math.min(prog[0], prog[1])}/${prog[1]}</span></div>` : ""}
         </div>
       </li>`;
-    }).join("");
+    };
+    const badgeGrid = (items) => `<ul class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${items.map(badgeCard).join("")}</ul>`;
 
     const log = state.log.length
       ? state.log.map((l) => `<li class="flex items-center justify-between gap-3 py-2.5 text-sm"><span class="min-w-0 truncate text-slate-700">${esc(l.label)}</span><span class="flex-none font-bold text-indigo-600">+${l.xp} XP</span></li>`).join("")
@@ -169,7 +174,7 @@
       </div>
 
       <dl data-block="profile.stats" class="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        ${[["Bài đã làm", state.stats.attempts], ["Câu đã trả lời", state.stats.questions], ["Độ chính xác", `${accuracy}%`], ["Trận đấu trực tiếp", state.stats.liveGames]]
+        ${[["Bài đã làm", state.stats.attempts], ["Câu đã trả lời", state.stats.questions], ["Độ chính xác", state.stats.questions ? `${accuracy}%` : "–"], ["Trận đấu trực tiếp", state.stats.liveGames]]
           .map(([k, v]) => `<div class="card p-4"><dt class="text-xs font-semibold text-slate-500">${k}</dt><dd class="mt-1 text-2xl font-extrabold text-slate-900">${v}</dd></div>`)
           .join("")}
       </dl>
@@ -181,7 +186,9 @@
 
     <section data-block="profile.badges" class="mx-auto max-w-6xl px-4 pt-12" aria-labelledby="badge-title">
       <div class="flex flex-wrap items-end justify-between gap-2"><h2 id="badge-title" class="text-2xl font-extrabold tracking-tight text-slate-900">Huy hiệu</h2><p class="text-sm font-semibold text-slate-500">${earnedCount}/${BADGES.length} đã mở khóa</p></div>
-      <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">${badgeCards}</ul>
+      ${earned.length ? badgeGrid(earned) : ""}
+      ${locked.length ? `<h3 class="mt-7 font-extrabold text-slate-900">Gần đạt nhất</h3>${badgeGrid(locked.slice(0, 3))}` : ""}
+      ${locked.length > 3 ? `<details class="pf-more"><summary>Xem ${locked.length - 3} huy hiệu còn lại</summary>${badgeGrid(locked.slice(3))}</details>` : ""}
     </section>
 
     <section class="lay-fit mx-auto grid max-w-6xl gap-5 px-4 pt-12 lg:grid-cols-2">

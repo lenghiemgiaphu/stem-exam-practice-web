@@ -848,7 +848,7 @@
   }
 
   function reviewPanel(q, a, g) {
-    const state = !g.answered ? "blank" : g.fraction === 1 ? "ok" : g.fraction > 0 ? "partial" : "bad";
+    const state = gradeState(g);
     const meta = {
       ok: ["fa-circle-check text-emerald-600", "Chính xác"],
       partial: ["fa-circle-half-stroke text-amber-600", "Đúng một phần"],
@@ -873,7 +873,7 @@
       ${detail ? `<div class="mt-1">${detail}</div>` : ""}
       ${explainBlocks(q)}
       <div class="mt-3 flex flex-wrap gap-2">
-        <button type="button" class="btn btn-sm bg-indigo-600 text-white hover:bg-indigo-700" data-action="ask-ai" data-q="${q.id}">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="ask-ai" data-q="${q.id}">
           <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> Hỏi AI lý do
         </button>
         ${retry}
@@ -896,9 +896,7 @@
     const meta = paper
       ? `<span class="${tag}">${QUESTION_TYPES[q.type].label}</span>`
       : `<span class="rounded-md px-2 py-0.5 text-xs font-bold ${subj.badge}"><i class="fa-solid ${subj.icon} mr-1" aria-hidden="true"></i>${subj.label}</span>
-         ${q.grade ? `<span class="${tag}">Lớp ${q.grade}</span>` : ""}
          <span class="${tag}">${esc(q.topic)}</span>
-         <span class="${tag}">${QUESTION_TYPES[q.type].label}</span>
          ${diffBadge(q)}${spent}`;
 
     const body =
@@ -1844,7 +1842,7 @@
     );
   }
 
-  const practiceLink = (p) => (p.spacedReview ? "#/review" : p.aiQuiz ? `#/ai-quiz/${p.aiQuiz}` : practiceHref(p.subject, p.grade, p.topic, p));
+  const practiceLink = (p) => (p.spacedReview ? "#/review" : p.mistakes ? "#/mistakes" : p.aiQuiz ? `#/ai-quiz/${p.aiQuiz}` : practiceHref(p.subject, p.grade, p.topic, p));
 
   function finishPractice() {
     stopTimer();
@@ -2318,12 +2316,23 @@
     const map = new Map();
     list.forEach((q) => {
       const key = `${q.aiQuiz || ""}|${q.subject}|${q.grade}|${q.topic}`;
-      const row = map.get(key) || { subject: q.subject, grade: q.grade, topic: q.topic, aiQuiz: q.aiQuiz, sum: 0, n: 0 };
+      const row = map.get(key) || { subject: q.subject, grade: q.grade, topic: q.topic, aiQuiz: q.aiQuiz, sum: 0, qs: [] };
       row.sum += gradeQuestion(q, answers[q.id]).fraction;
-      row.n += 1;
+      row.qs.push(q);
       map.set(key, row);
     });
-    return [...map.values()].map((r) => ({ ...r, accuracy: (r.sum / r.n) * 100 })).sort((a, b) => a.accuracy - b.accuracy);
+    return [...map.values()].map((r) => ({ ...r, accuracy: (r.sum / r.qs.length) * 100 })).sort((a, b) => a.accuracy - b.accuracy);
+  }
+
+  const gradeState = (g) => (!g.answered ? "blank" : g.fraction === 1 ? "ok" : g.fraction > 0 ? "partial" : "bad");
+  const TILE = { ok: ["fa-check", "Đúng"], partial: ["fa-circle-half-stroke", "Đúng một phần"], bad: ["fa-xmark", "Sai"], blank: ["fa-minus", "Bỏ trống"] };
+
+  /** Lần làm ngay trước đó của cùng đề hoặc cùng chuyên đề, để so điểm. */
+  function previousAttempt(attempt) {
+    const same = attempt.examId
+      ? (a) => a.examId === attempt.examId
+      : (a) => a.practice && attempt.practice && !attempt.practice.mistakes && !attempt.practice.spacedReview && !a.practice.aiQuiz === !attempt.practice.aiQuiz && ["subject", "grade", "topic"].every((k) => a.practice[k] === attempt.practice[k]);
+    return Store.list().filter((a) => a.createdAt < attempt.createdAt && same(a)).sort((a, b) => b.createdAt - a.createdAt)[0] || null;
   }
 
   function renderResult(id) {
@@ -2333,77 +2342,79 @@
     const list = orderQuestions(attempt.questionIds);
     ctx = { mode: "review", answers: attempt.answers, checked: {}, list, filter: "all", times: attempt.times || {} };
     const breakdown = topicBreakdown(list, attempt.answers);
-    const weak = breakdown.filter((r) => r.accuracy < 60);
-    const weakest = breakdown.find((r) => r.accuracy < 100);
+    const state = new Map(list.map((q) => [q.id, gradeState(gradeQuestion(q, attempt.answers[q.id]))]));
+    const count = (k) => [...state.values()].filter((v) => v === k).length;
+    const missed = list.length - count("ok");
+    const prev = previousAttempt(attempt);
+    const weakest = breakdown.length > 1 && breakdown[0].accuracy < 60 ? breakdown[0] : null;
 
-    const C = 2 * Math.PI * 54;
-    const ringColor = attempt.score >= 8 ? "#10b981" : attempt.score >= 5 ? "#f59e0b" : "#f43f5e";
-    const verdict = attempt.score >= 8 ? "Xuất sắc! Bạn nắm kiến thức rất tốt." : attempt.score >= 5 ? "Khá ổn, hãy củng cố thêm các chuyên đề còn yếu." : "Đừng nản! Hãy luyện lại các chuyên đề bên dưới.";
-    const skipped = list.filter((q) => !gradeQuestion(q, attempt.answers[q.id]).answered).length;
-
+    const tile = (q) => {
+      const n = list.indexOf(q) + 1;
+      const [icon, label] = TILE[state.get(q.id)];
+      return `<li style="--i:${n - 1}"><button type="button" class="rs-tile" data-s="${state.get(q.id)}" data-action="goto-review" data-q="${q.id}" aria-label="Câu ${n}, ${label.toLowerCase()}. Xem lại"><b>${n}</b><i class="fa-solid ${icon}" aria-hidden="true"></i></button></li>`;
+    };
     const topicRows = breakdown
-      .map((r) => {
-        const s = subjOf(r.subject);
-        const tone = r.accuracy >= 80 ? "bg-emerald-500" : r.accuracy >= 60 ? "bg-amber-500" : "bg-rose-500";
-        return `<li class="py-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <p class="min-w-0 text-sm font-semibold text-slate-900"><span class="mr-1.5 rounded px-1.5 py-0.5 text-xs font-bold ${s.badge}">${s.label}${r.grade ? ` ${r.grade}` : ""}</span>${esc(r.topic)}
-              ${r.accuracy < 60 ? '<span class="ml-1.5 rounded bg-rose-100 px-1.5 py-0.5 text-xs font-bold text-rose-700">Cần tập trung</span>' : ""}</p>
-            <span class="text-sm font-bold text-slate-700">${fmtPercent(r.accuracy)}</span>
-          </div>
-          <div class="mt-2 flex items-center gap-3"><div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ${tone}" style="width:${r.accuracy}%"></div></div>
-            <a href="${topicHref(r)}" class="text-xs font-bold text-indigo-600 hover:underline">Luyện tập</a></div>
-        </li>`;
-      })
+      .map((r) => `<li class="rs-row">
+          <div class="rs-topic"><h3>${esc(r.topic)}</h3><p>${r.aiQuiz ? "Quiz AI" : subjOf(r.subject).label}${r.grade ? ` ${r.grade}` : ""}, đúng ${r.qs.filter((q) => state.get(q.id) === "ok").length}/${r.qs.length} câu</p></div>
+          <ul class="rs-tiles" aria-label="Các câu thuộc ${esc(r.topic)}">${r.qs.map(tile).join("")}</ul>
+          ${r.accuracy < 100 ? `<a href="${topicHref(r)}" class="btn btn-ghost btn-sm">Luyện tiếp<span class="sr-only"> chuyên đề ${esc(r.topic)}</span></a>` : ""}
+        </li>`)
       .join("");
+
+    const again = attempt.type === "exam" && attempt.examId
+      ? (cls) => `<button type="button" class="btn ${cls}" data-action="open-exam-settings" data-exam="${attempt.examId}">Làm lại cả đề</button>`
+      : attempt.practice
+        ? (cls) => `<a class="btn ${cls}" href="${practiceLink(attempt.practice)}">${attempt.practice.mistakes ? "Về sổ tay lỗi sai" : "Làm lại cả bài"}</a>`
+        : () => "";
+    const extra = [count("partial") && `đúng một phần ${count("partial")} câu`, count("blank") && `bỏ trống ${count("blank")} câu`].filter(Boolean).join(", ");
+    const legend = Object.entries(TILE).filter(([k]) => count(k)).map(([k, [icon, label]]) => `<span><i class="rs-key fa-solid ${icon}" data-s="${k}" aria-hidden="true"></i>${label}</span>`).join("");
 
     view.innerHTML = `
     <section class="mx-auto max-w-4xl px-4 pt-8">
       ${pageHead(esc(attempt.title), `${attempt.type === "exam" ? "Kết quả bài thi" : "Kết quả luyện tập"} · ${fmtDate(attempt.createdAt)}${attempt.spentSec ? ` · Thời gian làm: ${fmtDuration(attempt.spentSec)}` : ""}`)}
-      <div class="card grid items-center gap-6 p-6 sm:grid-cols-[auto_1fr] sm:p-8">
-        <div class="relative mx-auto h-40 w-40">
-          <svg viewBox="0 0 120 120" class="h-full w-full -rotate-90" role="img" aria-label="Điểm ${fmtScore(attempt.score)} trên 10">
-            <circle cx="60" cy="60" r="54" fill="none" stroke-width="10" class="ring-bg"></circle>
-            <circle id="score-ring" cx="60" cy="60" r="54" fill="none" stroke-width="10" stroke-linecap="round" stroke="${ringColor}" class="ring-fg" stroke-dasharray="${C}" stroke-dashoffset="${C}"></circle>
-          </svg>
-          <div class="absolute inset-0 flex flex-col items-center justify-center"><span class="text-4xl font-extrabold ${scoreTone(attempt.score)}">${fmtScore(attempt.score)}</span><span class="text-xs font-semibold text-slate-500">trên thang 10</span></div>
-        </div>
-        <div>
-          <p class="text-lg font-bold text-slate-900">${verdict}</p>
-          <dl class="mt-4 grid grid-cols-3 gap-3">
-            <div class="rounded-xl bg-slate-50 p-3"><dt class="text-xs font-semibold text-slate-500">Đúng hoàn toàn</dt><dd class="mt-0.5 text-xl font-extrabold text-slate-900">${attempt.correct}/${attempt.total}</dd></div>
-            <div class="rounded-xl bg-slate-50 p-3"><dt class="text-xs font-semibold text-slate-500">Độ chính xác</dt><dd class="mt-0.5 text-xl font-extrabold text-slate-900">${fmtPercent(attempt.accuracy)}</dd></div>
-            <div class="rounded-xl bg-slate-50 p-3"><dt class="text-xs font-semibold text-slate-500">Bỏ trống</dt><dd class="mt-0.5 text-xl font-extrabold text-slate-900">${skipped}</dd></div>
-          </dl>
-          <div class="mt-5 flex flex-wrap gap-2">
-            ${attempt.type === "exam" && attempt.examId ? `<button type="button" class="btn btn-primary" data-action="open-exam-settings" data-exam="${attempt.examId}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Làm lại đề</button>` : attempt.practice ? `<a class="btn btn-primary" href="${practiceLink(attempt.practice)}"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i>Luyện lại</a>` : ""}
-            ${weakest ? `<a href="${topicHref(weakest)}" class="btn btn-secondary"><i class="fa-solid fa-bullseye" aria-hidden="true"></i>Luyện chuyên đề yếu nhất</a>` : ""}
-            <a href="#/history" class="btn btn-ghost">Lịch sử</a>
+      <div class="card rs-hero" data-score="${attempt.score}" data-correct="${attempt.correct}/${attempt.total}" data-acc="${fmtPercent(attempt.accuracy)}" data-skipped="${count("blank")}" data-fresh="${Date.now() - attempt.createdAt < 60000}">
+        <p class="rs-score"><strong>${fmtScore(attempt.score)}</strong><span>/10<span class="sr-only"> điểm</span></span></p>
+        <div class="rs-say">
+          <p class="rs-lead">Đúng ${attempt.correct} trong ${attempt.total} câu${extra ? `, ${extra}` : ""}.</p>
+          <p>${missed ? (weakest ? `Chuyên đề cần ôn trước: <strong>${esc(weakest.topic)}</strong>.` : "Xem lại lời giải các câu chưa đúng rồi làm lại chính những câu đó.") : "Bạn làm đúng hết. Thử một chuyên đề khác hoặc một đề có bấm giờ."}${prev ? ` Lần trước bạn được ${fmtScore(prev.score)} điểm.` : ""}</p>
+          <div class="rs-actions">
+            ${missed ? `<button type="button" class="btn btn-primary" data-action="retry-missed">Làm lại ${missed} câu chưa đúng</button>${again("btn-secondary")}` : again("btn-primary")}
+            <button type="button" class="btn btn-ghost" data-fx="share">Chia sẻ ảnh kết quả</button>
           </div>
         </div>
       </div>
-      ${window.LabGame?.rewardHtml(attempt.reward) || ""}
+      ${window.LabGame?.rewardHtml(attempt.reward, true) || ""}
 
-      <div class="card mt-6 p-6">
-        <h2 class="text-lg font-extrabold text-slate-900">Phân tích theo chuyên đề</h2>
-        <p class="mt-1 text-sm text-slate-500">${weak.length ? `Bạn nên tập trung vào ${weak.length} chuyên đề có độ chính xác dưới 60%.` : "Không có chuyên đề nào dưới 60%. Tiếp tục phát huy!"}</p>
-        <ul class="mt-3 divide-y divide-slate-100">${topicRows}</ul>
+      <div class="rs-map">
+        <div class="rs-map-head"><h2>Từng câu theo chuyên đề</h2><p class="rs-legend">${legend}</p></div>
+        <ul>${topicRows}</ul>
       </div>
 
-      <div class="mt-10 flex flex-wrap items-end justify-between gap-3">
-        <div><h2 class="text-2xl font-extrabold tracking-tight text-slate-900">Xem lại bài làm</h2><p class="text-sm text-slate-500">Bấm “Hỏi AI lý do” dưới mỗi câu để được giải thích thêm.</p></div>
-        <div class="flex gap-2" role="group" aria-label="Lọc câu hỏi">
-          ${[["all", "Tất cả"], ["wrong", "Chưa đúng"], ["right", "Đúng"]].map(([k, l]) => `<button type="button" data-action="filter-review" data-filter="${k}" aria-pressed="${k === "all"}" class="chip">${l}</button>`).join("")}
+      <div class="rs-review-head">
+        <div><h2>Lời giải</h2>${missed ? '<p>Câu chưa đúng được lưu trong <a href="#/mistakes">sổ tay lỗi sai</a>.</p>' : ""}</div>
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Lọc câu hỏi">
+          ${[["wrong", "Chưa đúng", missed], ["right", "Đúng", count("ok")], ["all", "Tất cả", list.length]].filter(([, , n]) => n).map(([k, l, n]) => `<button type="button" data-action="filter-review" data-filter="${k}" class="chip">${l} (${n})</button>`).join("")}
         </div>
       </div>
       <div id="review-list" class="mt-5 grid gap-4"></div>
     </section>`;
 
-    paintReview("all");
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      const ring = $("#score-ring");
-      if (ring) ring.style.strokeDashoffset = String(C * (1 - attempt.score / 10));
-    }));
+    paintReview(missed ? "wrong" : "all");
+  }
+
+  /** Bấm ô số câu ở trang kết quả: câu đang bị bộ lọc ẩn thì hiện tất cả rồi mới cuộn tới. */
+  function gotoReview(qid) {
+    if (!$(`#card-${qid}`)) paintReview("all");
+    gotoCard(qid);
+  }
+
+  /** Luyện lại đúng những câu chưa được trọn điểm của bài vừa xem. */
+  function retryMissed() {
+    const list = ctx.list.filter((q) => gradeQuestion(q, ctx.answers[q.id]).fraction < 1);
+    if (ctx.mode !== "review" || !list.length) return;
+    const { subject, grade } = list[0];
+    startPracticeSession({ list, meta: { subject, grade, topic: "Câu chưa đúng", types: [], levels: [], mistakes: true }, heading: "Làm lại câu chưa đúng" });
+    window.scrollTo(0, 0);
   }
 
   function paintReview(filter) {
@@ -2447,41 +2458,29 @@
     const best = Math.max(...list.map((a) => a.score));
     const recent = list.slice(0, 10).reverse();
 
-    const stat = (label, value, icon) => `<div class="card p-4"><p class="flex items-center gap-2 text-xs font-semibold text-slate-500"><i class="fa-solid ${icon} text-indigo-500" aria-hidden="true"></i>${label}</p><p class="mt-1.5 text-2xl font-extrabold text-slate-900">${value}</p></div>`;
-
     const rows = list
       .map((a) => {
         const isExam = a.type === "exam";
         const again = isExam && a.examId && examById.get(a.examId)
           ? `<button type="button" class="btn btn-ghost btn-sm" data-action="open-exam-settings" data-exam="${a.examId}">Làm lại</button>`
           : a.practice ? `<a class="btn btn-ghost btn-sm" href="${practiceLink(a.practice)}">Làm lại</a>` : "";
-        return `<li class="card flex flex-wrap items-center gap-4 p-4">
-          <span class="flex h-11 w-11 flex-none items-center justify-center rounded-xl ${isExam ? "bg-indigo-100 text-indigo-700" : "bg-sky-100 text-sky-700"}"><i class="fa-solid ${isExam ? "fa-file-lines" : "fa-pen-to-square"}" aria-hidden="true"></i></span>
-          <div class="min-w-0 flex-1 basis-56">
-            <p class="truncate font-bold text-slate-900">${esc(a.title)}</p>
-            <p class="text-xs text-slate-500">${isExam ? "Đề thi" : "Luyện tập"} · ${fmtDate(a.createdAt)} · ${a.correct}/${a.total} câu đúng</p>
-            <div class="mt-2 flex items-center gap-2"><div class="h-1.5 w-40 max-w-full overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full ${a.accuracy >= 80 ? "bg-emerald-500" : a.accuracy >= 50 ? "bg-amber-500" : "bg-rose-500"}" style="width:${a.accuracy}%"></div></div><span class="text-xs font-semibold text-slate-600">${fmtPercent(a.accuracy)}</span></div>
-          </div>
-          <p class="text-2xl font-extrabold ${scoreTone(a.score)}">${fmtScore(a.score)}<span class="text-sm font-semibold text-slate-500">/10</span></p>
-          <div class="flex gap-1.5"><a href="#/result/${a.id}" class="btn btn-secondary btn-sm">Xem lại</a>${again}</div>
+        return `<li class="hs-row">
+          <p class="hs-score">${fmtScore(a.score)}<small>/10</small></p>
+          <div class="hs-main"><p class="hs-title">${esc(a.title)}</p><p class="hs-meta">${isExam ? "Đề thi" : "Luyện tập"}, đúng ${a.correct}/${a.total} câu, ${fmtDate(a.createdAt)}</p></div>
+          <div class="hs-act"><a href="#/result/${a.id}" class="btn btn-secondary btn-sm" aria-label="Xem lại ${esc(a.title)}">Xem lại</a>${again}</div>
         </li>`;
       })
       .join("");
 
     view.innerHTML = `
     <section class="page">
-      ${pageHead("Lịch sử làm bài", `${list.length} lượt làm gần đây của bạn.`, `<button type="button" class="btn btn-ghost btn-sm text-rose-700 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button>`)}
+      ${pageHead("Lịch sử làm bài", "Mở lại bài đã làm để xem lời giải hoặc làm lại.", `<button type="button" class="btn btn-ghost btn-sm text-rose-700 hover:bg-rose-50" data-action="clear-history"><i class="fa-regular fa-trash-can" aria-hidden="true"></i>Xóa lịch sử</button>`)}
       ${banner}
-      <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        ${stat("Lượt làm", list.length, "fa-list-check")}${stat("Điểm trung bình", fmtScore(avg("score")), "fa-chart-line")}${stat("Chính xác TB", fmtPercent(avg("accuracy")), "fa-bullseye")}${stat("Điểm cao nhất", fmtScore(best), "fa-trophy")}
-      </div>
-      <div class="card mt-4 p-5">
-        <h2 class="text-sm font-extrabold text-slate-900">Điểm ${recent.length} lượt gần nhất</h2>
-        <div class="mt-4 flex h-32 items-end gap-2" role="img" aria-label="Biểu đồ điểm các lượt gần nhất">
-          ${recent.map((a) => `<div class="flex h-full flex-1 flex-col items-center justify-end gap-1"><span class="text-[10px] font-bold text-slate-500">${fmtScore(a.score)}</span><div class="w-full max-w-10 rounded-t-md ${a.score >= 8 ? "bg-emerald-500" : a.score >= 5 ? "bg-amber-500" : "bg-rose-500"}" style="height:${Math.max(4, a.score * 10)}%"></div></div>`).join("")}
-        </div>
-      </div>
-      <ul class="mt-6 grid gap-3">${rows}</ul>
+      <ul class="st-facts"><li><b>${list.length}</b><span>lượt làm bài</span></li><li><b>${fmtScore(avg("score"))}</b><span>điểm trung bình</span></li><li><b>${fmtScore(best)}</b><span>điểm cao nhất</span></li></ul>
+      ${recent.length > 1 ? `<h2 class="hs-h">Điểm ${recent.length} lượt gần nhất</h2>
+      <div class="hs-chart" role="img" aria-label="Điểm từ cũ đến mới: ${recent.map((a) => fmtScore(a.score)).join("; ")}">${recent.map((a) => `<span><b>${fmtScore(a.score)}</b><i style="height:${Math.max(2, a.score * 8)}%"></i></span>`).join("")}</div>` : ""}
+      <h2 class="hs-h">Các lượt làm</h2>
+      <ul class="hs-list">${rows}</ul>
     </section>`;
   }
 
@@ -2677,7 +2676,8 @@
    * ===================================================================== */
   const LAZY = { mistakes: ["p7.js", "mistakes.js"], flashcards: ["p7.js", "cards.js"], plan: ["p7.js", "plan.js"], builder: ["p7.js", "builder.js"], "exam-share": ["p7.js", "builder.js"],
     // P8·B: các tệp từng nạp đồng bộ, nay nạp theo route
-    "ai-quiz": ["features.js"], review: ["features.js"], stats: ["features.js"], live: ["live.js"], about: ["about.js"], privacy: ["p7.js", "privacy.js"], profile: ["game-ui.js"] };
+    "ai-quiz": ["features.js"], review: ["features.js"], stats: ["features.js"], live: ["live.js"], about: ["about.js"], privacy: ["p7.js", "privacy.js"], profile: ["game-ui.js"],
+    "check-ai": ["p7.js", "check.css", "check-core.js", "check-data.js", "check.js"] };
   const DIAGNOSE = ["diagnose.css", "diagnose-core.js", "diagnose-errors.js", "diagnose-data.js", "diagnose-scenes.js", "diagnose.js"];
   const TUTORED = new Set(["Math", "Physics"]); // các môn có mô hình lỗi: chỉ hai môn này mới tải gia sư
   const lazyCache = {};
@@ -2744,7 +2744,7 @@
     const [name, ...rest] = parts;
     ddSel = null;
     const navKey = {
-      "": "today", plan: "today", bank: "learn", practice: "learn", review: "learn", mistakes: "learn", flashcards: "learn", "ai-quiz": "learn",
+      "": "today", plan: "today", bank: "learn", practice: "learn", review: "learn", mistakes: "learn", flashcards: "learn", "ai-quiz": "learn", "check-ai": "learn",
       exams: "exam", take: "exam", "exam-share": "exam", stats: "progress", history: "progress", result: "progress", profile: "progress", live: "class", builder: "class",
     }[name] || "";
 
@@ -2753,7 +2753,7 @@
     $("#mobile-menu").classList.add("hidden");
     $("#menu-toggle").setAttribute("aria-expanded", "false");
 
-    const titles = { "": "Hôm nay – LabLuyen", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", privacy: "Quyền riêng tư & dữ liệu – LabLuyen", profile: "Thành tích – LabLuyen", mistakes: "Sổ tay lỗi sai – LabLuyen", flashcards: "Thẻ ghi nhớ – LabLuyen", plan: "Kế hoạch học – LabLuyen", builder: "Trình tạo đề – LabLuyen", "exam-share": "Đề được chia sẻ – LabLuyen" };
+    const titles = { "": "Hôm nay – LabLuyen", bank: "Ngân hàng câu hỏi – LabLuyen", practice: "Luyện tập – LabLuyen", exams: "Đề thi – LabLuyen", take: "Đang làm bài – LabLuyen", result: "Kết quả – LabLuyen", history: "Lịch sử làm bài – LabLuyen", "ai-quiz": "Tạo quiz bằng AI – LabLuyen", review: "Ôn tập ngắt quãng – LabLuyen", stats: "Thống kê kiến thức – LabLuyen", live: "Đấu trắc nghiệm trực tiếp – LabLuyen", about: "Giới thiệu – LabLuyen", privacy: "Quyền riêng tư & dữ liệu – LabLuyen", profile: "Thành tích – LabLuyen", mistakes: "Sổ tay lỗi sai – LabLuyen", flashcards: "Thẻ ghi nhớ – LabLuyen", plan: "Kế hoạch học – LabLuyen", builder: "Trình tạo đề – LabLuyen", "exam-share": "Đề được chia sẻ – LabLuyen", "check-ai": "Bắt lỗi AI – LabLuyen" };
     document.title = titles[name] || "LabLuyen";
     if (name !== "take" && name !== "practice" && name !== "result") ctx = { mode: "none", answers: {}, checked: {}, list: [] };
 
@@ -2766,7 +2766,7 @@
       case "result": renderResult(rest[0]); break;
       case "history": renderHistory(); break;
       case "ai-quiz": case "review": case "stats": case "live": case "about": case "privacy": case "profile":
-      case "mistakes": case "flashcards": case "plan": case "builder": case "exam-share":
+      case "mistakes": case "flashcards": case "plan": case "builder": case "exam-share": case "check-ai":
         if (window.LabFeatures?.[name]) window.LabFeatures[name](rest, params);
         else if (LAZY[name]) lazyRoute(name, rest, params);
         else renderNotFound();
@@ -3062,6 +3062,8 @@
         examFilter[el.dataset.filter] = el.dataset.value;
         renderExams();
         break;
+      case "goto-review": gotoReview(el.dataset.q); break;
+      case "retry-missed": retryMissed(); break;
       case "goto-q":
         gotoCard(el.dataset.q);
         break;

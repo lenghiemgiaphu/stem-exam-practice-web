@@ -81,7 +81,7 @@ export async function seedHistory(page, { attempts = 1, count = 6, wrong = 2, su
 
 export const ROUTES = [
   '#/', '#/bank', '#/exams', '#/history', '#/review', '#/stats', '#/ai-quiz', '#/live', '#/about', '#/profile',
-  '#/mistakes', '#/flashcards', '#/plan', '#/builder', '#/privacy',
+  '#/mistakes', '#/flashcards', '#/plan', '#/builder', '#/privacy', '#/check-ai',
 ]
 
 /** Bấm radio/chip nằm trong <label> bằng toạ độ chuột thật (locator.click() báo timeout vì input bị ẩn). */

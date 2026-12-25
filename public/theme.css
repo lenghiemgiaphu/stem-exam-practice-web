@@ -178,7 +178,6 @@ html.dark .nav-dot.is-part { background: var(--color-amber-700); border-color: v
 html.dark .nav-dot.is-bad { background: var(--color-rose-600); border-color: var(--color-rose-500); color: #fff; }
 html.dark .nav-dot.is-current { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--brand); }
 html.dark .nav-dot.is-flagged::after { border-color: var(--bg); }
-html.dark .ring-bg { stroke: var(--line); }
 
 html.dark .modal-backdrop { background: rgba(0,0,0,.72); }
 html.dark .modal-panel { background: var(--surface); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-3); }

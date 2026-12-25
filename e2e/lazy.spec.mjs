@@ -19,6 +19,7 @@ const DIRECT = [
   ['#/review', 'features.js', /Ôn tập/i],
   ['#/ai-quiz', 'features.js', /quiz/i],
   ['#/about', 'about.js', /LabLuyen|Giới thiệu|câu hỏi thường gặp/i],
+  ['#/check-ai', 'check.js', /Bắt lỗi AI/],
   ['#/profile', 'game-ui.js', /Nhiệm vụ|Thành tích|cấp/i],
 ]
 for (const [hash, file, re] of DIRECT) {
@@ -85,7 +86,7 @@ test.describe('offline sau khi cài service worker', () => {
     await settle(page)
     await page.waitForFunction(() => !!navigator.serviceWorker.controller)
     await context.setOffline(true)
-    for (const [hash, re] of [['#/stats', /Thống kê/i], ['#/about', /LabLuyen|Giới thiệu/i], ['#/profile', /Nhiệm vụ|Thành tích/i], ['#/live', /Live|Arena|phòng/i]]) {
+    for (const [hash, re] of [['#/stats', /Thống kê/i], ['#/about', /LabLuyen|Giới thiệu/i], ['#/profile', /Nhiệm vụ|Thành tích/i], ['#/live', /Live|Arena|phòng/i], ['#/check-ai', /Bắt lỗi AI/]]) {
       await page.evaluate((h) => { location.hash = h }, hash)
       await settle(page)
       await expect(page.locator('#view')).toContainText(re)

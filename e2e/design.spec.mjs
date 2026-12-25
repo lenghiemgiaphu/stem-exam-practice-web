@@ -2,7 +2,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { test, expect, openApp, settle, seedHistory } from './fixtures.mjs'
 
-const PAGES = ['#/bank', '#/exams', '#/review', '#/stats', '#/history', '#/profile', '#/mistakes', '#/flashcards', '#/plan', '#/ai-quiz', '#/builder', '#/privacy']
+const PAGES = ['#/bank', '#/exams', '#/review', '#/stats', '#/history', '#/profile', '#/mistakes', '#/flashcards', '#/plan', '#/ai-quiz', '#/builder', '#/privacy', '#/check-ai']
 
 for (const width of [360, 1280]) {
   test(`${width}px: tiêu đề mọi trang cùng lề trái, cùng cỡ và cùng khoảng cách với header`, async ({ page }) => {

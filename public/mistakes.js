@@ -1,4 +1,4 @@
-/* mistakes.js — P7·M1.3/M1.4: #/mistakes (Sổ tay lỗi sai + tab "Đã đánh dấu").
+/* mistakes.js — P7·M1.3/M1.4: #/mistakes (Sổ tay lỗi sai + tab "Bẫy hay mắc" + tab "Đã đánh dấu").
  * Nguồn lỗi do LabP7.Mistakes.sync() tính từ lịch sử; ghi chú/⭐ do LabP7.Marks (dùng chung với study.js). */
 (() => {
   "use strict";
@@ -9,6 +9,7 @@
   const DIFF = typeof DIFFICULTY !== "undefined" ? DIFFICULTY : {};
   const QT = typeof QUESTION_TYPES !== "undefined" ? QUESTION_TYPES : {};
   const PAGE = 20;
+  const TRAPS = ["diagnose.css", "diagnose-core.js", "diagnose-errors.js", "diagnose-data.js", "diagnose-map.js"]; // tab "Bẫy hay mắc"
 
   const state = { tab: "all", subject: "", grade: "", topic: "", level: "", status: "open", shown: PAGE };
   let entries = [];
@@ -139,14 +140,16 @@
       ${overviewHtml()}
       <div class="p7-tabs" role="tablist" aria-label="Loại sổ tay">
         <button type="button" role="tab" id="p7m-tab-all" aria-selected="${state.tab === "all"}" data-p7m="tab" data-tab="all">Câu từng sai (${real.length})</button>
+        <button type="button" role="tab" id="p7m-tab-traps" aria-selected="${state.tab === "traps"}" data-p7m="tab" data-tab="traps">Bẫy hay mắc</button>
         <button type="button" role="tab" id="p7m-tab-star" aria-selected="${state.tab === "star"}" data-p7m="tab" data-tab="star">Đã đánh dấu ⭐ (${entries.filter((e) => e.mark.star).length})</button>
       </div>
       <div id="p7m-panel" role="tabpanel">
         ${state.tab === "all" ? filtersHtml() : ""}
-        <div id="p7m-bar" class="p7-bar"></div>
-        <div id="p7m-list"></div>
+        ${state.tab === "traps" ? '<div id="p7m-traps" aria-busy="true"><p class="p7-muted" role="status">Đang tải…</p></div>' : '<div id="p7m-bar" class="p7-bar"></div><div id="p7m-list"></div>'}
       </div></section>`;
-    paintList();
+    if (state.tab === "traps") {
+      App.callHook("trapMap", TRAPS, () => { const host = document.getElementById("p7m-traps"); if (host) host.innerHTML = '<p class="p7-muted" role="alert">Không tải được phần này. Hãy kiểm tra kết nối mạng rồi thử lại.</p>'; });
+    } else paintList();
   }
 
   function startPractice(ids) {

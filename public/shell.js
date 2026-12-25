@@ -37,7 +37,7 @@
   // Menu 5 nhóm. Router (app.js, navKey) đánh dấu nhóm đang mở; các trang trong nhóm hiện ở #subnav. Thêm trang mới = thêm một dòng ở đây + navKey.
   const SECTIONS = {
     today: [["#/", "Hôm nay"], ["#/plan", "Kế hoạch học"]],
-    learn: [["#/bank", "Chuyên đề"], ["#/review", "Ôn tập"], ["#/mistakes", "Sổ tay lỗi sai"], ["#/flashcards", "Thẻ ghi nhớ"], ["#/ai-quiz", "Quiz AI"]],
+    learn: [["#/bank", "Chuyên đề"], ["#/review", "Ôn tập"], ["#/mistakes", "Sổ tay lỗi sai"], ["#/flashcards", "Thẻ ghi nhớ"], ["#/check-ai", "Bắt lỗi AI"], ["#/ai-quiz", "Quiz AI"]],
     progress: [["#/stats", "Thống kê"], ["#/history", "Lịch sử"], ["#/profile", "Thành tích"]],
     class: [["#/live", "Đấu trực tiếp"], ["#/builder", "Trình tạo đề"]],
   };
@@ -155,6 +155,7 @@
     { id: "p:bank", label: "Ngân hàng câu hỏi", href: "#/bank", icon: "fa-book-open", extra: "luyen tap cau hoi" },
     { id: "p:exams", label: "Đề thi thử", href: "#/exams", icon: "fa-file-pen", extra: "de thi thu kiem tra" },
     { id: "p:ai", label: "Quiz AI", href: "#/ai-quiz", icon: "fa-wand-magic-sparkles", extra: "tao quiz tai lieu" },
+    { id: "p:check", label: "Bắt lỗi AI", href: "#/check-ai", icon: "fa-magnifying-glass", extra: "bat loi ai kiem tra loi giai tim buoc sai" },
     { id: "p:live", label: "Đấu trực tiếp", href: "#/live", icon: "fa-bolt", extra: "live phong dau" },
     { id: "p:stats", label: "Thống kê kiến thức", href: "#/stats", icon: "fa-chart-column", extra: "thong ke" },
     { id: "p:review", label: "Ôn tập ngắt quãng", href: "#/review", icon: "fa-rotate", extra: "on tap" },

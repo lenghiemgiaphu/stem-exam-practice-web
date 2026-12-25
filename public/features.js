@@ -563,12 +563,16 @@
     return { rows, responses, attemptCount, accuracy: responses ? fractionSum / responses : 0 };
   }
 
-  const tone = (wrong) =>
-    wrong >= 0.5
-      ? { bar: "bg-rose-500", text: "text-rose-600", chip: "bg-rose-100 text-rose-700", label: "Cần giảng lại" }
-      : wrong >= 0.3
-        ? { bar: "bg-amber-500", text: "text-amber-600", chip: "bg-amber-100 text-amber-800", label: "Nên ôn thêm" }
-        : { bar: "bg-emerald-500", text: "text-emerald-700", chip: "bg-emerald-100 text-emerald-700", label: "Nắm tốt" };
+  const MIN_ANSWERS = 3; // dưới 3 câu thì chưa kết luận mạnh hay yếu
+  /** Mức nắm bài của một chuyên đề. `cls` quyết định màu, chữ khác nhau giữa người học và giáo viên. */
+  const tone = (r, isClass) =>
+    r.n < MIN_ANSWERS
+      ? { cls: "is-few", label: "Chưa đủ dữ liệu" }
+      : r.wrongRate >= 0.5
+        ? { cls: "is-bad", label: isClass ? "Cần giảng lại" : "Cần ôn lại" }
+        : r.wrongRate >= 0.3
+          ? { cls: "is-mid", label: "Nên ôn thêm" }
+          : { cls: "is-ok", label: "Nắm tốt" };
 
   const statsState = { mode: "mine", subject: "all" };
 
@@ -610,31 +614,21 @@
   const SUBJECT_KEYS = Object.keys(SUBJECTS);
   const DAY = 86_400_000;
 
-  /** Radar 5 môn (độ chính xác). Môn chưa có dữ liệu vẽ ở tâm và ghi "chưa có". */
-  function radarSvg(rows) {
-    const acc = SUBJECT_KEYS.map((k) => {
+  /** Mỗi môn một thanh. Môn chưa làm thì ghi rõ, không vẽ thành 0%. */
+  function subjectBars(rows) {
+    return `<ul class="st-subj">${SUBJECT_KEYS.map((k) => {
       let sum = 0;
       let n = 0;
       rows.forEach((r) => { if (r.subject === k) { sum += r.sum; n += r.n; } });
-      return { label: subjOf(k).label, v: n ? sum / n : null };
-    });
-    const cx = 160, cy = 150, R = 92;
-    const at = (i, f) => { const a = -Math.PI / 2 + (i * 2 * Math.PI) / acc.length; return [cx + R * f * Math.cos(a), cy + R * f * Math.sin(a)]; };
-    const ring = (f) => `<polygon class="st-grid" points="${acc.map((_, i) => at(i, f).map((x) => x.toFixed(1)).join(",")).join(" ")}"/>`;
-    const poly = acc.map((a, i) => at(i, a.v ?? 0).map((x) => x.toFixed(1)).join(",")).join(" ");
-    const labels = acc.map((a, i) => {
-      const [x, y] = at(i, 1.3);
-      const anchor = x < cx - 8 ? "end" : x > cx + 8 ? "start" : "middle";
-      return `<text class="st-axis" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}">${esc(a.label)}</text><text class="st-axis-v" x="${x.toFixed(1)}" y="${(y + 14).toFixed(1)}" text-anchor="${anchor}">${a.v == null ? "chưa có" : pct(a.v)}</text>`;
-    }).join("");
-    const label = `Độ chính xác theo môn: ${acc.map((a) => `${a.label} ${a.v == null ? "chưa có dữ liệu" : pct(a.v)}`).join(", ")}`;
-    return `<svg class="st-radar" viewBox="0 0 320 300" role="img" aria-label="${esc(label)}">${[0.25, 0.5, 0.75, 1].map(ring).join("")}
-      ${acc.map((_, i) => `<line class="st-grid" x1="${cx}" y1="${cy}" x2="${at(i, 1)[0].toFixed(1)}" y2="${at(i, 1)[1].toFixed(1)}"/>`).join("")}
-      <polygon class="st-area" points="${poly}"/>${acc.map((a, i) => (a.v == null ? "" : `<circle class="st-dot" r="4" cx="${at(i, a.v)[0].toFixed(1)}" cy="${at(i, a.v)[1].toFixed(1)}"><title>${esc(a.label)}: ${pct(a.v)}</title></circle>`)).join("")}${labels}</svg>`;
+      const label = subjOf(k).label;
+      return n
+        ? `<li><span class="st-subj-name">${esc(label)}</span><span class="st-meter" aria-hidden="true"><i style="width:${Math.round((sum / n) * 100)}%"></i></span><span class="st-subj-v"><b>${pct(sum / n)}</b> ${n} câu</span></li>`
+        : `<li class="is-none"><span class="st-subj-name">${esc(label)}</span><span class="st-subj-v">Chưa làm câu nào</span></li>`;
+    }).join("")}</ul>`;
   }
 
-  /** Đường xu hướng độ chính xác 14 ngày gần nhất. */
-  function trendSvg(students, subject) {
+  /** Độ chính xác từng ngày trong 14 ngày gần nhất, mỗi ngày một cột. */
+  function trendDays(students, subject) {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const days = Array.from({ length: 14 }, (_, i) => { const d = new Date(today); d.setDate(today.getDate() - (13 - i)); return { t: d.getTime(), sum: 0, n: 0 }; });
@@ -651,29 +645,29 @@
         s.n++;
       });
     }));
-    const W = 560, H = 200, L = 38, B = 28, T = 12, Rr = 12;
-    const x = (i) => L + (i * (W - L - Rr)) / 13;
-    const y = (v) => T + (1 - v) * (H - T - B);
-    const have = days.map((d, i) => (d.n ? { i, v: d.sum / d.n, d } : null)).filter(Boolean);
-    const line = have.map((p) => `${x(p.i).toFixed(1)},${y(p.v).toFixed(1)}`).join(" ");
-    const grid = [0, 0.5, 1].map((v) => `<line class="st-grid" x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}"/><text class="st-axis-s" x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v * 100}%</text>`).join("");
-    const ticks = days.map((d, i) => (i % 2 === 0 || i === 13 ? `<text class="st-axis-s" x="${x(i).toFixed(1)}" y="${H - 8}" text-anchor="middle">${new Date(d.t).getDate()}/${new Date(d.t).getMonth() + 1}</text>` : "")).join("");
-    const label = have.length ? `Xu hướng độ chính xác 14 ngày: ${have.map((p) => `${new Date(p.d.t).getDate()}/${new Date(p.d.t).getMonth() + 1} ${pct(p.v)}`).join(", ")}` : "Chưa có dữ liệu trong 14 ngày gần nhất";
+    const have = days.filter((d) => d.n);
+    const dm = (t) => `${new Date(t).getDate()}/${new Date(t).getMonth() + 1}`;
+    const label = have.length ? `Độ chính xác 14 ngày: ${have.map((d) => `${dm(d.t)} ${pct(d.sum / d.n)}`).join(", ")}` : "Chưa có dữ liệu trong 14 ngày gần nhất";
     return {
       count: have.length,
-      html: `<svg class="st-trend" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${grid}${ticks}
-        ${have.length > 1 ? `<polyline class="st-line" points="${line}"/>` : ""}${have.map((p) => `<circle class="st-dot" r="4.5" cx="${x(p.i).toFixed(1)}" cy="${y(p.v).toFixed(1)}"><title>${new Date(p.d.t).toLocaleDateString("vi-VN")}: ${pct(p.v)} (${p.d.n} câu)</title></circle>`).join("")}</svg>`,
+      html: `<div class="st-days" role="img" aria-label="${esc(label)}">${days.map((d, i) => {
+        const v = d.n ? Math.round((d.sum / d.n) * 100) : 0;
+        return `<span class="st-day${d.n ? "" : " is-none"}"${d.n ? ` title="${dm(d.t)}: ${v}% trên ${d.n} câu"` : ""}><span class="st-day-plot">${d.n ? `<b>${v}</b><i style="height:${Math.max(3, v * 0.8)}%"></i>` : "<i></i>"}</span><small>${i === 13 ? "Nay" : (13 - i) % 3 === 0 ? dm(d.t) : ""}</small></span>`;
+      }).join("")}</div>`,
     };
   }
 
   const hmBucket = (v) => (v == null ? "none" : v < 0.5 ? "bad" : v < 0.7 ? "mid" : "ok");
   function heatmapHtml(stats, students) {
-    const cols = stats.rows.filter((r) => r.students.size >= 2).slice(0, 10);
+    const cols = stats.rows.filter((r) => r.students.size >= 2).sort((a, b) => b.students.size - a.students.size || b.n - a.n).slice(0, 10);
     const rows = students
       .map((st) => {
         const cells = cols.map((c) => { const s = c.students.get(st.name); return s && s.n ? s.sum / s.n : null; });
-        const vals = cells.filter((v) => v != null);
-        return { name: st.name, cells, avg: vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null };
+        // TB tính trên mọi câu em đó đã làm, không chỉ 10 cột đang hiện, để khớp với mục "Học sinh cần hỗ trợ"
+        let sum = 0;
+        let n = 0;
+        stats.rows.forEach((r) => { const s = r.students.get(st.name); if (s) { sum += s.sum; n += s.n; } });
+        return { name: st.name, cells, avg: n ? sum / n : null };
       })
       .filter((r) => r.avg != null)
       .sort((a, b) => a.avg - b.avg);
@@ -681,13 +675,13 @@
     return `<div class="st-hm-wrap"><table class="st-hm"><caption class="sr-only">Độ chính xác của từng học sinh theo chuyên đề, học sinh yếu nhất ở trên cùng</caption>
       <thead><tr><th scope="col" class="st-hm-name">Học sinh</th>${cols.map((c) => `<th scope="col" class="st-hm-col" title="${esc(c.topic)}"><span>${esc(clip(c.topic, 22))}</span></th>`).join("")}<th scope="col" class="st-hm-col"><span>TB</span></th></tr></thead>
       <tbody>${rows.map((r) => `<tr><th scope="row" class="st-hm-name">${esc(r.name)}</th>${r.cells.map((v, i) => `<td class="st-hm-c st-hm-${hmBucket(v)}" title="${esc(cols[i].topic)}: ${v == null ? "chưa làm" : pct(v)}">${v == null ? "–" : Math.round(v * 100)}</td>`).join("")}<td class="st-hm-c st-hm-${hmBucket(r.avg)} st-hm-avg">${Math.round(r.avg * 100)}</td></tr>`).join("")}</tbody></table></div>
-      <ul class="st-hm-key" aria-label="Chú giải bảng nhiệt"><li><i class="st-hm-bad"></i>Dưới 50% · cần hỗ trợ</li><li><i class="st-hm-mid"></i>50–69%</li><li><i class="st-hm-ok"></i>Từ 70% · nắm tốt</li><li><i class="st-hm-none"></i>Chưa làm</li><li class="st-muted">Giá trị là % câu đúng. Hiển thị tối đa 10 chuyên đề có nhiều học sinh làm nhất.</li></ul>`;
+      <ul class="st-hm-key" aria-label="Chú giải bảng nhiệt"><li><i class="st-hm-bad"></i>Dưới 50% · cần hỗ trợ</li><li><i class="st-hm-mid"></i>50–69%</li><li><i class="st-hm-ok"></i>Từ 70% · nắm tốt</li><li><i class="st-hm-none"></i>Chưa làm</li><li class="st-muted">Giá trị là % câu đúng, cột TB tính trên mọi câu đã làm. Hiển thị tối đa 10 chuyên đề có nhiều học sinh làm nhất.</li></ul>`;
   }
 
-  const STATS_LEAD = "Xem chuyên đề nào hay sai nhất để biết nên ôn gì trước.";
+  const STATS_LEAD = "Bạn đang mạnh ở đâu, và nên ôn gì trước.";
   const statsSkeleton = () => `<section class="page" aria-busy="true">${App.pageHead("Thống kê kiến thức", STATS_LEAD)}
     <p class="sr-only" role="status">Đang tính toán thống kê…</p>
-    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">${'<div class="st-skel st-skel-card"></div>'.repeat(4)}</div>
+    <div class="st-skel st-skel-card mt-6"></div>
     <div class="mt-6 grid gap-4 lg:grid-cols-2"><div class="st-skel st-skel-chart"></div><div class="st-skel st-skel-chart"></div></div>
     <div class="mt-6 grid gap-3">${'<div class="st-skel st-skel-row"></div>'.repeat(4)}</div></section>`;
 
@@ -707,17 +701,17 @@
     if (statsState.subject !== "all" && !present.has(statsState.subject)) statsState.subject = "all";
     const stats = computeStats(students, statsState.subject);
     const allStats = statsState.subject === "all" ? stats : computeStats(students, "all");
-    const needReview = stats.rows.filter((r) => r.wrongRate >= 0.4 && r.n >= 3);
+    const needReview = stats.rows.filter((r) => r.wrongRate >= 0.4 && r.n >= MIN_ANSWERS);
+    // chuyên đề đủ dữ liệu xếp trước, trong mỗi nhóm yếu nhất lên đầu
+    const ordered = [...stats.rows.filter((r) => r.n >= MIN_ANSWERS), ...stats.rows.filter((r) => r.n < MIN_ANSWERS)];
     const isClass = statsState.mode === "class";
     const hasDemo = cls.students.some((s) => s.demo);
-    const trend = trendSvg(students, statsState.subject);
+    const trend = trendDays(students, statsState.subject);
 
     const seg = (key, label, icon) =>
       `<button type="button" data-mode="${key}" aria-pressed="${statsState.mode === key}" class="chip"><i class="fa-solid ${icon}" aria-hidden="true"></i>${label}</button>`;
 
-    const kpi = (label, value, icon, color) =>
-      `<div class="card flex items-center gap-4 p-4"><span class="flex h-11 w-11 flex-none items-center justify-center rounded-xl ${color}"><i class="fa-solid ${icon}" aria-hidden="true"></i></span>
-        <div><p class="text-xs font-semibold text-slate-500">${label}</p><p class="text-2xl font-extrabold text-slate-900">${value}</p></div></div>`;
+    const fact = (value, label) => `<li><b>${value}</b><span>${label}</span></li>`;
 
     const empty = isClass
       ? `<div class="st-empty"><h2 class="mt-4 text-lg font-extrabold text-slate-900">Chưa có dữ liệu lớp học</h2>
@@ -728,28 +722,23 @@
           <a href="#/bank" class="btn btn-primary mt-5">Bắt đầu luyện tập</a></div>`;
 
     const rowHtml = (r) => {
-      const t = tone(r.wrongRate);
+      const t = tone(r, isClass);
       const s = subjOf(r.subject);
-      return `<li><details class="group card overflow-hidden">
-        <summary class="flex cursor-pointer list-none flex-col gap-2 p-4 sm:flex-row sm:items-center sm:gap-4">
-          <div class="min-w-0 sm:w-64 sm:flex-none">
-            <p class="truncate font-bold text-slate-900">${esc(r.topic)}</p>
-            <p class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500"><span class="rounded-md px-1.5 py-0.5 font-bold ${s.badge}">${r.aiQuiz ? "Quiz AI" : s.label}</span>${r.grade ? `Lớp ${r.grade}` : ""}</p>
-          </div>
-          <div class="flex min-w-0 flex-1 items-center gap-3">
-            <div class="h-3 flex-1 overflow-hidden rounded-full bg-slate-100" role="img" aria-label="Tỉ lệ sai ${pct(r.wrongRate)}"><div class="h-full rounded-full ${t.bar}" style="width:${Math.max(3, Math.round(r.wrongRate * 100))}%"></div></div>
-            <span class="w-12 flex-none text-right text-sm font-extrabold ${t.text}">${pct(r.wrongRate)}</span>
-          </div>
-          <div class="flex flex-none items-center gap-3"><span class="rounded-md px-2 py-0.5 text-xs font-bold ${t.chip}">${t.label}</span>
-            <span class="w-16 text-right text-xs text-slate-500">${r.n} lượt</span>
-            <i class="fa-solid fa-chevron-down text-xs text-slate-400 transition group-open:rotate-180" aria-hidden="true"></i></div>
+      const right = pct(1 - r.wrongRate);
+      return `<li><details class="st-topic ${t.cls} group">
+        <summary>
+          <span class="st-topic-name"><b>${esc(r.topic)}</b><small>${r.aiQuiz ? "Quiz AI" : s.label}${r.grade ? ` ${r.grade}` : ""}, ${r.n} ${isClass ? "lượt trả lời" : "câu đã làm"}</small></span>
+          <span class="st-meter" aria-hidden="true"><i style="width:${right}"></i></span>
+          <span class="st-topic-v">${right}<span class="sr-only"> đúng</span></span>
+          <span class="st-topic-tag">${t.label}</span>
+          <i class="fa-solid fa-chevron-down st-topic-chev" aria-hidden="true"></i>
         </summary>
-        <div class="grid gap-5 border-t border-slate-200 bg-slate-50 p-4 lg:grid-cols-2">
+        <div class="st-topic-body grid gap-5 lg:grid-cols-2">
           <div><h3 class="text-sm font-bold text-slate-900">Câu sai nhiều nhất</h3>
             ${
               r.hardest.length
                 ? `<ul class="mt-2 grid gap-2">${r.hardest
-                    .map((h) => `<li class="rounded-xl bg-white p-3 text-sm ring-1 ring-slate-200"><p class="text-slate-800">${esc(clip(h.q.questionText, 150))}</p><p class="mt-1 text-xs font-bold text-rose-600">${pct(1 - h.sum / h.n)} sai · ${h.n} lượt</p></li>`)
+                    .map((h) => `<li class="rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200"><p class="text-slate-800">${esc(clip(h.q.questionText, 150))}</p><p class="mt-1 text-xs font-bold text-rose-600">Sai ${pct(1 - h.sum / h.n)} trong ${h.n} lượt</p></li>`)
                     .join("")}</ul>`
                 : `<p class="mt-2 text-sm text-slate-500">Chưa có câu nào sai đáng kể.</p>`
             }</div>
@@ -757,23 +746,22 @@
             ${
               isClass
                 ? r.weak.length
-                  ? `<p class="mt-2 text-sm text-slate-700">${r.weak.length}/${r.students.size} học sinh đạt dưới 50% ở chủ đề này:</p><ul class="mt-2 flex flex-wrap gap-1.5">${r.weak.map((n) => `<li class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">${esc(n)}</li>`).join("")}</ul>`
-                  : `<p class="mt-2 text-sm text-slate-500">Không có học sinh nào dưới 50% ở chủ đề này.</p>`
-                : `<p class="mt-2 text-sm text-slate-700">Ôn lại lý thuyết chủ đề này rồi luyện tập thêm để cải thiện tỉ lệ đúng.</p>`
+                  ? `<p class="mt-2 text-sm text-slate-700">${r.weak.length}/${r.students.size} học sinh đạt dưới 50% ở chuyên đề này:</p><ul class="mt-2 flex flex-wrap gap-1.5">${r.weak.map((n) => `<li class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">${esc(n)}</li>`).join("")}</ul>`
+                  : `<p class="mt-2 text-sm text-slate-500">Không có học sinh nào dưới 50% ở chuyên đề này.</p>`
+                : `<p class="mt-2 text-sm text-slate-700">${r.n < MIN_ANSWERS ? `Bạn mới làm ${r.n} câu ở chuyên đề này. Làm thêm vài câu để biết mình nắm đến đâu.` : r.wrongRate >= 0.3 ? "Xem lại lời giải các câu sai bên cạnh, rồi luyện thêm một lượt." : "Bạn đang làm tốt chuyên đề này. Thử mức khó hơn khi luyện tiếp."}</p>`
             }
-            <a href="${topicHref(r)}" class="btn btn-secondary btn-sm mt-3">Luyện tập chủ đề này</a></div>
+            <a href="${topicHref(r)}" class="btn btn-secondary btn-sm mt-3">Luyện chuyên đề này</a></div>
         </div>
       </details></li>`;
     };
 
     // Thẻ "Ôn các chuyên đề này trước": có nút bắt đầu luyện ngay
-    const firstList = needReview.length ? needReview : isClass ? [] : stats.rows.filter((r) => r.wrongRate > 0).slice(0, 3);
+    const firstList = (needReview.length ? needReview : isClass ? [] : ordered.filter((r) => r.wrongRate > 0 && r.n >= MIN_ANSWERS)).slice(0, 3);
     const reviewFirst = firstList.length
-      ? `<div class="st-first${needReview.length ? "" : " is-soft"}">
-          <h2 class="flex items-center gap-2 font-extrabold"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i>${isClass ? `Nên giảng lại ${Math.min(3, firstList.length)} chủ đề này trước` : "Ôn các chuyên đề này trước"}</h2>
-          ${needReview.length || isClass ? "" : `<p class="mt-1 text-sm">Chưa có chuyên đề nào sai nhiều, đây là những chuyên đề bạn còn yếu nhất.</p>`}
-          <ol class="mt-3 grid gap-3 sm:grid-cols-3">${firstList.slice(0, 3).map((r, i) => `<li class="st-first-item"><p class="text-xs font-bold text-rose-600">#${i + 1} · ${pct(r.wrongRate)} sai</p><p class="mt-1 font-bold text-slate-900">${esc(r.topic)}</p><p class="mt-0.5 text-xs text-slate-500">${r.aiQuiz ? "Quiz AI" : subjOf(r.subject).label} · ${r.n} lượt trả lời</p>
-            ${isClass ? "" : `<a href="${topicHref(r)}" class="btn btn-primary btn-sm mt-3">Bắt đầu luyện ngay</a>`}</li>`).join("")}</ol></div>`
+      ? `<section class="st-first" aria-labelledby="st-first-h">
+          <h2 id="st-first-h">${isClass ? `Nên giảng lại ${firstList.length} chuyên đề này trước` : "Ôn các chuyên đề này trước"}</h2>
+          <ol>${firstList.map((r, i) => `<li><span class="st-first-name"><b>${esc(r.topic)}</b><small>${r.aiQuiz ? "Quiz AI" : subjOf(r.subject).label}${r.grade ? ` ${r.grade}` : ""}, đúng ${pct(1 - r.wrongRate)} trong ${r.n} ${isClass ? "lượt trả lời" : "câu"}</small></span>
+            ${isClass ? "" : `<a href="${topicHref(r)}" class="btn ${i ? "btn-secondary" : "btn-primary"} btn-sm" aria-label="Luyện ${esc(r.topic)}">Luyện ngay</a>`}</li>`).join("")}</ol></section>`
       : "";
 
     // --- chế độ lớp ---
@@ -803,7 +791,7 @@
     view.innerHTML = `
     <section class="st-root page">
       <div class="st-print-head"><h2>Báo cáo ${isClass ? "lớp học" : "cá nhân"} · Thống kê kiến thức LabLuyen</h2><p>Ngày xuất: ${new Date().toLocaleDateString("vi-VN")} · ${students.length} học sinh · Môn: ${statsState.subject === "all" ? "tất cả" : esc(subjOf(statsState.subject).label)}</p></div>
-      ${App.pageHead("Thống kê kiến thức", STATS_LEAD)}
+      ${App.pageHead("Thống kê kiến thức", isClass ? "Lớp đang vướng chuyên đề nào, và em nào cần giúp trước." : STATS_LEAD)}
       <div class="st-noprint flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap gap-2">${seg("mine", "Của tôi", "fa-user")}${seg("class", "Cả lớp (giáo viên)", "fa-users")}</div>
         <div class="flex flex-wrap items-center gap-2">
@@ -823,24 +811,19 @@
       ${
         !stats.responses
           ? empty
-          : `<div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              ${kpi(isClass ? "Học sinh" : "Số lượt làm", isClass ? students.length : stats.attemptCount, isClass ? "fa-users" : "fa-pen-to-square", "bg-indigo-100 text-indigo-700")}
-              ${kpi("Lượt trả lời", stats.responses, "fa-list-check", "bg-sky-100 text-sky-700")}
-              ${kpi("Độ chính xác TB", pct(stats.accuracy), "fa-bullseye", "bg-emerald-100 text-emerald-700")}
-              ${kpi("Chủ đề cần ôn", needReview.length, "fa-triangle-exclamation", "bg-rose-100 text-rose-700")}
-            </div>
-
-            <div class="mt-6 grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-              <div class="card p-5"><h2 class="font-extrabold text-slate-900">Độ chính xác theo môn</h2><p class="mt-0.5 text-xs text-slate-500">Radar 5 môn, tính trên mọi câu đã làm.</p>${radarSvg(allStats.rows)}</div>
-              <div class="card p-5"><h2 class="font-extrabold text-slate-900">Xu hướng 14 ngày</h2><p class="mt-0.5 text-xs text-slate-500">Độ chính xác trung bình mỗi ngày có làm bài.</p>${trend.html}${trend.count < 2 ? `<p class="st-muted mt-1">Cần làm bài ở ít nhất 2 ngày khác nhau để thấy đường xu hướng.</p>` : ""}</div>
-            </div>
-
+          : `<ul class="st-facts">
+              ${fact(isClass ? students.length : stats.attemptCount, isClass ? "học sinh" : "lượt làm bài")}${fact(stats.responses, isClass ? "lượt trả lời" : "câu đã trả lời")}${fact(pct(stats.accuracy), "độ chính xác")}
+            </ul>
             ${reviewFirst}
+            <div class="st-charts">
+              <section aria-labelledby="st-subj-h"><h2 id="st-subj-h">Độ chính xác theo môn</h2>${subjectBars(allStats.rows)}</section>
+              <section aria-labelledby="st-days-h"><h2 id="st-days-h">14 ngày gần đây</h2><p class="st-muted">Phần trăm đúng của mỗi ngày có làm bài.</p>${trend.html}${trend.count < 2 ? `<p class="st-muted mt-1">Cần làm bài ở ít nhất 2 ngày khác nhau để so sánh.</p>` : ""}</section>
+            </div>
             ${classBlocks}
 
-            <h2 class="mt-10 text-xl font-extrabold text-slate-900">Tỉ lệ sai theo chủ đề</h2>
-            <p class="st-noprint mt-1 text-sm text-slate-500">Sắp xếp từ chủ đề yếu nhất. Bấm vào từng dòng để xem câu khó và gợi ý.</p>
-            <ul class="mt-4 grid gap-3">${stats.rows.map(rowHtml).join("")}</ul>`
+            <h2 class="mt-10 text-xl font-extrabold text-slate-900">Từng chuyên đề</h2>
+            <p class="st-noprint mt-1 text-sm text-slate-500">Phần trăm là tỉ lệ đúng, chuyên đề yếu xếp trước. Bấm vào một dòng để xem câu hay sai.</p>
+            <ul class="st-topics">${ordered.map(rowHtml).join("")}</ul>`
       }
     </section>`;
 

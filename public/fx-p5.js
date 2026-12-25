@@ -250,15 +250,8 @@
   /* ---------- Trang kết quả ---------- */
   const fmtVi = (n) => Number(n).toLocaleString("vi-VN", { maximumFractionDigits: 2 });
   function resultFacts() {
-    const svg = $('svg[aria-label^="Điểm"]');
-    const m = svg && svg.getAttribute("aria-label").match(/Điểm\s+([\d.,]+)/);
-    const score = m ? parseFloat(m[1].replace(",", ".")) : NaN;
-    const stat = (label) => $$("dl > div").find((d) => $("dt", d)?.textContent.trim() === label)?.querySelector("dd")?.textContent.trim() || "";
-    const rows = $$(".divide-y > li").filter((li) => li.querySelector("a[href]") && /%/.test(li.textContent)).map((li) => {
-      const pct = parseFloat((li.querySelector("span.text-sm.font-bold")?.textContent || "").replace(/[^\d.,]/g, "").replace(",", "."));
-      return { li, pct, href: li.querySelector("a[href]").getAttribute("href") };
-    });
-    return { svg, score, correct: stat("Đúng hoàn toàn"), acc: stat("Độ chính xác"), skipped: stat("Bỏ trống"), rows };
+    const { score, correct, acc, skipped, fresh } = $(".rs-hero")?.dataset || {};
+    return { score: parseFloat(score), correct, acc, skipped, fresh: fresh === "true" };
   }
   async function shareResult() {
     const f = resultFacts();
@@ -304,37 +297,15 @@
     root2.appendChild(t);
     setTimeout(() => t.remove(), 3200);
   }
+  let cheered = "";
   function enhanceResult() {
     const f = resultFacts();
-    if (!f.svg || f.svg.dataset.fx || !Number.isFinite(f.score)) return;
-    f.svg.dataset.fx = "1";
-    const num = f.svg.parentElement.querySelector("span.text-4xl");
-    if (num) Fx.countUp(num, f.score, { from: 0, dur: 1200, fmt: fmtVi });
-    if (f.score >= 8) setTimeout(() => Fx.confetti({ count: 90 }), 700);
-    // Phân tích theo chuyên đề: thanh chạy + nhãn "Cần ôn" / "Vững"
-    f.rows.forEach(({ li, pct }) => {
-      const bar = li.querySelector(".h-2 > div");
-      if (bar) { const to = bar.style.width; bar.classList.add("fx-bar-anim"); bar.style.width = "0%"; requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = to; })); }
-      const old = $$("span", li).find((s) => s.textContent.trim() === "Cần tập trung");
-      if (old) old.textContent = "Cần ôn";
-      else if (pct >= 80) $("p", li)?.appendChild(mk("span", "fx-tag is-strong", "Vững"));
-    });
-    // Nút lớn
-    const hero = f.svg.closest(".card");
-    const wrong = !/^(\d+)\/\1$/.test(f.correct) || f.acc !== "100%";
-    const weak = f.rows.find((r) => r.pct < 60) || f.rows.find((r) => r.pct < 100);
-    const box = mk("div", "fx-actions");
-    if (wrong) box.appendChild(mk("button", "btn btn-primary", `${ICON.check}<span>Ôn lại các câu sai</span>`)).dataset.fx = "review-wrong";
-    if (weak) { const a = mk("a", "btn btn-secondary", `${ICON.target}<span>Làm lại phần yếu</span>`); a.href = weak.href; box.appendChild(a); }
-    const sh = mk("button", "btn btn-secondary", `${ICON.share}<span>Chia sẻ kết quả</span>`);
-    sh.dataset.fx = "share"; sh.type = "button"; box.appendChild(sh);
-    box.querySelectorAll("svg").forEach((s) => { s.style.cssText = "width:1.1rem;height:1.1rem"; });
-    hero?.after(box);
+    if (!f.fresh || !(f.score >= 8) || cheered === location.hash) return;
+    cheered = location.hash; // chỉ bung giấy màu một lần, ngay sau khi làm xong
+    setTimeout(() => Fx.confetti({ count: 90 }), 700);
   }
 
-  /* ---------- Trang hồ sơ: vòng cấp độ chạy, lịch 12 tuần, huy hiệu theo nhóm ---------- */
-  const BADGE_INFO = { "Bước đầu tiên": ["fa-seedling", "learn"], "Khởi động": ["fa-fire", "streak"], "Một tuần bền bỉ": ["fa-fire-flame-curved", "streak"], "Thói quen thép": ["fa-medal", "streak"], "Chính xác 50": ["fa-bullseye", "learn"], "Cỗ máy kiến thức": ["fa-brain", "learn"], "Điểm tuyệt đối": ["fa-star", "learn"], "Chiến binh phòng thi": ["fa-file-pen", "learn"], "Tam giác khoa học": ["fa-atom", "learn"], "Bạn của AI": ["fa-wand-magic-sparkles", "learn"], "Nhà khoa học trẻ": ["fa-flask-vial", "learn"], "Bậc thầy": ["fa-crown", "learn"], "Lên sàn đấu": ["fa-gamepad", "live"], "Đứng trên bục": ["fa-trophy", "live"], "Quán quân": ["fa-chess-king", "live"], "Chuỗi bất bại": ["fa-bolt", "live"], "Cú đêm": ["fa-moon", "learn"], "Chim sớm": ["fa-sun", "learn"], "Nhiệm vụ đều đặn": ["fa-calendar-check", "learn"], "Dọn sạch sổ tay": ["fa-list-check", "learn"], "Người xây đề": ["fa-pen-to-square", "learn"], "Thợ ôn thẻ": ["fa-layer-group", "learn"] };
-  const GROUPS = [["learn", "Học tập"], ["streak", "Chuỗi ngày"], ["live", "Đấu trực tiếp"]];
+  /* ---------- Trang hồ sơ: vòng cấp độ chạy, lịch 12 tuần, sáng thẻ huy hiệu ---------- */
   const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   function gameDays() {
     try {
@@ -389,28 +360,6 @@
     // lịch chuỗi ngày
     const stats = $("dl.grid", first);
     (stats || first.lastElementChild).before(heatmap());
-    // huy hiệu theo nhóm
-    const list = $('section[aria-labelledby="badge-title"] ul');
-    if (!list) return;
-    const items = [...list.children];
-    const buckets = { learn: [], streak: [], live: [] };
-    items.forEach((li) => {
-      const name = li.querySelector("p.font-bold")?.textContent.trim() || "";
-      const locked = !!li.querySelector("i.fa-lock");
-      li.classList.add("fx-badge", locked ? "is-locked" : "is-open");
-      li.dataset.fxBadge = locked ? "locked" : "open";
-      (buckets[(BADGE_INFO[name] || [])[1]] || buckets.learn).push(li);
-    });
-    GROUPS.forEach(([key, label]) => {
-      if (!buckets[key].length) return;
-      const open = buckets[key].filter((li) => li.dataset.fxBadge === "open").length;
-      const g = mk("div", "fx-bgroup", `<h3>${label}<small>${open}/${buckets[key].length} đã mở khóa</small></h3>`);
-      const ul = mk("ul", "fx-bgrid");
-      buckets[key].forEach((li) => ul.appendChild(li));
-      g.appendChild(ul);
-      list.before(g);
-    });
-    list.remove();
   }
   view.addEventListener("pointermove", (e) => {
     const b = e.target.closest && e.target.closest(".fx-badge");
@@ -502,7 +451,6 @@
     if (act === "fs+" || act === "fs-") { prefs.size = Math.max(0, Math.min(2, prefs.size + (act === "fs+" ? 1 : -1))); savePrefs(); applyPrefs(); return void (el.closest(".fx-pop").innerHTML = popHtml()); }
     if (act === "loose") { prefs.loose = !prefs.loose; savePrefs(); applyPrefs(); return void el.setAttribute("aria-checked", String(prefs.loose)); }
     if (act === "rate") { prefs.rate = Number(el.dataset.rate); savePrefs(); stopSpeak(); return void $$("[data-fx='rate']", el.parentElement).forEach((b) => b.setAttribute("aria-pressed", String(b === el))); }
-    if (act === "review-wrong") { $('[data-action="filter-review"][data-filter="wrong"]')?.click(); return void $("#review-list")?.scrollIntoView({ behavior: "smooth", block: "start" }); }
     if (act === "share") return void shareResult();
     if (act === "copy") {
       const bubble = el.closest(".bubble");
