@@ -4,6 +4,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { loadP7 } from "./helpers/load-p7.mjs";
 import { runFile } from "./helpers/load-app.mjs";
+import { importTs } from "./helpers/load-ts.mjs";
 
 const noop = () => new Proxy(function () {}, { get: (_t, k) => (k === Symbol.iterator ? function* () {} : k === "dataset" ? {} : k === "classList" ? { add() {}, remove() {}, toggle() {}, contains: () => false } : noop()), apply: () => noop(), set: () => true });
 function fakeEl(reg, key) {
@@ -100,4 +101,12 @@ test("Poll: lần đầu không gửi v; sau khi có phiên bản thì gửi v; 
   await new Promise((r) => setTimeout(r, 20));
   assert.ok(calls.at(-1).url.includes("v=3q"), calls.at(-1).url);
   assert.equal(html, html);
+});
+
+test("Phần thử tính điểm ở trang Đấu trực tiếp dùng đúng công thức của máy chủ", async () => {
+  const S = await importTs(["lib/live/scoring.ts"]);
+  const { e } = await openRoom("play", { ...base, phase: "lobby", isHost: false, me: meBase });
+  const ui = e.ctx.window.LabLive;
+  for (let sec = 0; sec <= 20; sec++) assert.equal(ui.speedPts(sec, 20), S.speedPoints(sec * 1000, 20));
+  for (let n = 0; n <= 8; n++) assert.equal(ui.streakPts(n), S.streakBonus(n));
 });

@@ -84,6 +84,8 @@ body[data-view="take"] .tabbar, html.kb-open .tabbar { display: none; }
   body[data-view="take"] #toast-root { bottom: 1rem !important; }
 }
 html { scroll-padding-top: 5rem; }
+/* Nút đang được focus không nằm khuất dưới thanh tab. */
+@media (max-width: 1023px) { html:not([data-hide-tabbar]) { scroll-padding-bottom: 5rem; } }
 
 /* ---------- Footer (đồng bộ với Landing Page) ---------- */
 #site-footer.lab-foot {

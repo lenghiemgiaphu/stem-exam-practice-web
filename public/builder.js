@@ -211,20 +211,23 @@
     W.counts = counts;
   }
 
-  const crumbs = (cur) => `<nav aria-label="Breadcrumb" class="p7-crumbs"><a href="#/">Hôm nay</a><span aria-hidden="true">/</span><a href="#/exams">Đề thi</a><span aria-hidden="true">/</span><span aria-current="page">${esc(cur)}</span></nav>`;
+  const metaOf = (q, level) => [QT[q.type].label, `lớp ${q.grade}`, q.topic, level && DIFF[q.difficulty] ? DIFF[q.difficulty].label.toLowerCase() : ""].filter(Boolean).join(", ");
+  const byTypeOf = (ids) => TYPE_ORDER.map((t) => [t, ids.filter((id) => (qOf(id) || {}).type === t).length]).filter(([, c]) => c);
+  /** Hình dáng của đề: mỗi ô vuông là một câu, gom theo dạng câu. */
+  const strip = (groups) => `<span class="bd-strip">${groups.map(([t, n]) => `<span><span class="ls-cells${n > 24 ? " is-dense" : ""}" aria-hidden="true">${"<i></i>".repeat(n)}</span><em>${n} ${esc(QT[t].label.toLowerCase())}</em></span>`).join("")}</span>`;
   const stepper = () => `<ol class="p7-stepper" aria-label="Các bước tạo đề">${["Cấu trúc", "Chọn câu", "Hoàn tất"].map((t, i) => `<li class="${i + 1 < W.step ? "is-done" : ""}" ${i + 1 === W.step ? 'aria-current="step"' : ""}><b>${i + 1 < W.step ? "✓" : i + 1}</b><span>${t}</span></li>`).join("")}</ol>`;
 
   /* ---------- Bước 1 ---------- */
   function step1() {
     const topics = [...new Set(poolAll().map((q) => q.topic))].sort((a, b) => a.localeCompare(b, "vi"));
-    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 1 · Chọn môn và cấu trúc</h2>
+    const tpl = (v, name, note, extra = "") => `<label class="p7-choice"><input type="radio" name="template" value="${v}" ${W.template === v ? "checked" : ""}/><span><b>${name}</b><small>${note}</small>${extra}</span></label>`;
+    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 1: Đề gồm những gì?</h2>
       <fieldset class="p7-fieldset"><legend class="p7-label">Môn học</legend><div class="p7-choices">${Object.keys(SUBJ).map((k) => `<label class="p7-choice"><input type="radio" name="subject" value="${k}" ${W.subject === k ? "checked" : ""}/><span>${esc(SUBJ[k].label)}</span></label>`).join("")}</div></fieldset>
-      <fieldset class="p7-fieldset"><legend class="p7-label">Mẫu cấu trúc</legend><div class="p7-choices p7-col">
-        <label class="p7-choice"><input type="radio" name="template" value="free" ${W.template === "free" ? "checked" : ""}/><span><b>Tự do</b><small>Bạn tự chọn từng câu</small></span></label>
-        <label class="p7-choice"><input type="radio" name="template" value="thpt" ${W.template === "thpt" ? "checked" : ""}/><span><b>Cấu trúc THPT (tham khảo)</b><small>${esc(Object.entries(TEMPLATES.thpt[W.subject].counts).map(([t, n]) => `${n} câu ${QT[t].label}`).join(", "))}</small></span></label>
-        <label class="p7-choice"><input type="radio" name="template" value="topic" ${W.template === "topic" ? "checked" : ""}/><span><b>Theo chuyên đề</b><small>Chỉ lấy câu từ các chuyên đề bạn chọn</small></span></label></div></fieldset>
-      ${W.template === "thpt" ? '<p class="p7-note-info">Cấu trúc tham khảo, có thể thay đổi theo từng năm. Bạn vẫn chỉnh số câu ở bước sau. Nếu ngân hàng không đủ câu, ứng dụng sẽ báo thiếu và không lặp câu.</p>' : ""}
-      ${W.template === "topic" ? `<fieldset class="p7-fieldset"><legend class="p7-label">Chuyên đề (chọn nhiều)</legend><div class="p7-choices">${topics.map((t) => `<label class="p7-choice"><input type="checkbox" name="topics" value="${esc(t)}" ${W.topics.includes(t) ? "checked" : ""}/><span>${esc(t)}</span></label>`).join("")}</div></fieldset>` : ""}`;
+      <fieldset class="p7-fieldset"><legend class="p7-label">Cách chọn câu</legend><div class="p7-choices bd-tpl">
+        ${tpl("free", "Tự do", "Bạn tự chọn từng câu.")}
+        ${tpl("thpt", "Theo cấu trúc THPT (tham khảo)", "Cấu trúc có thể đổi theo từng năm. Bạn vẫn sửa được số câu.", strip(Object.entries(TEMPLATES.thpt[W.subject].counts).filter(([, n]) => n)))}
+        ${tpl("topic", "Theo chuyên đề", "Chỉ lấy câu trong các chuyên đề bạn chọn.")}</div></fieldset>
+      ${W.template === "topic" ? `<fieldset class="p7-fieldset"><legend class="p7-label">Chuyên đề</legend><div class="p7-choices">${topics.map((t) => `<label class="p7-choice"><input type="checkbox" name="topics" value="${esc(t)}" ${W.topics.includes(t) ? "checked" : ""}/><span>${esc(t)}</span></label>`).join("")}</div></fieldset>` : ""}`;
   }
 
   /* ---------- Bước 2 ---------- */
@@ -232,15 +235,15 @@
     return `<div class="p7-counts" role="group" aria-label="Số câu mỗi dạng">${TYPE_ORDER.map((t) => {
       const a = avail(t);
       const have = W.picked.filter((id) => (qOf(id) || {}).type === t).length;
-      return `<label class="p7-count"><span>${esc(QT[t].label)}</span><input type="number" class="field" min="0" max="${a}" value="${W.counts[t] || 0}" data-b="count" data-type="${t}" ${a ? "" : "disabled"} aria-describedby="p7b-av-${t}"/><small id="p7b-av-${t}">có ${a} · đã chọn ${have}</small></label>`;
+      return `<label class="p7-count"><span>${esc(QT[t].label)}</span><input type="number" class="field" min="0" max="${a}" value="${W.counts[t] || 0}" data-b="count" data-type="${t}" ${a ? "" : "disabled"} aria-describedby="p7b-av-${t}"/><small id="p7b-av-${t}">${a ? `đã chọn ${have}, có ${a}` : "chưa có câu nào"}</small></label>`;
     }).join("")}</div>`;
   }
   function pickedHtml() {
-    if (!W.picked.length) return `<p class="p7-muted p7-pad">Chưa có câu nào. Dùng “Chọn ngẫu nhiên” hoặc thêm từng câu từ ngân hàng.</p>`;
+    if (!W.picked.length) return `<p class="ls-none">Chưa có câu nào. Nhập số câu rồi bấm “Chọn ngẫu nhiên”, hoặc thêm từng câu từ ngân hàng.</p>`;
     return `<ol class="p7-picked" id="p7b-picked-list">${W.picked.map((id, i) => {
       const q = qOf(id);
       if (!q) return "";
-      return `<li draggable="true" data-id="${esc(id)}" data-i="${i}"><span class="p7-grip" data-b="grip" aria-hidden="true" title="Kéo để đổi thứ tự (bàn phím: dùng nút ▲ ▼)">⠿</span><span class="p7-num">${i + 1}</span><div class="p7-pbody"><div class="p7-qmeta"><span class="p7-tag">${esc(QT[q.type].label)}</span><span class="p7-tag">Lớp ${q.grade}</span><span class="p7-tag">${esc(q.topic)}</span></div><p>${App.rich(stem(q, 110))}</p></div>
+      return `<li draggable="true" data-id="${esc(id)}" data-i="${i}"><span class="p7-grip" data-b="grip" aria-hidden="true" title="Kéo để đổi thứ tự (bàn phím: dùng nút ▲ ▼)">⠿</span><span class="p7-num">${i + 1}</span><div class="p7-pbody"><p>${App.rich(stem(q, 110))}</p><small>${esc(metaOf(q))}</small></div>
         <div class="p7-pbtn"><button type="button" class="p7-iconbtn" data-b="up" data-id="${esc(id)}" aria-label="Chuyển câu ${i + 1} lên" ${i === 0 ? "disabled" : ""}>${ICON.up}</button>
         <button type="button" class="p7-iconbtn" data-b="down" data-id="${esc(id)}" aria-label="Chuyển câu ${i + 1} xuống" ${i === W.picked.length - 1 ? "disabled" : ""}>${ICON.down}</button>
         <button type="button" class="p7-iconbtn" data-b="swap" data-id="${esc(id)}" aria-label="Thay câu ${i + 1} bằng câu khác cùng dạng">${ICON.shuffle}</button>
@@ -251,40 +254,39 @@
   function poolHtml() {
     const list = poolFiltered().filter((q) => !W.picked.includes(q.id));
     const shown = list.slice(0, W.poolPage * PAGE);
-    if (!list.length) return `<p class="p7-muted p7-pad">Không còn câu nào khớp bộ lọc.</p>`;
-    return `<ul class="p7-pool">${shown.map((q) => `<li><div class="p7-pbody"><div class="p7-qmeta"><span class="p7-tag">${esc(QT[q.type].label)}</span><span class="p7-tag">Lớp ${q.grade}</span><span class="p7-tag">${esc(q.topic)}</span>${DIFF[q.difficulty] ? `<span class="p7-tag">${esc(DIFF[q.difficulty].label)}</span>` : ""}</div><p>${App.rich(stem(q, 110))}</p></div>
-      <button type="button" class="btn btn-secondary btn-sm" data-b="add" data-id="${esc(q.id)}" aria-label="Thêm câu: ${esc(stem(q, 50))}">${ICON.plus}Thêm</button></li>`).join("")}</ul>${list.length > shown.length ? `<div class="p7-center"><button type="button" class="btn btn-secondary" data-b="more">Hiện thêm (${list.length - shown.length})</button></div>` : ""}`;
+    if (!list.length) return `<p class="ls-none">Không còn câu nào khớp bộ lọc.</p>`;
+    return `<ul class="p7-pool">${shown.map((q) => `<li><div class="p7-pbody"><p>${App.rich(stem(q, 110))}</p><small>${esc(metaOf(q, true))}</small></div>
+      <button type="button" class="btn btn-secondary btn-sm" data-b="add" data-id="${esc(q.id)}" aria-label="Thêm câu: ${esc(stem(q, 50))}">Thêm</button></li>`).join("")}</ul>${list.length > shown.length ? `<div class="p7-center"><button type="button" class="btn btn-secondary" data-b="more">Hiện thêm (${list.length - shown.length})</button></div>` : ""}`;
   }
   function step2() {
     const topics = [...new Set(poolAll().map((q) => q.topic))].sort((a, b) => a.localeCompare(b, "vi"));
     const grades = [...new Set(poolAll().map((q) => q.grade))].sort();
     const o = (v, l, cur) => `<option value="${esc(v)}" ${String(cur) === String(v) ? "selected" : ""}>${esc(l)}</option>`;
-    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 2 · Chọn câu hỏi</h2>
-      <div class="p7-filters" role="group" aria-label="Bộ lọc câu hỏi">
+    const filtered = Object.values(W.f).some(Boolean);
+    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 2: Chọn câu hỏi</h2>
+      <div id="p7b-counts">${countsHtml()}</div>
+      <div class="bd-tools"><button type="button" class="btn btn-secondary" data-b="random">${ICON.shuffle}Chọn ngẫu nhiên theo số câu</button><button type="button" class="btn btn-ghost" data-b="clear">Xóa danh sách</button>
+      <details class="ls-more" ${filtered ? "open" : ""}><summary>Chỉ lấy câu theo lớp, chuyên đề, mức độ</summary><div class="p7-filters" role="group" aria-label="Bộ lọc câu hỏi">
         <label>Lớp<select class="field" data-b="filter" data-k="grade"><option value="">Tất cả</option>${grades.map((g) => o(g, `Lớp ${g}`, W.f.grade)).join("")}</select></label>
         <label>Chuyên đề<select class="field" data-b="filter" data-k="topic"><option value="">Tất cả</option>${topics.map((t) => o(t, t, W.f.topic)).join("")}</select></label>
         <label>Mức độ<select class="field" data-b="filter" data-k="level"><option value="">Tất cả</option>${Object.keys(DIFF).map((k) => o(k, DIFF[k].label, W.f.level)).join("")}</select></label>
-        <label>Dạng câu<select class="field" data-b="filter" data-k="type"><option value="">Tất cả</option>${TYPE_ORDER.map((t) => o(t, QT[t].label, W.f.type)).join("")}</select></label></div>
-      <div id="p7b-counts">${countsHtml()}</div>
-      <div class="p7-actions p7-left"><button type="button" class="btn btn-primary" data-b="random">${ICON.shuffle}Chọn ngẫu nhiên theo số câu</button><button type="button" class="btn btn-ghost" data-b="clear">Xóa danh sách</button></div>
+        <label>Dạng câu<select class="field" data-b="filter" data-k="type"><option value="">Tất cả</option>${TYPE_ORDER.map((t) => o(t, QT[t].label, W.f.type)).join("")}</select></label></div></details></div>
       <p id="p7b-short" class="p7-note-info" role="status" ${Object.keys(W.shortage).length ? "" : "hidden"}>${shortageText()}</p>
-      <div class="p7-cols"><section aria-labelledby="p7b-pt"><h3 class="p7-h3" id="p7b-pt">Đề của bạn (<span id="p7b-n">${W.picked.length}</span> câu)</h3><div id="p7b-picked">${pickedHtml()}</div></section>
-      <section aria-labelledby="p7b-bt"><h3 class="p7-h3" id="p7b-bt">Ngân hàng câu hỏi</h3><div id="p7b-pool">${poolHtml()}</div></section></div>`;
+      <div class="p7-cols"><section aria-labelledby="p7b-pt"><h3 class="bd-h3" id="p7b-pt">Đề của bạn, <span id="p7b-n">${W.picked.length}</span> câu</h3><div id="p7b-picked">${pickedHtml()}</div></section>
+      <section aria-labelledby="p7b-bt"><h3 class="bd-h3" id="p7b-bt">Ngân hàng câu hỏi</h3><div id="p7b-pool">${poolHtml()}</div></section></div>`;
   }
   const shortageText = () => `Ngân hàng không đủ câu: thiếu ${Object.entries(W.shortage).map(([t, n]) => `${n} câu ${QT[t].label}`).join(", ")}. Đề được thu nhỏ theo số câu hiện có (không lặp câu); bạn có thể bỏ bớt bộ lọc hoặc thêm tay.`;
 
   /* ---------- Bước 3 ---------- */
   function step3() {
-    const n = W.picked.length;
-    const byType = TYPE_ORDER.map((t) => [t, W.picked.filter((id) => (qOf(id) || {}).type === t).length]).filter(([, c]) => c);
-    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 3 · Hoàn tất</h2>
-      <p class="p7-muted">${n} câu · ${esc(byType.map(([t, c]) => `${QT[t].label} ${c}`).join(" · "))}</p>
+    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Bước 3: Đặt tên và lưu</h2>
+      <p class="p7-muted">Đề có ${W.picked.length} câu.</p>${strip(byTypeOf(W.picked))}
       <label class="p7-label" for="p7b-title">Tên đề</label><input id="p7b-title" class="field p7-input p7-wide" maxlength="120" value="${esc(W.title)}" placeholder="Ví dụ: Kiểm tra giữa kì ${esc((SUBJ[W.subject] || {}).label || "")}" data-b="title" />
       <label class="p7-label" for="p7b-min">Thời gian làm bài (phút)</label><input id="p7b-min" type="number" min="1" max="300" class="field p7-input" value="${W.minutes}" data-b="minutes" />
       <fieldset class="p7-fieldset"><legend class="p7-label">Mã đề</legend>
-        <label class="p7-check"><input type="checkbox" data-b="shuffleOn" ${W.shuffleOn ? "checked" : ""}/> Xáo thứ tự câu và đáp án (cho nhiều mã đề)</label>
+        <label class="p7-check"><input type="checkbox" data-b="shuffleOn" ${W.shuffleOn ? "checked" : ""}/> Xáo thứ tự câu và đáp án để có nhiều mã đề</label>
         <label class="p7-label" for="p7b-ver">Số mã đề</label><select id="p7b-ver" class="field p7-input" data-b="versions" ${W.shuffleOn ? "" : "disabled"}>${[1, 2, 3, 4].map((v) => `<option value="${v}" ${W.versions === v ? "selected" : ""}>${v} mã đề${v > 1 ? ` (${CODES.slice(0, v).join(", ")})` : ""}</option>`).join("")}</select>
-        <p class="p7-muted">Mã A giữ nguyên thứ tự gốc. Các mã còn lại xáo bằng hạt giống cố định nên cùng một đề luôn ra cùng mã đề.</p></fieldset>`;
+        <p class="p7-muted">Mã A giữ thứ tự gốc. Các mã còn lại được xáo cố định, in lại vẫn ra đúng đề đó.</p></fieldset>`;
   }
 
   /* ---------- Bước 4: kết quả ---------- */
@@ -292,6 +294,7 @@
     const qs = exam.questions.map(qOf).filter(Boolean);
     const vers = CODES.slice(0, exam.versions.shuffle ? exam.versions.count : 1).map((c) => makeVersion(qs, c, { examId: exam.examId, shuffleOn: exam.versions.shuffle }));
     const n = qs.length;
+    if (vers.length === 1) return `<ol class="bd-key">${vers[0].questions.map((q, i) => `<li><span>${i + 1}</span><b>${esc(keyText(q))}</b></li>`).join("")}</ol>`;
     const head = `<tr><th scope="col">Câu</th>${vers.map((v) => `<th scope="col">Mã ${v.code}</th>`).join("")}</tr>`;
     const rows = Array.from({ length: n }, (_, i) => `<tr><th scope="row">${i + 1}</th>${vers.map((v) => `<td>${esc(keyText(v.questions[i]))}</td>`).join("")}</tr>`).join("");
     return `<div class="p7-tablewrap"><table class="p7-key"><caption class="p7-sr">Bảng đáp án theo từng mã đề</caption><thead>${head}</thead><tbody>${rows}</tbody></table></div>`;
@@ -303,24 +306,24 @@
     const exam = P.CustomExams.get(W.savedId);
     if (!exam) return `<p class="p7-err">Không tìm thấy đề vừa lưu.</p>`;
     const mc = exam.questions.map(qOf).filter((q) => q && q.type === "multiple_choice" && !q.passageId).length;
-    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Đã lưu: ${esc(exam.title)}</h2>
-      <p class="p7-muted">${exam.questions.length} câu · ${exam.minutes} phút · ${exam.versions.shuffle ? exam.versions.count : 1} mã đề. Đề nằm trong mục “Đề của tôi” ở trang Đề thi.</p>
+    return `<h2 class="p7-h2" id="p7b-h" tabindex="-1">Đã lưu “${esc(exam.title)}”</h2>
+      <p class="p7-muted">${exam.minutes} phút, ${exam.versions.shuffle ? exam.versions.count : 1} mã đề. Bạn mở lại được ở mục “Đề của tôi” trong <a href="#/exams">Đề thi</a>.</p>${strip(byTypeOf(exam.questions))}
       <div class="p7-actions p7-left">
-        <button type="button" class="btn btn-primary" data-action="open-exam-settings" data-exam="${esc(exam.examId)}">${ICON.play}Làm thử ngay</button>
+        <button type="button" class="btn btn-primary" data-action="open-exam-settings" data-exam="${esc(exam.examId)}">Làm thử ngay</button>
         <button type="button" class="btn btn-secondary" data-b="export">Xuất / In đề</button>
         <button type="button" class="btn btn-secondary" data-b="live" ${mc ? "" : "disabled"} title="${mc ? "" : "Cần ít nhất 1 câu trắc nghiệm"}">Đấu trực tiếp với đề này</button>
-        <button type="button" class="btn btn-secondary" data-b="share">${ICON.share}Chia sẻ liên kết</button>
+        <button type="button" class="btn btn-secondary" data-b="share">Chia sẻ liên kết</button>
         <button type="button" class="btn btn-ghost" data-b="edit">Sửa đề</button></div>
       <p id="p7b-sharemsg" class="p7-muted" role="status"></p>
-      <h3 class="p7-h3">Bảng đáp án</h3>${keyTable(exam)}`;
+      <h3 class="bd-h3">Đáp án</h3>${keyTable(exam)}`;
   }
 
   /* ---------- Khung chính ---------- */
   function render(focus = true) {
     const body = W.step === 1 ? step1() : W.step === 2 ? step2() : W.step === 3 ? step3() : stepDone();
-    const nav = W.step === 4 ? "" : `<div class="p7-actions"><button type="button" class="btn btn-secondary" data-b="prev" ${W.step === 1 ? "disabled" : ""}>Quay lại</button><button type="button" class="btn btn-primary" data-b="next">${W.step === 3 ? "Lưu đề" : "Tiếp tục"}</button></div>`;
-    App.view.innerHTML = `<section class="page p7-builder" data-p7-builder>${App.pageHead("Trình tạo đề", "Tạo đề từ ngân hàng câu hỏi, in nhiều mã đề hoặc chia sẻ bằng liên kết. Đề lưu trên thiết bị này; tự đồng bộ khi đăng nhập.")}
-      ${W.step === 4 ? "" : stepper()}<form class="p7-card p7-bform" onsubmit="return false" novalidate>${body}<p id="p7b-err" class="p7-err" role="alert" hidden></p>${nav}</form></section>`;
+    const nav = W.step === 4 ? "" : `<div class="p7-actions">${W.step === 1 ? "" : '<button type="button" class="btn btn-ghost" data-b="prev">Quay lại</button>'}<button type="button" class="btn btn-primary" data-b="next">${W.step === 3 ? "Lưu đề" : "Tiếp tục"}</button></div>`;
+    App.view.innerHTML = `<section class="page p7-builder" data-p7-builder>${App.pageHead("Trình tạo đề", "Tự soạn một đề để làm, in ra giấy hoặc gửi cho lớp.")}
+      ${W.step === 4 ? "" : stepper()}<form class="card p7-bform" onsubmit="return false" novalidate>${body}<p id="p7b-err" class="p7-err" role="alert" hidden></p>${nav}</form></section>`;
     if (focus) document.getElementById("p7b-h")?.focus({ preventScroll: true });
   }
   const err = (msg) => { const el = document.getElementById("p7b-err"); if (el) { el.textContent = msg || ""; el.hidden = !msg; } };
@@ -578,19 +581,18 @@
   function renderShare(token) {
     const r = decodeShare(token, isBankId);
     if (!r.ok) {
-      App.view.innerHTML = `<section class="p7-page">${crumbs("Đề được chia sẻ")}<div class="p7-empty"><h2>Không mở được đề</h2><p class="p7-muted">${esc(r.error)}</p><a class="btn btn-primary" href="#/exams">Xem đề thi</a></div></section>`;
+      App.view.innerHTML = `<section class="page">${App.pageHead("Không mở được đề", esc(r.error))}<a class="btn btn-primary" href="#/exams">Xem đề thi</a></section>`;
       return;
     }
     const qs = r.ids.map(qOf).filter(Boolean);
     const subjects = [...new Set(qs.map((q) => q.subject))];
     const byType = TYPE_ORDER.map((t) => [t, qs.filter((q) => q.type === t).length]).filter(([, c]) => c);
     const examId = `custom_s${hash(token).toString(36)}`;
-    App.view.innerHTML = `<section class="p7-page" data-p7-share>${crumbs("Đề được chia sẻ")}<h1 class="p7-h1">${esc(r.title)}</h1>
-      <p class="p7-muted">${qs.length} câu · ${r.minutes} phút · ${esc(subjects.map((s) => (SUBJ[s] || {}).label || s).join(", "))} · ${esc(byType.map(([t, c]) => `${QT[t].label} ${c}`).join(" · "))}</p>
+    App.view.innerHTML = `<section class="page" data-p7-share>${App.pageHead(esc(r.title), `Đề được chia sẻ, môn ${esc(subjects.map((s) => (SUBJ[s] || {}).label || s).join(", "))}, ${r.minutes} phút, ${qs.length} câu.`)}${strip(byType)}
       ${r.dropped ? `<p class="p7-note-info">${r.dropped} mã câu không có trong ngân hàng của bạn nên đã được bỏ qua.</p>` : ""}
-      <div class="p7-actions p7-left"><button type="button" class="btn btn-primary" data-b="share-start">${ICON.play}Làm đề này</button><button type="button" class="btn btn-secondary" data-b="share-save">Lưu vào đề của tôi</button></div>
-      <p class="p7-muted">Đề được lưu vào mục “Đề của tôi” trên thiết bị này; tự đồng bộ khi đăng nhập. Bạn chỉ thấy câu hỏi từ ngân hàng LabLuyen; liên kết không chứa dữ liệu cá nhân.</p>
-      <h2 class="p7-h3">Xem trước</h2><ol class="p7-preview-list">${qs.slice(0, 8).map((q) => `<li>${App.rich(stem(q, 120))}</li>`).join("")}</ol>${qs.length > 8 ? `<p class="p7-muted">…và ${qs.length - 8} câu nữa.</p>` : ""}</section>`;
+      <div class="p7-actions p7-left"><button type="button" class="btn btn-primary" data-b="share-start">Làm đề này</button><button type="button" class="btn btn-secondary" data-b="share-save">Lưu vào đề của tôi</button></div>
+      <p class="p7-muted">Câu hỏi lấy từ ngân hàng LabLuyen. Liên kết không chứa dữ liệu cá nhân.</p>
+      <h2 class="bd-h3">Xem trước</h2><ol class="p7-preview-list">${qs.slice(0, 8).map((q) => `<li>${App.rich(stem(q, 120))}</li>`).join("")}</ol>${qs.length > 8 ? `<p class="p7-muted">…và ${qs.length - 8} câu nữa.</p>` : ""}</section>`;
     const panel = App.view.querySelector("[data-p7-share]");
     panel.addEventListener("click", (e) => {
       const b = e.target.closest("[data-b]");

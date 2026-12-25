@@ -5,12 +5,6 @@
   if (!App) return;
   const { $, $$, view, esc, toast, openModal, closeModal } = App;
 
-  const OPT = {
-    A: { bg: "bg-rose-500", ring: "ring-rose-300", bar: "bg-rose-500", icon: "fa-play", rotate: "-rotate-90", shape: "▲" },
-    B: { bg: "bg-sky-500", ring: "ring-sky-300", bar: "bg-sky-500", icon: "fa-diamond", rotate: "", shape: "◆" },
-    C: { bg: "bg-amber-500", ring: "ring-amber-300", bar: "bg-amber-500", icon: "fa-circle", rotate: "", shape: "●" },
-    D: { bg: "bg-emerald-600", ring: "ring-emerald-300", bar: "bg-emerald-600", icon: "fa-square", rotate: "", shape: "■" },
-  };
   const LETTERS = ["A", "B", "C", "D"];
   const fmt = (n) => Number(n).toLocaleString("vi-VN");
   const MAX_PLAYERS = 200; // trùng MAX_PLAYERS ở lib/live/engine.ts
@@ -130,81 +124,70 @@
   // Mỗi đáp án luôn có cả HÌNH (▲◆●■) và CHỮ cái — không chỉ dựa vào màu.
   const mark = (k) => `<span class="ar-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false">${SHAPE[k]}</svg><b>${k}</b></span>`;
 
-  let offIo = null;
-  function watchOffscreen() {
-    if (!("IntersectionObserver" in window)) return;
-    if (offIo) offIo.disconnect();
-    offIo = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("is-offscreen", !e.isIntersecting)));
-    view.querySelectorAll(".ar-anim").forEach((el) => offIo.observe(el));
-  }
-
   const errorPanel = (message) => {
     arenaOff();
-    view.innerHTML = `<section class="ar-wrap ar-narrow ar-page"><div class="ar-card" style="text-align:center">
-      <span class="ar-ico" style="background:rgba(244,63,94,.14);color:#E11D48">${ICON.warn}</span>
-      <h1 class="ar-h2" style="margin-top:1rem">Không vào được phòng</h1>
-      <p class="ar-lead" style="margin:.5rem auto 0">${esc(message)}</p>
-      <a href="#/live" class="btn btn-primary" style="margin-top:1.5rem">Quay lại đấu trực tiếp</a></div></section>`;
+    view.innerHTML = `<section class="page">${App.pageHead("Không vào được phòng", esc(message))}
+      <a href="#/live" class="btn btn-primary">Quay lại đấu trực tiếp</a></section>`;
   };
 
   /* =================================================================
    * Landing
    * ================================================================= */
+  /** Điểm một câu đúng, cùng công thức với lib/live/scoring.ts (tests/live-ui.test.mjs so hai bên). */
+  const speedPts = (sec, limit) => Math.round(1000 * (1 - 0.5 * (sec / limit)));
+  const streakPts = (n) => Math.min(n, 5) * 50;
+  const TRY_SEC = 20;
+  /** Mỗi cột là một giây; cột càng muộn càng thấp, phần cam là điểm chuỗi. */
+  function paintTry() {
+    const box = $("#ar-try");
+    if (!box) return;
+    const sec = Number($("#ar-try-sec").value);
+    const run = Number($("#ar-try-run").value);
+    const fast = speedPts(sec, TRY_SEC);
+    const bonus = streakPts(run);
+    $("#ar-try-sec-v").textContent = `${sec} giây`;
+    $("#ar-try-run-v").textContent = run ? `${run} câu` : "chưa có";
+    $("#ar-try-bars").innerHTML = Array.from({ length: TRY_SEC + 1 }, (_, i) => `<i${i === sec ? ' class="on"' : ""} style="--h:${(speedPts(i, TRY_SEC) + bonus) / 12.5}%;--t:${(bonus / (speedPts(i, TRY_SEC) + bonus)) * 100}%"></i>`).join("");
+    $("#ar-try-out").innerHTML = `<b>${fmt(fast + bonus)}</b> điểm <span>${fmt(fast)} nhờ tốc độ${bonus ? `, ${bonus} nhờ chuỗi đúng` : ""}</span>`;
+  }
+
   function renderLanding(prefillCode = "") {
     stopPolling();
     const name = read("labluyen_live_name") || "";
     const digits = prefillCode.split("");
     const boxes = Array.from({ length: 6 }, (_, i) => `<input class="ar-otp-i${digits[i] ? " is-filled" : ""}" data-otp="${i}" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Chữ số ${i + 1} trong 6 chữ số của mã phòng" value="${esc(digits[i] || "")}">`).join("");
-    const bubble = (i, bg, ch, left) => `<span class="ar-scene-pl" style="--i:${i};left:${left}%;background:${bg}" aria-hidden="true">${ch}</span>`;
-    view.innerHTML = `
-    <section class="hero-bg ar-hero">
-      <div class="ar-wrap">
-        <h1 class="page-title">Đấu trực tiếp cả lớp</h1>
-        <p class="ar-lead">Giáo viên mở phòng, học sinh nhập mã bằng điện thoại. Mỗi câu hỏi có đồng hồ đếm ngược, trả lời càng nhanh càng nhiều điểm và bảng xếp hạng cập nhật liên tục.</p>
-        <div class="ar-cols">
-          <form id="live-join-form" class="ar-card" novalidate>
-            <span class="ar-ico">${ICON.enter}</span>
-            <h2 class="ar-h2" style="margin-top:1rem">Tham gia bằng mã phòng</h2>
-            <p class="ar-hint">Nhập mã 6 số do giáo viên hoặc bạn bè chia sẻ. Có thể dán cả mã vào ô đầu tiên.</p>
-            <fieldset class="ar-otp-set"><legend>Mã phòng</legend><div class="ar-otp" role="group" aria-label="Mã phòng 6 chữ số">${boxes}</div></fieldset>
-            <input type="hidden" id="join-code" name="code" value="${esc(prefillCode)}">
-            <label for="join-name" class="ar-label">Tên hiển thị</label>
-            <input id="join-name" name="name" maxlength="20" autocomplete="nickname" class="ar-input" placeholder="Ví dụ: Minh Anh 11A2" value="${esc(name)}">
-            <p id="join-error" class="ar-err" role="alert" hidden></p>
-            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:1.25rem">Vào phòng</button>
-          </form>
-
-          <div class="ar-card ar-host-card">
-            <span class="ar-ico" style="background:rgba(245,158,11,.16);color:#B45309">${ICON.screen}</span>
-            <h2 class="ar-h2" style="margin-top:1rem">Tổ chức trận đấu</h2>
-            <p class="ar-hint">Dành cho giáo viên hoặc nhóm học tập muốn kiểm tra nhanh tại lớp.</p>
-            <div class="ar-scene ar-anim" role="img" aria-label="Minh họa: mã phòng hiện trên màn hình, người chơi lần lượt vào phòng">
-              <span class="ar-scene-tag">Minh họa</span>
-              <div class="ar-scene-screen">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join("")}</div>
-              ${bubble(0, "#E11D48", "▲", 14)}${bubble(1, "#0284C7", "◆", 32)}${bubble(2, "#F59E0B", "●", 50)}${bubble(3, "#047857", "■", 68)}
-            </div>
-            <ol class="ar-ol">
-              <li><b>1</b>Chọn môn, chuyên đề, số câu và thời gian mỗi câu.</li>
-              <li><b>2</b>Chiếu mã phòng lên màn hình để học sinh tham gia.</li>
-              <li><b>3</b>Điều khiển từng câu, xem tỉ lệ chọn đáp án và bảng xếp hạng.</li>
-            </ol>
-            <a href="#/live/host" class="btn btn-secondary btn-lg" style="width:100%">Tạo phòng mới</a>
-          </div>
+    view.innerHTML = `<section class="page ar-land">
+      ${App.pageHead("Đấu trực tiếp cả lớp", "Một người mở phòng, cả lớp nhập mã trên điện thoại và cùng trả lời.")}
+      <div class="ar-cols">
+        <form id="live-join-form" class="card ar-enter" novalidate>
+          <h2 class="ar-h2">Vào phòng</h2>
+          <fieldset class="ar-otp-set"><legend>Mã phòng 6 số</legend><div class="ar-otp" role="group" aria-label="Mã phòng 6 chữ số">${boxes}</div></fieldset>
+          <input type="hidden" id="join-code" name="code" value="${esc(prefillCode)}">
+          <label for="join-name" class="ar-label">Tên hiển thị</label>
+          <input id="join-name" name="name" maxlength="20" autocomplete="nickname" class="ar-input" placeholder="Ví dụ: Minh Anh 11A2" value="${esc(name)}">
+          <p id="join-error" class="ar-err" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-lg">Vào phòng</button>
+        </form>
+        <div class="ar-open">
+          <h2 class="ar-h2">Mở phòng cho lớp</h2>
+          <ol class="ar-ol">
+            <li>Chọn môn, số câu và thời gian mỗi câu.</li>
+            <li>Chiếu mã phòng lên màn hình để cả lớp vào.</li>
+            <li>Bấm qua từng câu, xem lớp chọn đáp án nào.</li>
+          </ol>
+          <a href="#/live/host" class="btn btn-secondary btn-lg">Tạo phòng mới</a>
         </div>
       </div>
-    </section>
-    <section class="ar-wrap ar-score">
-      <h2 class="ar-h2" style="font-size:1.6rem">Cách tính điểm</h2>
-      <div class="ar-score-grid">
-        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><div class="ar-clock"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" cx="50" cy="50" r="40"/></svg></div><span class="ar-pts"></span></div>
-          <h3 class="ar-h2" style="font-size:1.05rem">Nhanh được thưởng</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Trả lời đúng nhận từ 500 đến 1000 điểm, càng sớm càng cao.</p></article>
-        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><div class="ar-flames">${[0, 1, 2, 3, 4].map((i) => ICON.flame.replace("<svg ", `<svg style="--i:${i};width:${1.1 + i * 0.3}rem;height:${1.1 + i * 0.3}rem" `)).join("")}</div></div>
-          <h3 class="ar-h2" style="font-size:1.05rem">Chuỗi đúng liên tiếp</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Mỗi câu đúng liên tiếp cộng thêm 50 điểm, tối đa 250 điểm.</p></article>
-        <article class="ar-card"><div class="ar-sc-art ar-anim" aria-hidden="true"><span class="ar-lv">Lv</span><div class="ar-xp-bar"><i></i></div></div>
-          <h3 class="ar-h2" style="font-size:1.05rem">Nhận XP khi kết thúc</h3><p class="ar-hint" style="font-size:.92rem;line-height:1.6">Tham gia và xếp hạng cao giúp bạn lên cấp và mở khóa huy hiệu.</p></article>
-      </div>
+      <section class="card ar-try" id="ar-try" aria-labelledby="ar-try-t">
+        <div><h2 class="ar-h2" id="ar-try-t">Trả lời nhanh được bao nhiêu điểm?</h2>
+          <p class="ar-hint">Kéo hai thanh để thử với một câu ${TRY_SEC} giây. Trả lời sai được 0 điểm và chuỗi tính lại từ đầu.</p>
+          <label class="ar-label ar-range" for="ar-try-run">Đúng liên tiếp trước đó <output id="ar-try-run-v" for="ar-try-run"></output></label><input type="range" id="ar-try-run" min="0" max="5" value="2">
+          <p class="ar-try-out" id="ar-try-out" role="status"></p></div>
+        <div><label class="ar-label ar-range" for="ar-try-sec">Trả lời sau <output id="ar-try-sec-v" for="ar-try-sec"></output></label><div class="ar-try-bars" id="ar-try-bars" aria-hidden="true"></div>
+          <input type="range" id="ar-try-sec" min="0" max="${TRY_SEC}" value="6" aria-describedby="ar-try-out"></div>
+      </section>
     </section>`;
-    watchOffscreen();
+    paintTry();
     const target = prefillCode.length === 6 ? $("#join-name") : view.querySelector(".ar-otp-i");
     if (target) requestAnimationFrame(() => target.focus({ preventScroll: true }));
   }
@@ -402,20 +385,21 @@
   }
   const estimateSec = (n) => n * (setup.time + BUFFER_SEC);
 
-  const STEP_NAMES = ["Nguồn câu hỏi", "Cấu hình", "Xem lại"];
+  const STEP_NAMES = ["Câu hỏi", "Luật chơi", "Xem lại"];
   const flipCard = (q, i) => `<button type="button" class="ar-flip" data-live="flip" aria-pressed="false">
-      <span class="ar-flip-in"><span class="ar-face"><b>Câu ${i + 1} · bấm để lật</b>${esc(trunc(q.questionText, 150))}</span>
+      <span class="ar-flip-in"><span class="ar-face"><b>Câu ${i + 1}, bấm để xem đáp án</b>${esc(trunc(q.questionText, 150))}</span>
       <span class="ar-face back"><b>Đáp án ${esc(q.correctAnswer)}</b>${esc(trunc(q.options[q.correctAnswer], 130))}</span></span></button>`;
 
   function reviewPanel() {
     const picked = ensurePicked();
     const n = picked.length;
     const shown = A.allFlips ? picked : picked.slice(0, 6);
-    const srcLabel = setup.source === "bank" ? `${SUBJECTS[setup.subject].label}${setup.topic !== "all" ? ` · ${setup.topic}` : ""}` : setup.source === "custom" ? `Đề: ${(customLive() || {}).title || "của bạn"}` : "Quiz AI đã lưu";
-    return `<p class="ar-hint">Kiểm tra lại trước khi mở phòng. Bấm vào thẻ để lật xem đáp án.</p>
-      <div class="ar-sumline"><span class="ar-chip">${esc(srcLabel)}</span><span class="ar-chip">${n} câu</span><span class="ar-chip">${setup.time} giây/câu</span><span class="ar-chip">Khoảng ${fmtDur(estimateSec(n))}</span>${picked.some((q) => q.__judge) ? `<span class="ar-chip">${picked.filter((q) => q.__judge).length} câu Đúng/Sai</span>` : ""}${setup.teams ? `<span class="ar-chip">${setup.teams} đội</span>` : ""}${setup.powerups ? '<span class="ar-chip">Quyền trợ giúp</span>' : ""}${setup.reactions ? '<span class="ar-chip">Cảm xúc nổi</span>' : ""}</div>
+    const srcLabel = setup.source === "bank" ? `${SUBJECTS[setup.subject].label}${setup.topic !== "all" ? `, ${setup.topic}` : ""}` : setup.source === "custom" ? `Đề: ${(customLive() || {}).title || "của bạn"}` : "Quiz AI đã lưu";
+    const judged = picked.filter((q) => q.__judge).length;
+    const extra = [judged ? `${judged} câu Đúng/Sai` : "", setup.teams ? `${setup.teams} đội` : "", setup.powerups ? "quyền trợ giúp" : "", setup.reactions ? "cảm xúc nổi" : ""].filter(Boolean);
+    return `<p class="ar-sum"><b>${esc(srcLabel)}</b>, ${n} câu, ${setup.time} giây mỗi câu, khoảng ${fmtDur(estimateSec(n))}.${extra.length ? ` Có ${extra.join(", ")}.` : ""}</p>
       ${n === 0 ? `<div class="ar-note is-warn" role="alert">${ICON.warn}<span>Chưa có câu hỏi trắc nghiệm phù hợp với lựa chọn này. Hãy quay lại để đổi môn, lớp hoặc chuyên đề.</span></div>`
-        : n < 5 ? `<div class="ar-note is-warn" role="alert">${ICON.warn}<span>Chỉ có ${n} câu nên trận đấu sẽ rất ngắn. Nên có từ 5 câu trở lên — hãy chọn thêm chuyên đề hoặc lớp.</span></div>` : ""}
+        : n < 5 ? `<div class="ar-note is-warn" role="alert">${ICON.warn}<span>Chỉ có ${n} câu nên trận đấu sẽ rất ngắn. Nên có từ 5 câu trở lên, hãy chọn thêm chuyên đề hoặc lớp.</span></div>` : ""}
       <div class="ar-flips">${shown.map(flipCard).join("")}</div>
       <div class="ar-sumline" style="margin-top:.9rem">${n > shown.length ? `<button type="button" class="btn btn-ghost btn-sm" data-live="flip-all">Xem tất cả ${n} câu</button>` : ""}${n > 0 ? `<button type="button" class="btn btn-ghost btn-sm" data-live="reshuffle">Xáo lại bộ câu hỏi</button>` : ""}</div>`;
   }
@@ -430,17 +414,15 @@
     const step = A.step;
     const sel = "ar-input";
     const radio = (value, icon, label, off) => `<label class="ar-choice ${off ? "is-off" : ""}"><input type="radio" name="source" value="${value}" class="ar-sr" ${setup.source === value ? "checked" : ""} ${off ? "disabled" : ""}>${icon}${label}</label>`;
-    view.innerHTML = `<section class="ar-wrap ar-narrow ar-page">
-      <a href="#/live" class="ar-back">← Đấu trực tiếp</a>
-      <h1 class="ar-h1" style="font-size:clamp(1.7rem,5vw,2.4rem);margin-top:.5rem">Tạo phòng đấu trắc nghiệm</h1>
-      <p class="ar-lead" style="margin-top:.5rem">Dùng câu trắc nghiệm 4 phương án (và tùy chọn câu Đúng/Sai) để học sinh trả lời nhanh trên điện thoại.</p>
+    view.innerHTML = `<section class="page"><div class="ar-host">
+      <a href="#/live" class="ar-back">Quay lại đấu trực tiếp</a>
+      ${App.pageHead("Mở phòng cho lớp", "Dùng câu trắc nghiệm trong ngân hàng để cả lớp trả lời trên điện thoại.")}
       <ol class="ar-stepper" aria-label="Các bước tạo phòng">${STEP_NAMES.map((t, i) => `<li class="${i + 1 < step ? "is-done" : ""}" ${i + 1 === step ? 'aria-current="step"' : ""}><b>${i + 1 < step ? ICON.check.replace("<svg ", '<svg width="14" height="14" ') : i + 1}</b><span>${t}</span></li>`).join("")}</ol>
-      <div class="ar-stepbar" role="progressbar" aria-label="Tiến độ tạo phòng" aria-valuemin="1" aria-valuemax="3" aria-valuenow="${step}" aria-valuetext="Bước ${step}/3: ${STEP_NAMES[step - 1]}"><span style="width:${(step / 3) * 100}%"></span></div>
-      <form id="live-setup" class="ar-card" novalidate>
+      <form id="live-setup" class="card ar-setup" novalidate>
         <div data-step="1" ${step !== 1 ? "hidden" : ""}>
-          <h2 class="ar-h2" id="ar-step-h" tabindex="-1">Bước 1 · Nguồn câu hỏi</h2>
-          <fieldset style="border:0;padding:0;margin:.9rem 0 0;min-width:0"><legend class="ar-label" style="margin-top:0">Lấy câu hỏi từ</legend>
-            <div class="ar-choices">${radio("bank", ICON.flag, "Ngân hàng câu hỏi", false)}${radio("ai", ICON.bolt, `Quiz AI đã lưu${ai.length ? "" : " (chưa có)"}`, !ai.length)}${customLive() && customLive().qs.length ? radio("custom", ICON.flag, `Đề của bạn (${customLive().qs.length} câu)`, false) : ""}</div></fieldset>
+          <h2 class="ar-h2" id="ar-step-h" tabindex="-1">Lấy câu hỏi từ đâu?</h2>
+          <fieldset style="border:0;padding:0;margin:.9rem 0 0;min-width:0"><legend class="ar-sr">Nguồn câu hỏi</legend>
+            <div class="ar-choices">${radio("bank", "", "Ngân hàng câu hỏi", false)}${radio("ai", "", `Quiz AI đã lưu${ai.length ? "" : " (chưa có)"}`, !ai.length)}${customLive() && customLive().qs.length ? radio("custom", "", `Đề của bạn (${customLive().qs.length} câu)`, false) : ""}</div></fieldset>
           ${setup.source === "bank"
             ? `<div class="ar-grid3">
                 <div><label class="ar-label" for="s-subject">Môn học</label><select id="s-subject" name="subject" class="${sel}">${Object.entries(SUBJECTS).map(([k, s]) => `<option value="${k}" ${k === setup.subject ? "selected" : ""}>${s.label}</option>`).join("")}</select></div>
@@ -452,25 +434,25 @@
           <p id="s-summary" class="ar-note" aria-live="polite"></p>
         </div>
         <div data-step="2" ${step !== 2 ? "hidden" : ""}>
-          <h2 class="ar-h2" id="ar-step-h2" tabindex="-1">Bước 2 · Cấu hình</h2>
+          <h2 class="ar-h2" id="ar-step-h2" tabindex="-1">Trận đấu diễn ra thế nào?</h2>
           <label class="ar-label" for="s-title">Tên trận đấu</label>
           <input id="s-title" class="ar-input" maxlength="80" placeholder="Ví dụ: Kiểm tra 15 phút Động lực học" value="${esc(setup.title)}">
           <div class="ar-grid2">
             <div><label class="ar-label" for="s-count">Số câu hỏi</label><select id="s-count" name="count" class="${sel}">${COUNTS.map((n) => `<option value="${n}" ${n === setup.count ? "selected" : ""}>${n} câu</option>`).join("")}</select></div>
             <div><label class="ar-label" for="s-time">Thời gian mỗi câu</label><select id="s-time" name="time" class="${sel}">${TIMES.map((n) => `<option value="${n}" ${n === setup.time ? "selected" : ""}>${n} giây</option>`).join("")}</select></div>
           </div>
-          <fieldset class="ar-adv"><legend class="ar-label">Tùy chọn nâng cao <small>(không bắt buộc)</small></legend>
+          <details class="ls-more ar-adv" ${A.adv || setup.judge || setup.powerups || setup.reactions || setup.teams ? "open" : ""}><summary>Thêm luật chơi: đội, trợ giúp, câu Đúng/Sai</summary>
             <label class="ar-check"><input type="checkbox" name="judge" ${setup.judge ? "checked" : ""}><span><b>Thêm câu Đúng/Sai</b><small>Mỗi ý của câu Đúng/Sai trong ngân hàng thành một câu “Đúng hay Sai?”, chiếm tối đa khoảng 40% số câu.</small></span></label>
             <label class="ar-check"><input type="checkbox" name="powerups" ${setup.powerups ? "checked" : ""}><span><b>Quyền trợ giúp</b><small>Mỗi người dùng 1 lần mỗi loại: Nhân đôi điểm, 50:50 (loại 2 đáp án sai), Khiên (giữ chuỗi nếu trả lời sai). 50:50 không dùng được ở câu Đúng/Sai.</small></span></label>
             <label class="ar-check"><input type="checkbox" name="reactions" ${setup.reactions ? "checked" : ""}><span><b>Cảm xúc nổi</b><small>Người chơi gửi 4 biểu tượng (👏 🔥 😮 😂) bay lên màn hình của bạn. Không có văn bản tự do.</small></span></label>
             <label class="ar-label" for="s-teams">Chế độ đội</label>
             <select id="s-teams" name="teams" class="ar-input"><option value="0" ${!setup.teams ? "selected" : ""}>Tắt (mỗi người một mình)</option>${[2, 3, 4].map((n) => `<option value="${n}" ${setup.teams === n ? "selected" : ""}>${n} đội</option>`).join("")}</select>
             <p class="ar-hint">Điểm đội là điểm <b>trung bình</b> của các thành viên nên đội ít người vẫn công bằng. Người chơi tự chọn đội ở sảnh chờ, hoặc được xếp vào đội ít người nhất.</p>
-          </fieldset>
+          </details>
           <p id="s-est" class="ar-note" aria-live="polite"></p>
         </div>
         <div data-step="3" ${step !== 3 ? "hidden" : ""}>
-          <h2 class="ar-h2" id="ar-step-h3" tabindex="-1">Bước 3 · Xem lại</h2>
+          <h2 class="ar-h2" id="ar-step-h3" tabindex="-1">Xem lại trước khi mở phòng</h2>
           ${step === 3 ? reviewPanel() : ""}
         </div>
         <p id="s-error" class="ar-err" role="alert" hidden></p>
@@ -478,7 +460,7 @@
           ${step > 1 ? `<button type="button" class="btn btn-secondary btn-lg" data-live="step-prev">Quay lại</button>` : `<span></span>`}
           ${step < 3 ? `<button type="button" class="btn btn-primary btn-lg" data-live="step-next">Tiếp tục</button>` : `<button type="submit" class="btn btn-primary btn-lg" ${ensurePicked().length ? "" : "disabled"}>Tạo phòng</button>`}
         </div>
-      </form>
+      </form></div>
     </section>`;
     updateSetupSummary();
     const h = $(step === 1 ? "#ar-step-h" : step === 2 ? "#ar-step-h2" : "#ar-step-h3");
@@ -497,7 +479,7 @@
     const est = $("#s-est");
     if (est) {
       const use = Math.min(n, setup.count);
-      est.textContent = use ? `Trận đấu dùng ${use} câu × (${setup.time} giây + ${BUFFER_SEC} giây chuyển câu) ≈ ${fmtDur(estimateSec(use))}.` : "Chưa có câu hỏi để ước tính thời lượng.";
+      est.textContent = use ? `Trận dài khoảng ${fmtDur(estimateSec(use))}: ${use} câu, mỗi câu ${setup.time} giây và ${BUFFER_SEC} giây chuyển câu.` : "Chưa có câu hỏi để ước tính thời lượng.";
     }
     const next = $("[data-live=step-next]");
     if (next && A.step === 1) next.disabled = n < 1;
@@ -574,15 +556,13 @@
   const play = (name) => {
     if (soundOn()) fx()?.sound.play(name);
   };
-  const BGSHAPES = `<div class="ar-bg" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<span style="--x:${(i * 37) % 94}%;--y:${(i * 53) % 88}%;--s:${2 + (i % 4) * 1.2}rem;--t:${14 + (i % 5) * 4}s;--dx:${(i % 2 ? -1 : 1) * (30 + i * 4)}px;--dy:${(i % 3 - 1) * (40 + i * 3)}px;--r:${(i % 2 ? -1 : 1) * (40 + i * 9)}deg">${["▲", "◆", "●", "■"][i % 4]}</span>`).join("")}</div>`;
-
   const soundBtn = () => `<button type="button" class="ar-ibtn" data-live="sound" aria-pressed="${soundOn()}" aria-label="Âm thanh trò chơi">${soundOn() ? ICON.volOn : ICON.volOff}</button>`;
 
   function stage(s, role, phase, inner) {
     const host = role === "host";
-    return `<div class="ar ar--${host ? "host" : "play"} ar--${phase}" data-ar>${BGSHAPES}
+    return `<div class="ar ar--${host ? "host" : "play"} ar--${phase}" data-ar>
       <header class="ar-bar">
-        <div class="grow"><p class="ar-room-id">Phòng ${esc(s.code)}${s.subject ? ` · ${esc(s.subject)}` : ""}</p><p class="ar-room-title">${esc(s.title)}</p></div>
+        <div class="grow"><p class="ar-room-id">Phòng ${esc(s.code)}${s.subject && s.subject !== s.title ? `, ${esc(s.subject)}` : ""}</p><p class="ar-room-title">${esc(s.title)}</p></div>
         ${soundBtn()}
         ${host ? `<button type="button" class="ar-ibtn" data-live="proj" aria-pressed="${A.proj}" aria-keyshortcuts="F">${A.proj ? ICON.compress : ICON.expand}<span class="ar-aux-t">Chế độ máy chiếu</span></button>` : ""}
         ${host && phase !== "finished" ? `<button type="button" data-live="end-ask" class="ar-ibtn is-danger ar-aux">${ICON.flag}Kết thúc trận</button>` : ""}
@@ -694,22 +674,22 @@
   function hostScreen(s) {
     if (s.phase === "lobby") {
       return stage(s, "host", "lobby", `<div class="ar-lobby">
-        <div class="ar-panel ar-join"><p style="font-weight:700;color:var(--muted)">Truy cập <strong>${esc(location.host)}</strong>, chọn Đấu trực tiếp và nhập mã</p>
+        <div class="ar-panel ar-join"><p class="ar-muted">Vào <strong>${esc(location.host)}</strong>, chọn Đấu trực tiếp và nhập mã</p>
           <h1 class="ar-code" id="ar-focus" tabindex="-1" aria-label="Mã phòng ${s.code.split("").join(" ")}">${esc(s.code)}</h1>
           <div class="ar-join-btns ar-aux">
             <button type="button" data-live="copy" data-what="mã phòng" data-text="${esc(s.code)}" class="btn btn-secondary btn-sm">${ICON.copy.replace("<svg ", '<svg width="16" height="16" ')}Sao chép mã</button>
             <button type="button" data-live="copy" data-what="liên kết" data-text="${esc(joinUrl(s))}" class="btn btn-secondary btn-sm">${ICON.copy.replace("<svg ", '<svg width="16" height="16" ')}Sao chép liên kết tham gia</button>
           </div></div>
-        <div class="ar-panel ar-qr"><div class="ar-qr-box" id="ar-qr">Đang tạo mã QR…</div><p style="margin:0;font-weight:800">Quét để vào phòng</p></div>
+        <div class="ar-panel ar-qr"><div class="ar-qr-box" id="ar-qr">Đang tạo mã QR…</div><p class="ar-muted">Hoặc quét mã này</p></div>
         <div class="ar-roster">
-          <div class="ar-roster-head"><p class="ar-count">${ICON.users.replace("<svg ", '<svg width="22" height="22" style="vertical-align:-4px;margin-right:.4rem" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
+          <div class="ar-roster-head"><p class="ar-count">${ICON.users.replace("<svg ", '<svg width="22" height="22" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
             <button type="button" id="live-start" data-live="start" class="btn btn-primary btn-lg" ${s.playerCount < 1 ? "disabled" : ""}>Bắt đầu (${s.total} câu) <kbd class="ar-kbd ar-aux">Space</kbd></button></div>
           ${s.options?.teams ? `<div id="live-roster" aria-live="polite">${rosterHtml(s)}</div>` : `<ul id="live-names" class="ar-bubbles" aria-live="polite" aria-label="Người chơi trong phòng"></ul>`}</div></div>`);
     }
 
     if (s.phase === "question") {
       return stage(s, "host", "question", `${qHead(s)}${s.options?.reactions ? '<div class="ar-rx" id="ar-rx" aria-hidden="true"></div><p class="ar-sr" id="ar-rx-live" role="status" aria-live="polite"></p>' : ""}
-        <div class="ar-q ar-panel"><div class="ar-q-meta"><span>Câu ${s.qIndex + 1}/${s.total}</span><span class="ar-answered">${answeredHtml()} đã trả lời</span></div>
+        <div class="ar-q ar-panel"><div class="ar-q-meta"><span class="ar-answered">${answeredHtml()} đã trả lời</span></div>
           <h1 class="ar-q-t" id="ar-focus" tabindex="-1">${esc(s.question.text)}</h1></div>
         ${tiles(s, {})}
         <div class="ar-host-foot"><span class="ar-aux" style="opacity:.85;font-size:.9rem">Nhấn <kbd class="ar-kbd">Space</kbd> để hiện đáp án sớm</span><button type="button" data-live="next" class="btn btn-secondary btn-lg">Hiện đáp án ngay</button></div>`);
@@ -775,11 +755,11 @@
   function playerScreen(s) {
     const me = s.me;
     if (s.phase === "lobby") {
-      return stage(s, "play", "lobby", `<div class="ar-wait"><span class="ar-ico ar-breathe" style="width:4.5rem;height:4.5rem;background:rgba(255,255,255,.16);color:#fff">${ICON.hourglass}</span>
+      return stage(s, "play", "lobby", `<div class="ar-wait">
         <h1 id="ar-focus" tabindex="-1">Bạn đã vào phòng ${esc(s.code)}</h1>
-        <p style="margin:0;opacity:.9">${esc(s.title)} · ${s.total} câu · ${s.timeSec} giây mỗi câu</p>
+        <p style="margin:0;opacity:.9">${esc(s.title)}, ${s.total} câu, ${s.timeSec} giây mỗi câu</p>
         <p class="ar-breathe" style="margin:0;font-weight:800">Đang chờ người tổ chức bắt đầu…</p>
-        <p class="ar-count">${ICON.users.replace("<svg ", '<svg width="20" height="20" style="vertical-align:-3px;margin-right:.4rem" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
+        <p class="ar-count">${ICON.users.replace("<svg ", '<svg width="20" height="20" ')}<b id="live-players">${s.playerCount}</b>/${MAX_PLAYERS} người chơi</p>
         ${s.options?.teams
     ? `<div class="ar-teampick" role="radiogroup" aria-label="Chọn đội của bạn">${Array.from({ length: s.options.teams }, (_, t) => `<button type="button" role="radio" class="ar-teambtn" data-live="team" data-team="${t}" aria-checked="${me.team === t}">${esc(teamName(t))}</button>`).join("")}</div>
           <p class="ar-hint" style="color:#fff;opacity:.85">Bạn đang ở ${esc(teamName(me.team ?? 0))}. Có thể đổi đội trước khi trận bắt đầu. Điểm đội là trung bình của các thành viên.</p>
@@ -791,8 +771,8 @@
       const picked = me.choice || L.localChoice;
       return stage(s, "play", "question", `${qHead(s)}
         <div class="ar-q ar-panel"><h1 class="ar-q-t" id="ar-focus" tabindex="-1">${esc(s.question.text)}</h1></div>
-        ${picked ? `<p class="ar-lock" role="status">${ICON.lock}<span>Đã khóa — chờ mọi người<span class="ar-sr"> (bạn chọn ${esc(picked)})</span> · ${answeredHtml()} đã trả lời</span></p>` : ""}
-        ${powerBar(s)}
+        ${picked ? `<p class="ar-lock" role="status">${ICON.lock}<span>Đã chọn ${esc(picked)}, chờ mọi người (${answeredHtml()})</span></p>` : ""}
+        ${picked ? "" : powerBar(s)}
         ${tiles(s, { interactive: true, picked, hidden: me.hidden || [] })}
         ${reactBar(s)}`);
     }
@@ -1031,7 +1011,7 @@
       return;
     }
     arenaOn();
-    view.innerHTML = `<div class="ar ar--wait ar--${mode === "host" ? "host" : "play"}">${BGSHAPES}<div class="ar-body"><p class="ar-wait ar-breathe" style="font-weight:800;margin-top:30vh">Đang vào phòng ${esc(code)}…</p></div></div>`;
+    view.innerHTML = `<div class="ar ar--wait ar--${mode === "host" ? "host" : "play"}"><div class="ar-body"><p class="ar-wait ar-breathe" style="font-weight:800;margin-top:30vh">Đang vào phòng ${esc(code)}…</p></div></div>`;
 
     poll(L.run);
     L.tick = setInterval(updateTimer, 200);
@@ -1482,6 +1462,7 @@
 
   /* Ô mã OTP: tự nhảy ô, dán cả mã, Backspace/mũi tên */
   document.addEventListener("input", (e) => {
+    if (e.target.id === "ar-try-sec" || e.target.id === "ar-try-run") return paintTry();
     const box = e.target.closest?.(".ar-otp-i");
     if (!box) return;
     const digits = box.value.replace(/\D/g, "");
@@ -1523,6 +1504,8 @@
 
   /** Cho trang Quiz AI: chọn sẵn "Quiz AI đã lưu" làm nguồn câu hỏi rồi mở wizard tạo phòng. */
   window.LabLive = {
+    speedPts,
+    streakPts,
     prefillAi(id) {
       setup.source = "ai";
       setup.aiId = String(id || "");

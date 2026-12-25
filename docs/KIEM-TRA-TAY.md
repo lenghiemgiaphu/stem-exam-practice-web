@@ -28,7 +28,7 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 **Xuất đề có công thức** (cần mạng cho KaTeX): Đề Toán → Xuất đề → "Xuất PDF / In": công thức hiện đúng (không còn `$…$`). Tắt mạng → cảnh báo, hiện mã LaTeX. Word: có cảnh báo MathML.
 
 **Trình tạo đề**
-1. `#/builder` → Toán → "Cấu trúc THPT" → tiếp: ngân hàng Toán có ít câu → có thông báo thiếu, danh sách thu nhỏ, không lặp.
+1. `#/builder` → Toán → "Theo cấu trúc THPT" → tiếp: ngân hàng Toán có ít câu → có thông báo thiếu, danh sách thu nhỏ, không lặp.
 2. Bước 2: lọc, thêm tay, đổi thứ tự bằng ▲▼ (dùng bàn phím) và kéo-thả, thay câu, bỏ câu.
 3. Bước 3: bật xáo, chọn 4 mã đề → Lưu → bảng đáp án có 4 cột; "Xuất / In đề" chọn mã B và in; so đáp án với bảng.
 4. "Làm thử ngay" → làm đề → kết quả; "Đề của tôi" ở đầu `#/exams` có đề, Sửa/Xóa chạy.
@@ -54,9 +54,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 ### Kế hoạch học `#/plan`
 1. Làm vài bài ở các chuyên đề khác nhau (cố ý sai một chuyên đề ≥3 câu), vào **Hôm nay → Kế hoạch học** (hoặc Ctrl+K “kế hoạch”) → chọn 14 ngày, 45 phút → **Tạo kế hoạch**. Chuyên đề bạn làm sai nhiều phải xuất hiện sớm; ngày thứ 6 có “Đề thi thử”; ngày cuối nhẹ.
 2. Bấm một nhiệm vụ → mở đúng trang luyện tập chuyên đề đó. Làm ≥60% số câu của nhiệm vụ rồi quay lại → nhiệm vụ tự được tick. Thử tick tay, **Dời**, **Bỏ**.
-3. **Hôm nay làm gì** cuộn tới khối hôm nay; trang Hôm nay có thẻ “Kế hoạch hôm nay”.
-4. **Tạo lại kế hoạch** hỏi xác nhận; **Hủy** trả focus về nút.
-5. Không có `GEMINI_API_KEY`: bấm **Viết lại kế hoạch bằng AI** → thông báo thân thiện, kế hoạch luật còn nguyên. Có khóa: kế hoạch đổi nhãn “AI (đã kiểm tra lại)”, mọi liên kết vẫn mở được; thử tắt mạng giữa chừng → vẫn an toàn.
+3. Bấm một ngày trong lịch → danh sách việc đổi theo ngày đó; trang Hôm nay có thẻ “Kế hoạch hôm nay”.
+4. **Tạo lại kế hoạch** mở phần chọn kèm bản xem trước; **Giữ kế hoạch cũ** đóng lại và trả focus về nút.
+5. Không có `GEMINI_API_KEY`: bấm **Viết lại bằng AI** → thông báo thân thiện, kế hoạch luật còn nguyên. Có khóa: cuối trang ghi “Kế hoạch này do AI viết”, mọi liên kết vẫn mở được; thử tắt mạng giữa chừng → vẫn an toàn.
 6. Sáng/tối, 360px, reduced-motion, bàn phím (Tab/Space tick).
 
 ### Gia sư AI nâng cao
@@ -104,3 +104,9 @@ Chạy `pnpm test` trước (hoặc `node --test "tests/**/*.test.mjs"`). Sau đ
 2. Chạm biểu tượng xuất đề trên cùng dòng → mở hộp xuất đề, không vào bài.
 3. **Thi thử**: nộp một đề → quay lại → đề đó có điểm và ô màu, nút đổi thành "Làm lại".
 4. **Sổ tay lỗi sai**: bấm "Luyện lại" ở một chuyên đề → chỉ có câu của chuyên đề ấy.
+
+## P16 — Đấu trực tiếp, Kế hoạch học, Trình tạo đề
+1. Máy tính mở `#/live/host`, tạo phòng rồi chiếu; hai điện thoại quét mã QR vào phòng. Chơi hết 5 câu: chọn xong thì thấy "Đã chọn …, chờ mọi người", cuối trận bục nhất cao hơn bục nhì và ba.
+2. **Đấu trực tiếp**: kéo hai thanh trượt bằng ngón tay, số điểm và cột đổi theo.
+3. **Kế hoạch học** trên điện thoại: đổi số ngày, số phút → lịch xem trước đổi ngay. Tạo xong, bấm vài ngày, đánh dấu một việc → ô vuông của ngày đó chuyển xanh.
+4. **Trình tạo đề** trên điện thoại: kéo ⠿ để đổi thứ tự, câu hỏi đọc được hết chiều ngang.

@@ -86,7 +86,7 @@
 
     const why = (t, weak) => {
       const st = inp.stats && inp.stats[t.key];
-      if (weak && st) return `Chuyên đề yếu: ${Math.round(st.accuracy)}% sau ${st.n} câu — luyện lại để củng cố.`;
+      if (weak && st) return `Chuyên đề yếu: ${Math.round(st.accuracy)}% sau ${st.n} câu, nên luyện lại.`;
       if (!st || st.n === 0) return "Chuyên đề bạn chưa luyện.";
       return st.accuracy >= 80 ? "Giữ phong độ ở chuyên đề đã vững." : "Củng cố thêm để lên trên 80%.";
     };
@@ -135,7 +135,7 @@
         examN += 1;
         add({
           kind: "exam", subject: s, count: sample ? sample.questions || 22 : 22, minutes: Math.max(45, Math.min(90, minutesPerDay)),
-          why: `Ôn tổng hợp có bấm giờ${sample ? ` — gợi ý: ${sample.title}` : ""}. Làm xong hãy xem lại câu sai.`,
+          why: `Ôn tổng hợp có bấm giờ${sample ? `, gợi ý: ${sample.title}` : ""}. Làm xong hãy xem lại câu sai.`,
         });
         if (dueLeft > 0) {
           const n = Math.min(dueLeft, 8);
@@ -157,7 +157,7 @@
         if (cardsLeft > 0 && i % 2 === 1 && minutesPerDay - used >= 5) {
           const n = Math.min(cardsLeft, 20);
           cardsLeft -= n;
-          add({ kind: "flashcards", subject: "", count: n, minutes: Math.max(5, Math.ceil(n * 0.5)), why: "Thẻ đến hạn — vài phút mỗi ngày là đủ." });
+          add({ kind: "flashcards", subject: "", count: n, minutes: Math.max(5, Math.ceil(n * 0.5)), why: "Thẻ đến hạn, vài phút mỗi ngày là đủ." });
         }
       }
       days.push({ date, tasks: tasks.map((t, j) => ({ id: `d${i}t${j}`, ...t, done: false })) });
@@ -168,7 +168,7 @@
     const weakNames = subs.flatMap((s) => queues[s].weak.slice(0, 2).map((t) => t.topic)).slice(0, 3);
     if (weakNames.length) tips.push(`Ưu tiên củng cố: ${weakNames.join(", ")}.`);
     else tips.push("Chưa có chuyên đề nào dưới 60% (hoặc chưa đủ dữ liệu). Làm thêm vài bài để kế hoạch sát hơn.");
-    if (exam != null && exam >= 0) tips.push(exam === 0 ? "Hôm nay là ngày thi — chúc bạn bình tĩnh và tự tin!" : `Còn ${exam} ngày đến kỳ thi; kế hoạch dừng trước ngày thi để bạn nghỉ ngơi.`);
+    if (exam != null && exam >= 0) tips.push(exam === 0 ? "Hôm nay là ngày thi. Chúc bạn bình tĩnh và tự tin!" : `Còn ${exam} ngày đến kỳ thi; kế hoạch dừng trước ngày thi để bạn nghỉ ngơi.`);
     if (N >= 6) tips.push("Cứ khoảng 6 ngày có một đề thi thử để làm quen áp lực thời gian.");
     tips.push("Học đều mỗi ngày hiệu quả hơn học dồn một buổi.");
 
@@ -293,7 +293,7 @@
       default: return "#/exams";
     }
   }
-  const taskTitle = (t) => (t.kind === "practice" ? t.topic : KIND_LABEL[t.kind] + (t.kind === "exam" && t.subject && SUBJ[t.subject] ? ` · ${SUBJ[t.subject].label}` : ""));
+  const taskTitle = (t) => (t.kind === "practice" ? t.topic : KIND_LABEL[t.kind] + (t.kind === "exam" && t.subject && SUBJ[t.subject] ? ` môn ${SUBJ[t.subject].label}` : ""));
 
   /* =====================================================================
    * 4. Tự phát hiện hoàn thành
@@ -387,15 +387,9 @@
     const d = P.parseDay(key);
     return d ? `${WD[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}` : key;
   };
-  const ui = { busy: false, mode: "14", minutes: 30, notice: "" };
-
-  const subjChip = (key) => (SUBJ[key] ? `<span class="p7-chip-subj ${SUBJ[key].badge}">${esc(SUBJ[key].label)}</span>` : "");
-
-  function ringSvg(done, total) {
-    const C = 2 * Math.PI * 34;
-    const pct = total ? Math.min(1, done / total) : 0;
-    return `<svg class="p7-ring" viewBox="0 0 80 80" role="img" aria-label="Tuần này: hoàn thành ${done} trên ${total} nhiệm vụ"><circle cx="40" cy="40" r="34" class="p7-ring-bg"/><circle cx="40" cy="40" r="34" class="p7-ring-fg${pct >= 1 ? " is-done" : ""}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - pct)).toFixed(1)}" transform="rotate(-90 40 40)"/></svg>`;
-  }
+  const ui = { busy: false, mode: "14", minutes: 30, notice: "", day: "", inp: null };
+  const mins = (tasks) => tasks.reduce((n, t) => n + t.minutes, 0);
+  const amount = (t) => `${t.count} ${t.kind === "flashcards" ? "thẻ" : "câu"}`;
 
   /** Tuần hiện tại = 7 ngày bắt đầu từ thứ Hai gần nhất (giờ địa phương). */
   function weekRange(today) {
@@ -418,43 +412,47 @@
     return { done, total };
   }
 
-  function taskHtml(t, date, idx, today, isLastDay) {
+  /** Lịch theo tuần: mỗi ngày một ô, mỗi việc một ô vuông nhỏ. `sel` = ngày đang xem; không có `sel` thì chỉ để xem trước. */
+  function calHtml(days, sel) {
+    const today = P.dayKey();
+    const lead = (P.parseDay(days[0].date).getDay() + 6) % 7;
+    const cells = days.map((d, i) => {
+      const day = P.parseDay(d.date);
+      const n = day.getDate();
+      const num = n === 1 ? `${n}/${day.getMonth() + 1}` : n;
+      const inner = `<b>${num}</b><span class="ls-cells is-dense" aria-hidden="true">${d.tasks.map((t) => `<i${t.done ? ' data-s="ok"' : ""}${t.kind === "exam" ? ' class="is-exam"' : ""}></i>`).join("")}</span>`;
+      const pad = i === 0 && lead ? ` style="grid-column-start:${lead + 1}"` : "";
+      if (sel === undefined) return `<span class="p7pl-cell"${pad}>${inner}</span>`;
+      const label = `${dateLabel(d.date)}${d.date === today ? ", hôm nay" : ""}: ${d.tasks.length ? `${d.tasks.length} việc, xong ${d.tasks.filter((t) => t.done).length}` : "nghỉ"}`;
+      return `<button type="button" class="p7pl-cell" data-p7pl="day" data-date="${esc(d.date)}" aria-pressed="${d.date === sel}" ${d.date === today ? 'aria-current="date"' : ""} aria-label="${esc(label)}"${pad}>${inner}</button>`;
+    });
+    const attrs = sel === undefined ? 'role="img" aria-label="Lịch xem trước"' : 'role="group" aria-label="Các ngày trong kế hoạch"';
+    return `<div class="p7pl-cal" ${attrs}>${["T2", "T3", "T4", "T5", "T6", "T7", "CN"].map((x) => `<span class="p7pl-wd" aria-hidden="true">${x}</span>`).join("")}${cells.join("")}</div>`;
+  }
+
+  function taskHtml(t, date, idx, today, isLastDay, first) {
     const href = taskHref(t, idx);
     const canMove = !t.done && !(date >= today && isLastDay);
+    const title = esc(taskTitle(t));
+    const meta = [t.kind === "practice" && SUBJ[t.subject] ? `${SUBJ[t.subject].label} lớp ${t.grade}` : "", amount(t), `khoảng ${t.minutes} phút`].filter(Boolean).join(", ");
     return `<li class="p7pl-task${t.done ? " is-done" : ""}" data-task="${esc(t.id)}" data-date="${esc(date)}">
-      <label class="p7pl-check"><input type="checkbox" data-p7pl="toggle" ${t.done ? "checked" : ""} aria-label="Đã xong: ${esc(taskTitle(t))}"/><span aria-hidden="true">${ICON.check}</span></label>
-      <div class="p7pl-body">
-        <p class="p7pl-title">${t.subject ? subjChip(t.subject) + " " : ""}<a href="${esc(href)}">${esc(taskTitle(t))}</a>${t.kind === "practice" ? ` <span class="p7-muted">· Lớp ${t.grade}</span>` : ""}</p>
-        <p class="p7pl-meta"><span class="p7-tag">${t.count} ${t.kind === "flashcards" ? "thẻ" : "câu"}</span> <span class="p7-tag">~${t.minutes} phút</span></p>
-        ${t.why ? `<p class="p7-muted p7pl-why">${esc(t.why)}</p>` : ""}
-      </div>
+      <label class="p7pl-check"><input type="checkbox" data-p7pl="toggle" ${t.done ? "checked" : ""} aria-label="Đã xong: ${title}"/><span aria-hidden="true">${ICON.check}</span></label>
+      <div class="p7pl-body"><h3><a href="${esc(href)}">${title}</a></h3><p>${esc(meta)}</p>${t.why && !t.done ? `<p>${esc(t.why)}</p>` : ""}</div>
       <div class="p7pl-acts">
-        ${canMove ? `<button type="button" class="btn btn-ghost btn-sm" data-p7pl="move" aria-label="Dời nhiệm vụ ${esc(taskTitle(t))} sang ngày kế tiếp">Dời</button>` : ""}
-        <button type="button" class="btn btn-ghost btn-sm" data-p7pl="drop" aria-label="Bỏ nhiệm vụ ${esc(taskTitle(t))}">Bỏ</button>
+        ${canMove ? `<button type="button" class="btn btn-ghost btn-sm" data-p7pl="move" aria-label="Dời ${title} sang ngày kế tiếp">Dời</button>` : ""}
+        <button type="button" class="btn btn-ghost btn-sm" data-p7pl="drop" aria-label="Bỏ ${title}">Bỏ</button>
+        ${first ? `<a class="btn btn-primary btn-sm" href="${esc(href)}" aria-label="Bắt đầu: ${title}">Bắt đầu</a>` : ""}
       </div>
     </li>`;
   }
 
-  function dayHtml(d, i, plan, idx, today) {
-    const isToday = d.date === today;
-    const past = d.date < today;
-    const done = d.tasks.filter((t) => t.done).length;
-    const last = i === plan.days.length - 1;
-    return `<li class="p7pl-day${isToday ? " is-today" : ""}${past ? " is-past" : ""}" id="p7pl-day-${esc(d.date)}" ${isToday ? 'aria-current="date"' : ""}>
-      <div class="p7pl-dayhead"><h3 class="p7pl-daytitle">${esc(dateLabel(d.date))}${isToday ? ' <span class="p7-tag p7-tag-ok">Hôm nay</span>' : ""}</h3>
-        <span class="p7-muted">${d.tasks.length ? `${done}/${d.tasks.length} xong` : "Nghỉ ngơi"}</span></div>
-      ${d.tasks.length ? `<ul class="p7pl-tasks">${d.tasks.map((t) => taskHtml(t, d.date, idx, today, last)).join("")}</ul>` : `<p class="p7-muted">Không có nhiệm vụ — nghỉ ngơi cũng là một phần của kế hoạch.</p>`}
-    </li>`;
-  }
-
-  function todayBlock(plan, idx, today) {
-    const d = plan.days.find((x) => x.date === today);
-    if (!d) return "";
+  function dayHtml(d, plan, idx, today) {
     const left = d.tasks.filter((t) => !t.done);
-    return `<section class="p7-card p7pl-today" id="p7pl-today" aria-labelledby="p7pl-today-t" tabindex="-1">
-      <h2 id="p7pl-today-t" class="p7-h2">Hôm nay làm gì?</h2>
-      ${!d.tasks.length ? '<p class="p7-muted">Hôm nay không có nhiệm vụ — nghỉ ngơi nhé.</p>' : left.length ? `<ul class="p7pl-tasks">${left.map((t) => taskHtml(t, d.date, idx, today, plan.days[plan.days.length - 1] === d)).join("")}</ul>` : '<p class="p7-muted">Bạn đã hoàn thành mọi nhiệm vụ hôm nay. Tuyệt vời!</p>'}
-    </section>`;
+    const isToday = d.date === today;
+    const last = plan.days[plan.days.length - 1] === d;
+    const sum = !d.tasks.length ? "Không có việc nào, nghỉ ngơi nhé." : !left.length ? "Bạn đã xong hết việc của ngày này." : `Còn ${left.length} việc, khoảng ${mins(left)} phút.`;
+    return `<section class="p7pl-day" aria-labelledby="p7pl-day-t"><h2 id="p7pl-day-t" tabindex="-1">${isToday ? "Hôm nay, " : ""}${esc(isToday ? dateLabel(d.date).replace(/^./, (c) => c.toLowerCase()) : dateLabel(d.date))}</h2><p class="p7-muted">${sum}</p>
+      ${d.tasks.length ? `<ul class="card p7pl-tasks">${d.tasks.map((t) => taskHtml(t, d.date, idx, today, last, isToday && t === left[0])).join("")}</ul>` : ""}</section>`;
   }
 
   function setupForm(plan) {
@@ -462,51 +460,61 @@
     const hasExam = !!profile.examDate && P.daysBetween(P.dayKey(), profile.examDate) >= 1;
     const modes = [["7", "7 ngày"], ["14", "14 ngày"], ["30", "30 ngày"], ["exam", "Đến ngày thi"]];
     if (ui.mode === "exam" && !hasExam) ui.mode = "14";
-    return `<form class="p7-card p7pl-form" id="p7pl-form" aria-labelledby="p7pl-form-t">
-      <h2 id="p7pl-form-t" class="p7-h2">${plan ? "Tạo lại kế hoạch" : "Tạo kế hoạch học"}</h2>
-      <fieldset class="p7-fieldset"><legend class="p7-label">Kế hoạch dài bao lâu?</legend><div class="p7-choices">
+    return `<div class="card p7pl-make"><form id="p7pl-form" aria-labelledby="p7pl-form-t">
+      <h2 id="p7pl-form-t" class="p7-h2">${plan ? "Tạo lại kế hoạch" : "Bạn có bao nhiêu thời gian?"}</h2>
+      ${plan ? '<p class="p7-muted">Kế hoạch hiện tại và các việc đã đánh dấu sẽ bị thay bằng kế hoạch mới.</p>' : ""}
+      <fieldset class="p7-fieldset"><legend class="p7-label">Học trong</legend><div class="p7-choices">
         ${modes.map(([v, l]) => `<label class="p7-choice"><input type="radio" name="mode" value="${v}" ${ui.mode === v ? "checked" : ""} ${v === "exam" && !hasExam ? "disabled" : ""}/><span>${l}</span></label>`).join("")}
-      </div>${hasExam ? "" : '<p class="p7-muted">“Đến ngày thi” cần ngày thi: đặt trong <a href="#/profile">Thành tích → Cá nhân hóa</a>.</p>'}</fieldset>
-      <fieldset class="p7-fieldset"><legend class="p7-label">Bạn học được bao nhiêu phút mỗi ngày?</legend><div class="p7-choices">
+      </div>${hasExam ? "" : '<p class="p7-muted p7pl-tip">Muốn học đến ngày thi, hãy <a href="#/profile">đặt ngày thi</a> trước.</p>'}</fieldset>
+      <fieldset class="p7-fieldset"><legend class="p7-label">Mỗi ngày</legend><div class="p7-choices">
         ${[15, 30, 45, 60, 90].map((m) => `<label class="p7-choice"><input type="radio" name="minutes" value="${m}" ${ui.minutes === m ? "checked" : ""}/><span>${m} phút</span></label>`).join("")}
       </div></fieldset>
-      <p class="p7-muted">Kế hoạch dựa trên độ chính xác theo chuyên đề, số câu cần ôn và hồ sơ của bạn (môn trọng tâm, mục tiêu ngày, ngày thi). ${profile.focusSubjects && profile.focusSubjects.length ? "" : 'Chưa chọn môn trọng tâm nên mình lên kế hoạch cho mọi môn — <a href="#/profile">cá nhân hóa</a> để sát hơn.'}</p>
-      <div class="p7-actions p7-left"><button type="submit" class="btn btn-primary" ${ui.busy ? "disabled" : ""}>${ICON.calendar}${plan ? "Tạo lại" : "Tạo kế hoạch"}</button>${plan ? '<button type="button" class="btn btn-ghost" data-p7pl="cancel-form">Hủy</button>' : ""}</div>
-    </form>`;
+      <div class="p7-actions p7-left"><button type="submit" class="btn btn-primary" ${ui.busy ? "disabled" : ""}>${plan ? "Tạo lại" : "Tạo kế hoạch"}</button>${plan ? '<button type="button" class="btn btn-ghost" data-p7pl="cancel-form">Giữ kế hoạch cũ</button>' : ""}</div>
+    </form><div class="p7pl-prev" id="p7pl-prev"></div></div>`;
+  }
+
+  /** Xem trước kế hoạch thật (cùng buildPlan) khi đổi số ngày hoặc số phút; chưa lưu gì. */
+  async function preview() {
+    if (!document.getElementById("p7pl-prev")) return;
+    if (!ui.inp) ui.inp = await gather(ui.mode, ui.minutes);
+    const host = document.getElementById("p7pl-prev");
+    if (!host || !ui.inp.topics.length) return;
+    const plan = buildPlan({ ...ui.inp, horizon: ui.mode === "exam" ? "exam" : Number(ui.mode), minutesPerDay: ui.minutes });
+    const tasks = plan.days.flatMap((d) => d.tasks);
+    const top = [...new Set(tasks.filter((t) => t.kind === "practice").map((t) => t.topic))].slice(0, 3);
+    host.innerHTML = `<h3>Xem trước</h3><p class="p7-muted" role="status">${plan.days.length} ngày, ${tasks.length} việc, trung bình ${Math.round(mins(tasks) / plan.days.length)} phút mỗi ngày.</p>${calHtml(plan.days)}
+      <p class="p7-muted">Mỗi ô vuông là một việc${tasks.some((t) => t.kind === "exam") ? ", ô dài là đề thi thử" : ""}.${top.length ? ` Bắt đầu với ${esc(top.join(", "))}.` : ""}</p>`;
   }
 
   function render(focusSel) {
     if (document.body.dataset.view !== "plan") return;
     const plan = load();
     const today = P.dayKey();
-    let html = `<section class="page p7pl-page">${App.pageHead("Kế hoạch học", "Chia nhỏ việc ôn thi thành nhiệm vụ từng ngày, ưu tiên chuyên đề bạn còn yếu. Mọi thứ tính ngay trên máy của bạn; AI chỉ là tùy chọn.", "", ' tabindex="-1"')}`;
+    let html = `<section class="page p7pl-page">${App.pageHead("Kế hoạch học", "Mỗi ngày vài việc vừa sức, ưu tiên chuyên đề bạn còn yếu.", "", ' tabindex="-1"')}`;
     if (!plan) {
-      html += setupForm(null);
+      html += `${setupForm(null)}<p class="p7-muted p7pl-src">Kế hoạch tính ngay trên máy của bạn, từ kết quả làm bài, câu cần ôn và <a href="#/profile">hồ sơ cá nhân</a>.</p>`;
     } else {
       if (autoDetect(plan)) save(plan);
       const idx = topicIndex();
       const wp = weekProgress(plan);
-      const total = plan.days.reduce((n, d) => n + d.tasks.length, 0);
-      const done = plan.days.reduce((n, d) => n + d.tasks.filter((t) => t.done).length, 0);
+      const all = plan.days.flatMap((d) => d.tasks);
       const ended = plan.days[plan.days.length - 1].date < today;
-      html += `<div class="p7pl-top">
-        <div class="p7pl-ringbox">${ringSvg(wp.done, wp.total)}<div><p class="p7-h3">Tuần này</p><p class="p7-big"><b>${wp.done}</b> / ${wp.total} <span class="p7-muted">nhiệm vụ</span></p><p class="p7-muted">Cả kế hoạch: ${done}/${total}</p></div></div>
-        <div class="p7pl-topacts">
-          <button type="button" class="btn btn-primary" data-p7pl="goto-today">${ICON.target}Hôm nay làm gì</button>
-          <button type="button" class="btn btn-secondary" data-p7pl="ai" ${ui.busy ? "disabled aria-busy=\"true\"" : ""}>${ui.busy ? "Đang nhờ AI…" : "Viết lại kế hoạch bằng AI"}</button>
-          <button type="button" class="btn btn-ghost" data-p7pl="regen">Tạo lại kế hoạch</button>
-        </div></div>
-        <p class="p7-note-info">Gợi ý từ dữ liệu của bạn — AI có thể sai. Nguồn kế hoạch hiện tại: <b>${plan.source === "ai" ? "AI (đã kiểm tra lại)" : "luật theo dữ liệu của bạn"}</b>. Kế hoạch lưu trên thiết bị này; tự đồng bộ khi đăng nhập.</p>
-        <div id="p7pl-form-slot"></div>
-        ${ended ? `<p class="p7-err" role="status">Kế hoạch đã kết thúc. Hãy tạo kế hoạch mới.</p>` : ""}
-        ${plan.tips.length ? `<section class="p7-card p7pl-tips" aria-labelledby="p7pl-tips-t"><h2 id="p7pl-tips-t" class="p7-h3">Lời khuyên</h2><ul>${plan.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></section>` : ""}
-        ${todayBlock(plan, idx, today)}
-        <h2 class="p7-h2 p7pl-tl">Lộ trình ${plan.horizonDays} ngày</h2>
-        <ol class="p7pl-days">${plan.days.map((d, i) => dayHtml(d, i, plan, idx, today)).join("")}</ol>`;
+      const day = plan.days.find((d) => d.date === ui.day) || plan.days.find((d) => d.date === today) || plan.days[ended ? plan.days.length - 1 : 0];
+      ui.day = day.date;
+      html += `${ended ? '<p class="p7-note-info" role="status">Kế hoạch này đã kết thúc. Hãy tạo kế hoạch mới ở cuối trang.</p>' : ""}
+        <ul class="st-facts"><li><b>${wp.done}/${wp.total}</b>việc tuần này</li><li><b>${all.filter((t) => t.done).length}/${all.length}</b>việc cả kế hoạch</li></ul>
+        <div class="p7pl-grid"><div class="p7pl-side">${calHtml(plan.days, day.date)}<p class="p7-muted">Mỗi ô vuông là một việc, ô xanh là đã xong${all.some((t) => t.kind === "exam") ? ", ô dài là đề thi thử" : ""}. Bấm vào ngày để xem.</p></div>
+        ${dayHtml(day, plan, idx, today)}</div>
+        ${plan.tips.length ? `<details class="ls-more p7pl-tips"><summary>Lời khuyên cho kế hoạch này</summary><ul>${plan.tips.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></details>` : ""}
+        <div class="p7pl-foot"><button type="button" class="btn btn-secondary" data-p7pl="regen">Tạo lại kế hoạch</button>
+          <button type="button" class="btn btn-ghost" data-p7pl="ai" ${ui.busy ? 'disabled aria-busy="true"' : ""}>${ui.busy ? "Đang nhờ AI…" : "Viết lại bằng AI"}</button></div>
+        <p class="p7-muted p7pl-src">${plan.source === "ai" ? "Kế hoạch này do AI viết, đã đối chiếu với ngân hàng câu hỏi. AI có thể sai." : "Kế hoạch này tính theo kết quả làm bài của bạn, không dùng AI."} Lưu trên thiết bị này, tự đồng bộ khi đăng nhập.</p>
+        <div id="p7pl-form-slot"></div>`;
     }
     html += `<div class="p7-sr" id="p7pl-live" role="status" aria-live="polite">${esc(ui.notice)}</div></section>`;
     App.view.innerHTML = html;
     ui.notice = "";
+    preview();
     if (focusSel) {
       const el = App.view.querySelector(focusSel);
       if (el) el.focus();
@@ -536,7 +544,8 @@
       App.toast("Đã tạo kế hoạch học", "success");
     } finally {
       ui.busy = false;
-      render("#p7pl-today, .p7-h1");
+      ui.day = "";
+      render("#p7pl-day-t");
     }
   }
 
@@ -574,7 +583,7 @@
       if (merged.source !== "ai") throw Object.assign(new Error("empty"), { friendly: "AI chỉ gợi ý được lời khuyên, chưa có nhiệm vụ hợp lệ. Mình giữ kế hoạch theo luật." });
       save({ ...merged, createdAt: Date.now() });
       ui.notice = "Đã viết lại kế hoạch bằng AI. AI có thể sai, hãy kiểm tra lại.";
-      App.toast("Đã viết lại kế hoạch bằng AI — nhớ kiểm tra lại nhé", "success");
+      App.toast("Đã viết lại kế hoạch bằng AI, nhớ kiểm tra lại nhé", "success");
     } catch (e) {
       const msg = e && e.friendly ? e.friendly : e && e.name === "AbortError" ? "AI trả lời quá lâu. Mình giữ kế hoạch theo luật." : "Không kết nối được AI. Mình giữ kế hoạch theo luật.";
       ui.notice = msg;
@@ -602,17 +611,17 @@
     if (!b || document.body.dataset.view !== "plan") return;
     const act = b.dataset.p7pl;
     const li = b.closest("[data-task]");
-    if (act === "goto-today") {
-      const el = document.getElementById("p7pl-today") || document.querySelector(".p7pl-day.is-today");
-      if (el) {
-        el.scrollIntoView({ behavior: P.reduced() ? "auto" : "smooth", block: "start" });
-        el.focus({ preventScroll: true });
-      } else App.toast("Hôm nay không nằm trong kế hoạch này.", "info");
+    if (act === "day") {
+      ui.day = b.dataset.date;
+      ui.notice = b.getAttribute("aria-label");
+      render(`[data-p7pl="day"][data-date="${ui.day}"]`);
     } else if (act === "ai") askAi();
     else if (act === "regen") {
       const slot = document.getElementById("p7pl-form-slot");
       if (slot) {
-        slot.innerHTML = `<div class="p7-card p7pl-confirm" role="alertdialog" aria-labelledby="p7pl-cf-t"><h2 id="p7pl-cf-t" class="p7-h2">Tạo lại kế hoạch?</h2><p class="p7-muted">Kế hoạch hiện tại và các nhiệm vụ đã tick sẽ bị thay bằng kế hoạch mới.</p>${setupForm(load())}</div>`;
+        ui.inp = null;
+        slot.innerHTML = setupForm(load());
+        preview();
         const f = slot.querySelector("input[name=mode]:checked");
         if (f) f.focus();
       }
@@ -622,7 +631,7 @@
       const r = document.querySelector('[data-p7pl="regen"]');
       if (r) r.focus();
     } else if (act === "drop" && li) {
-      mutate(li.dataset.task, li.dataset.date, (plan, day, i) => day.tasks.splice(i, 1), ".p7pl-page .p7-h1");
+      mutate(li.dataset.task, li.dataset.date, (plan, day, i) => day.tasks.splice(i, 1), "#p7pl-day-t");
       say("Đã bỏ nhiệm vụ.");
     } else if (act === "move" && li) {
       const today = P.dayKey();
@@ -636,13 +645,19 @@
           t.id = `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}`;
           target.tasks.push(t);
         },
-        ".p7pl-page .p7-h1"
+        "#p7pl-day-t"
       );
       say("Đã dời nhiệm vụ sang ngày kế tiếp.");
     }
   }
   function onChange(e) {
     const c = e.target;
+    if (c && c.closest && c.closest("#p7pl-form")) {
+      if (c.name === "mode") ui.mode = c.value;
+      if (c.name === "minutes") ui.minutes = Number(c.value);
+      preview();
+      return;
+    }
     if (!c || !c.matches || !c.matches('input[data-p7pl="toggle"]') || document.body.dataset.view !== "plan") return;
     const li = c.closest("[data-task]");
     if (!li) return;
@@ -679,13 +694,15 @@
     const left = d.tasks.filter((t) => !t.done);
     host.innerHTML = `<h3 class="p7-h3">Kế hoạch hôm nay</h3>
       <p class="p7-big"><b>${d.tasks.length - left.length}</b> / ${d.tasks.length} <span class="p7-muted">nhiệm vụ</span></p>
-      ${left.length ? `<ul class="p7pl-mini">${left.slice(0, 3).map((t) => `<li>${t.subject ? subjChip(t.subject) + " " : ""}<a href="${esc(taskHref(t, idx))}">${esc(taskTitle(t))}</a> <span class="p7-muted">· ${t.count} ${t.kind === "flashcards" ? "thẻ" : "câu"}</span></li>`).join("")}</ul>` : `<p class="p7-muted">${d.tasks.length ? "Đã xong mọi nhiệm vụ hôm nay!" : "Hôm nay nghỉ ngơi."}</p>`}
+      ${left.length ? `<ul class="p7pl-mini">${left.slice(0, 3).map((t) => `<li><a href="${esc(taskHref(t, idx))}">${esc(taskTitle(t))}</a> <span class="p7-muted">${amount(t)}</span></li>`).join("")}</ul>` : `<p class="p7-muted">${d.tasks.length ? "Đã xong mọi nhiệm vụ hôm nay!" : "Hôm nay nghỉ ngơi."}</p>`}
       <a class="btn btn-secondary btn-sm" href="#/plan">Xem kế hoạch</a>`;
   }
 
   window.LabPlan = { buildPlan, buildSummary, mergeAiPlan, cleanPlan, taskHref, detectDone, classify, load, save, fillToday, weekRange, KINDS, planKey };
   window.LabFeatures = Object.assign(window.LabFeatures || {}, {
     plan() {
+      ui.day = "";
+      ui.inp = null;
       const plan = load();
       if (plan) {
         ui.mode = plan.mode;

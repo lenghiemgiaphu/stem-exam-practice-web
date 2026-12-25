@@ -717,6 +717,9 @@
       };
       raf = requestAnimationFrame(tick);
     };
+    // Phím hoặc ngón tay vừa chạm thanh kéo thì dừng tự chạy, kể cả khi giá trị chưa đổi (Home lúc đang ở 0 không phát "input").
+    range?.addEventListener("keydown", (e) => { if (e.key !== "Tab") cancelAnimationFrame(raf); });
+    range?.addEventListener("pointerdown", () => cancelAnimationFrame(raf));
     range?.addEventListener("input", () => { cancelAnimationFrame(raf); state = Number(range.value); paint(); });
     host.querySelector("[data-dx-play]")?.addEventListener("click", play);
     toggle?.addEventListener("click", () => { state = !state; toggle.textContent = s.toggle[state ? 1 : 0]; paint(); });
